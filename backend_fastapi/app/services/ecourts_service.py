@@ -6,7 +6,7 @@ import re
 import time
 from collections import defaultdict
 from typing import Any
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urlparse
 
 import httpx
 from loguru import logger
@@ -22,6 +22,7 @@ class ECourtsService:
     cache_ttl = 120
     max_page_size = 25
     max_aggregation_pages = 5
+    request_attempts = 3
 
     def __init__(self) -> None:
         self._search_cache: dict[tuple, tuple[float, dict[str, Any]]] = {}
@@ -71,16 +72,35 @@ class ECourtsService:
         return result
 
     def _request_page(self, settings: Any, params: dict[str, Any]) -> tuple[list[dict[str, Any]], int, bool, int]:
-        try:
-            with httpx.Client(timeout=15, follow_redirects=True) as client:
-                response = client.get(
-                    f"{settings.ECOURTS_API_BASE_URL.rstrip('/')}/api/partner/search",
-                    params=self._query_params(params),
-                    headers={"Authorization": f"Bearer {settings.ECOURTS_API_TOKEN}", "Accept": "application/json"},
-                )
-        except httpx.RequestError as exc:
-            raise ECourtsSearchError("Lawyer search is temporarily unavailable. Please try again in a moment.") from exc
+        url = f"{settings.ECOURTS_API_BASE_URL.rstrip('/')}/api/partner/search"
+        query = self._query_params(params)
+        retryable_statuses = {429, 500, 502, 503, 504}
+        response: httpx.Response | None = None
+        last_error: Exception | None = None
+        for attempt in range(1, self.request_attempts + 1):
+            try:
+                with httpx.Client(timeout=15, follow_redirects=True) as client:
+                    response = client.get(
+                        url,
+                        params=query,
+                        headers={"Authorization": f"Bearer {settings.ECOURTS_API_TOKEN}", "Accept": "application/json"},
+                    )
+            except httpx.RequestError as exc:
+                last_error = exc
+                logger.warning("eCourts search request failed on attempt {}/{}: {}", attempt, self.request_attempts, type(exc).__name__)
+                if attempt < self.request_attempts:
+                    time.sleep(0.25 * attempt)
+                    continue
+                raise ECourtsSearchError("Lawyer search is temporarily unavailable. Please try again in a moment.") from exc
+            if response.status_code not in retryable_statuses:
+                break
+            logger.warning("eCourts search returned status {} on attempt {}/{}", response.status_code, attempt, self.request_attempts)
+            if attempt < self.request_attempts:
+                time.sleep(0.25 * attempt)
+        if response is None:
+            raise ECourtsSearchError("Lawyer search is temporarily unavailable. Please try again in a moment.") from last_error
         if response.status_code >= 400:
+            logger.error("eCourts search failed with non-retryable status {}", response.status_code)
             raise ECourtsSearchError("Lawyer search is temporarily unavailable. Please try again in a moment.")
         try:
             payload = response.json()
@@ -213,10 +233,54 @@ class ECourtsService:
             states = sorted({case["state"] for case in cases if case["state"]})
             districts = sorted({case["district"] for case in cases if case["district"]})
             pending = sum(self._pending(case["status"]) for case in cases)
-            lawyer = {"id": lawyer_id, "name": name, "photoUrl": None, "email": None, "phone": None, "whatsapp": None, "verified": None, "barCouncil": None, "barId": None, "locations": list(filter(None, districts + states)), "state": states[0] if states else None, "district": districts[0] if districts else None, "courts": courts, "practiceAreas": [], "relatedCaseCount": len(cases), "courtActivity": {"totalCases": len(cases), "pendingCases": pending, "disposedCases": len(cases) - pending}, "cases": cases, "source": "eCourtsIndia"}
+            # Profile/contact data is optional.  It is read only from an
+            # advocate object explicitly returned by the already-authorized
+            # partner case response; nothing is guessed from a name or case.
+            profile = self._authorized_advocate_fields(records, name)
+            lawyer = {"id": lawyer_id, "name": name, "photoUrl": profile["photoUrl"], "email": profile["email"], "phone": profile["phone"], "whatsapp": profile["whatsapp"], "verified": profile["verified"], "barCouncil": profile["barCouncil"], "barId": profile["barId"], "profileUrl": profile["profileUrl"], "about": profile["about"], "officeLocation": profile["officeLocation"], "locations": list(filter(None, districts + states)), "state": states[0] if states else None, "district": districts[0] if districts else None, "courts": courts, "practiceAreas": profile["practiceAreas"], "relatedCaseCount": len(cases), "courtActivity": {"totalCases": len(cases), "pendingCases": pending, "disposedCases": len(cases) - pending}, "cases": cases, "source": "eCourtsIndia"}
             self._lawyer_cache[lawyer_id] = lawyer
             results.append(lawyer)
         return sorted(results, key=lambda item: (-item["relatedCaseCount"], item["name"].lower()))
+
+    def _authorized_advocate_fields(self, records: list[dict[str, Any]], advocate_name: str) -> dict[str, Any]:
+        """Map explicitly supplied public advocate fields from case-search data.
+
+        The documented partner API currently returns advocate names as strings.
+        This defensive mapper keeps the profile forward-compatible if it later
+        returns advocate objects, without calling undocumented endpoints.
+        """
+        fields: dict[str, Any] = {"photoUrl": None, "email": None, "phone": None, "whatsapp": None, "verified": None, "barCouncil": None, "barId": None, "profileUrl": None, "about": None, "officeLocation": None, "practiceAreas": []}
+        aliases = {
+            "email": ("email",), "phone": ("phone", "phoneNumber", "mobile", "mobileNumber"),
+            "whatsapp": ("whatsapp", "whatsappUrl"), "verified": ("verified", "isVerified"),
+            "barCouncil": ("barCouncil", "bar_council"), "barId": ("barId", "bar_id", "enrollmentNumber"),
+            "profileUrl": ("profileUrl", "profile_url", "contactUrl", "contact_url"),
+            "about": ("about", "bio", "description"), "officeLocation": ("officeLocation", "office_location"),
+            "photoUrl": ("photoUrl", "photo_url", "imageUrl"), "practiceAreas": ("practiceAreas", "practice_areas"),
+        }
+        for record in records:
+            for key, value in record.items():
+                if "advocate" not in key.lower() or not isinstance(value, list):
+                    continue
+                for candidate in value:
+                    if not isinstance(candidate, dict) or self._normalize_name(candidate.get("name")) != advocate_name:
+                        continue
+                    for output_key, source_keys in aliases.items():
+                        if fields[output_key] not in (None, []):
+                            continue
+                        raw = next((candidate.get(source_key) for source_key in source_keys if candidate.get(source_key) not in (None, "", [])), None)
+                        if output_key == "profileUrl" and raw and not self._is_official_ecourts_url(str(raw)):
+                            continue
+                        if output_key == "practiceAreas" and raw:
+                            raw = raw if isinstance(raw, list) else [raw]
+                        if raw not in (None, "", []):
+                            fields[output_key] = raw
+        return fields
+
+    @staticmethod
+    def _is_official_ecourts_url(value: str) -> bool:
+        parsed = urlparse(value)
+        return parsed.scheme == "https" and parsed.hostname is not None and parsed.hostname.endswith("ecourtsindia.com")
 
     @classmethod
     def normalize_case(cls, record: dict[str, Any]) -> dict[str, Any]:
