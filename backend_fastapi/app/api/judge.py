@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.middleware.auth import require_judge
 from app.models.analysis_result import AnalysisResult, AnalysisType
-from app.models.judicial_analysis_result import JudicialAnalysisResult, JudicialAnalysisType
 from app.models.legal_document import LegalDocument
 from app.services.judgment_comparison_service import judgment_comparison_service
 from app.services.precedent_analysis_service import precedent_analysis_service
@@ -23,12 +22,6 @@ router = APIRouter(prefix="/judge", tags=["Judicial Intelligence"])
 
 def _save(db: Session, user_id: int, analysis_type: AnalysisType, case_ids: list[str], result: dict) -> None:
     db.add(AnalysisResult(user_id=user_id, analysis_type=analysis_type, case_ids=json.dumps(case_ids), result_json=json.dumps(result)))
-    db.add(JudicialAnalysisResult(
-        case_id=",".join(case_ids) or "topic",
-        analysis_type=JudicialAnalysisType[analysis_type.name],
-        result_json=json.dumps(result),
-        confidence_score=round(float(result.get("confidence_score", 0.75)), 2),
-    ))
     db.commit()
 
 

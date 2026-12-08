@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.schemas.dashboard import DashboardResponse
 from app.core.database import get_db
-from app.core.dependencies import get_current_user
+from app.middleware.auth import get_current_user
 
 from app.models.user import User, Role
 

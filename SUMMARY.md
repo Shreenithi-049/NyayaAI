@@ -364,3 +364,11 @@ INDIAN_KANOON_API_TOKEN=<your_api_token>
 - Frontend shows user-friendly error messages
 - Database schema preserved during cleanup
 - No dummy data or hardcoded cases
+
+
+
+
+
+Run:
+backend-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+frontend-npm start
