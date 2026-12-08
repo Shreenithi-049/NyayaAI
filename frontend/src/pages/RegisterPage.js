@@ -1,26 +1,24 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useTranslation } from "react-i18next";
 import { AlertCircle, UserPlus, User, Briefcase, Gavel } from "lucide-react";
-import { getErrorMessage } from "../utils/helpers";
-
-const ROLES = [
-  { value: "CIVILIAN", label: "Citizen",  icon: User,      desc: "General public" },
-  { value: "LAWYER",   label: "Lawyer",   icon: Briefcase, desc: "Legal practitioner" },
-  { value: "JUDGE",    label: "Judge",    icon: Gavel,     desc: "Judicial officer" },
-];
+import { getLocalizedAuthError, updateLocalizedValidity } from "../utils/helpers";
 
 export default function RegisterPage() {
   const { user, loading: authLoading, register } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
-  // Redirect if already logged in
   useEffect(() => {
-    if (user && !authLoading) {
-      // Navigate to unified dashboard; it will show role-based features
-      navigate('/dashboard', { replace: true });
-    }
+    if (user && !authLoading) navigate("/dashboard", { replace: true });
   }, [user, authLoading, navigate]);
+
+  const ROLES = [
+    { value: "CIVILIAN", labelKey: "auth.citizen",  icon: User,      descKey: "auth.generalPublic" },
+    { value: "LAWYER",   labelKey: "auth.lawyer",   icon: Briefcase, descKey: "auth.legalPractitioner" },
+    { value: "JUDGE",    labelKey: "auth.judge",    icon: Gavel,     descKey: "auth.judicialOfficer" },
+  ];
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail]       = useState("");
@@ -36,9 +34,9 @@ export default function RegisterPage() {
     try {
       const result = await register(fullName, email, password, role);
       sessionStorage.setItem("nyayaai_pending_email", email.trim().toLowerCase());
-      navigate('/verify-otp', { replace: true, state: { maskedEmail: result.email } });
+      navigate("/verify-otp", { replace: true, state: { maskedEmail: result.email } });
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(getLocalizedAuthError(err, t));
     } finally {
       setLoading(false);
     }
@@ -47,9 +45,9 @@ export default function RegisterPage() {
   return (
     <>
       <div className="mb-8">
-        <p className="section-label">Join NyayaAI</p>
-        <h2 className="text-3xl font-normal text-navy-800">Create Your Account</h2>
-        <p className="text-gray-500 text-sm mt-1">Access AI-powered Indian legal research</p>
+        <p className="section-label">{t("auth.joinNyayaAI")}</p>
+        <h2 className="text-3xl font-normal text-navy-800">{t("auth.createAccount")}</h2>
+        <p className="text-gray-500 text-sm mt-1">{t("auth.accessAIPowered")}</p>
       </div>
 
       {error && (
@@ -61,45 +59,54 @@ export default function RegisterPage() {
 
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Full Name</label>
+          <label htmlFor="register-name" className="block text-sm font-medium text-gray-700 mb-1.5">{t("auth.fullName")}</label>
           <input
+            id="register-name"
             className="input-field"
-            placeholder="Your full name"
+            placeholder={t("auth.fullNamePlaceholder")}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
+            onInvalid={(event) => updateLocalizedValidity(event, t)}
+            onInput={(event) => updateLocalizedValidity(event, t)}
             required
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
+          <label htmlFor="register-email" className="block text-sm font-medium text-gray-700 mb-1.5">{t("auth.emailAddress")}</label>
           <input
+            id="register-email"
             className="input-field"
             type="email"
-            placeholder="you@example.com"
+            placeholder={t("auth.emailPlaceholder")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onInvalid={(event) => updateLocalizedValidity(event, t)}
+            onInput={(event) => updateLocalizedValidity(event, t)}
             required
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
+          <label htmlFor="register-password" className="block text-sm font-medium text-gray-700 mb-1.5">{t("auth.password")}</label>
           <input
+            id="register-password"
             className="input-field"
             type="password"
-            placeholder="Create a strong password"
+            placeholder={t("auth.passwordCreatePlaceholder")}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            onInvalid={(event) => updateLocalizedValidity(event, t)}
+            onInput={(event) => updateLocalizedValidity(event, t)}
             required
           />
         </div>
 
         {/* Role selector */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">I am a...</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">{t("auth.iAmA")}</label>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            {ROLES.map(({ value, label, icon: Icon, desc }) => (
+            {ROLES.map(({ value, labelKey, icon: Icon, descKey }) => (
               <button
                 key={value}
                 type="button"
@@ -116,8 +123,8 @@ export default function RegisterPage() {
                   <Icon size={15} />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold">{label}</p>
-                  <p className="text-[10px] text-gray-400">{desc}</p>
+                  <p className="text-xs font-semibold">{t(labelKey)}</p>
+                  <p className="text-[10px] text-gray-400">{t(descKey)}</p>
                 </div>
               </button>
             ))}
@@ -130,18 +137,18 @@ export default function RegisterPage() {
           className="btn-primary w-full py-3 rounded-xl mt-1"
         >
           {loading ? (
-            <><span className="spinner" /> Creating account...</>
+            <><span className="spinner" /> {t("auth.creatingAccount")}</>
           ) : (
-            <><UserPlus size={16} /> Create Account</>
+            <><UserPlus size={16} /> {t("auth.createAccount")}</>
           )}
         </button>
       </form>
 
       <div className="mt-6 pt-5 border-t border-gray-100 text-center">
         <p className="text-sm text-gray-500">
-          Already have an account?{" "}
+          {t("auth.alreadyHaveAccount")}{" "}
           <Link to="/login" className="text-navy-600 font-semibold hover:text-gold-500 transition-colors">
-            Sign in →
+            {t("auth.signInArrow")}
           </Link>
         </p>
       </div>

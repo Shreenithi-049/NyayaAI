@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useMode } from "../context/ModeContext";
 import { getAllDocuments, deleteDocument } from "../services/documentService";
 import { useAuth } from "../hooks/useAuth";
-import { getErrorMessage } from "../utils/helpers";
 import {
   BookOpen, FileText, Scale, Gavel, Upload, Trash2,
   Calendar, Building2, Tag, AlertCircle, FolderOpen, Hash
@@ -12,10 +12,10 @@ import {
 const CATEGORIES = ["ALL", "ACT", "LANDMARK_CASE", "JUDGMENT"];
 
 const CATEGORY_META = {
-  ALL:           { label: "All Documents",   icon: BookOpen, color: "text-navy-600",   bg: "bg-navy-50"   },
-  ACT:           { label: "Acts",            icon: FileText, color: "text-blue-600",   bg: "bg-blue-50"   },
-  LANDMARK_CASE: { label: "Landmark Cases",  icon: Scale,    color: "text-purple-600", bg: "bg-purple-50" },
-  JUDGMENT:      { label: "Judgments",       icon: Gavel,    color: "text-emerald-600",bg: "bg-emerald-50"},
+  ALL:           { labelKey: "allDocuments", icon: BookOpen, color: "text-navy-600",   bg: "bg-navy-50"   },
+  ACT:           { labelKey: "acts", icon: FileText, color: "text-blue-600",   bg: "bg-blue-50"   },
+  LANDMARK_CASE: { labelKey: "landmarkCases", icon: Scale,    color: "text-purple-600", bg: "bg-purple-50" },
+  JUDGMENT:      { labelKey: "judgments", icon: Gavel,    color: "text-emerald-600",bg: "bg-emerald-50"},
 };
 
 const BADGE_STYLE = {
@@ -24,13 +24,13 @@ const BADGE_STYLE = {
   JUDGMENT:      "bg-emerald-100 text-emerald-700 border-emerald-200",
 };
 
-function DocumentCard({ doc, isAdmin, onDelete }) {
+function DocumentCard({ doc, isAdmin, onDelete, t }) {
   const [deleting, setDeleting] = useState(false);
   const meta = CATEGORY_META[doc.category] || CATEGORY_META.JUDGMENT;
   const Icon = meta.icon;
 
   const handleDelete = async () => {
-    if (!window.confirm(`Delete "${doc.title}"?`)) return;
+    if (!window.confirm(t("repository.deleteConfirm", { title: doc.title }))) return;
     setDeleting(true);
     try { await onDelete(doc.id); }
     finally { setDeleting(false); }
@@ -45,14 +45,14 @@ function DocumentCard({ doc, isAdmin, onDelete }) {
         </div>
         <div className="flex items-center gap-2 ml-auto">
           <span className={`badge border text-[10px] ${BADGE_STYLE[doc.category] || "bg-gray-100 text-gray-600 border-gray-200"}`}>
-            {CATEGORY_META[doc.category]?.label || doc.category}
+            {CATEGORY_META[doc.category] ? t(`repository.${CATEGORY_META[doc.category].labelKey}`) : doc.category}
           </span>
           {isAdmin && (
             <button
               onClick={handleDelete}
               disabled={deleting}
               className="text-gray-300 hover:text-red-500 transition-colors disabled:opacity-50"
-              title="Delete document"
+              title={t("common.delete")}
             >
               {deleting
                 ? <span className="spinner text-red-400" style={{ width: 14, height: 14 }} />
@@ -131,6 +131,7 @@ function SkeletonCard() {
 }
 
 export default function RepositoryPage() {
+  const { t } = useTranslation();
   const { mode } = useMode();
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
@@ -146,8 +147,8 @@ export default function RepositoryPage() {
     try {
       const res = await getAllDocuments();
       setDocuments(res.data.data || []);
-    } catch (err) {
-      setError(getErrorMessage(err));
+    } catch {
+      setError("errors.loadFailed");
     } finally {
       setLoading(false);
     }
@@ -159,8 +160,8 @@ export default function RepositoryPage() {
     try {
       await deleteDocument(id);
       setDocuments((prev) => prev.filter((d) => d.id !== id));
-    } catch (err) {
-      alert(getErrorMessage(err));
+    } catch {
+      alert(t("repository.deleteFailed"));
     }
   };
 
@@ -173,15 +174,15 @@ export default function RepositoryPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <p className="section-label">Knowledge Base</p>
-          <h1 className="page-title">Legal Repository</h1>
+          <p className="section-label">{t("repository.knowledgeBase")}</p>
+          <h1 className="page-title">{t("repository.legalRepository")}</h1>
           <p className="text-gray-500 text-sm mt-1">
-            {loading ? "Loading..." : `${documents.length} document${documents.length !== 1 ? "s" : ""} in the repository`}
+            {loading ? t("common.loading") : t("repository.documentsCount", { count: documents.length })}
           </p>
         </div>
         {isAdmin && (
           <Link to="/upload" className="btn-primary shrink-0">
-            <Upload size={15} /> Upload Document
+            <Upload size={15} /> {t("repository.uploadDocument")}
           </Link>
         )}
       </div>
@@ -203,7 +204,7 @@ export default function RepositoryPage() {
               }`}
             >
               <Icon size={14} />
-              {meta.label}
+              {t(`repository.${meta.labelKey}`)}
               <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${
                 active ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"
               }`}>
@@ -218,7 +219,7 @@ export default function RepositoryPage() {
       {error && (
         <div className="flex items-center gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
           <AlertCircle size={16} className="shrink-0" />
-          {error}
+          {t(error)}
         </div>
       )}
 
@@ -235,11 +236,11 @@ export default function RepositoryPage() {
           <div className="w-16 h-16 bg-navy-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <FolderOpen size={28} className="text-navy-400" />
           </div>
-          <p className="font-semibold text-navy-600 mb-1">No documents found</p>
-          <p className="text-sm text-gray-400 mb-4">No documents in this category yet.</p>
+          <p className="font-semibold text-navy-600 mb-1">{t("repository.noDocumentsFound")}</p>
+          <p className="text-sm text-gray-400 mb-4">{t("repository.noDocumentsInCategory")}</p>
           {isAdmin && (
             <Link to="/upload" className="btn-primary inline-flex">
-              <Upload size={14} /> Upload Document
+              <Upload size={14} /> {t("repository.uploadDocument")}
             </Link>
           )}
         </div>
@@ -249,7 +250,7 @@ export default function RepositoryPage() {
       {!loading && filtered.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((doc) => (
-            <DocumentCard key={doc.id} doc={doc} isAdmin={isAdmin} onDelete={handleDelete} />
+            <DocumentCard key={doc.id} doc={doc} isAdmin={isAdmin} onDelete={handleDelete} t={t} />
           ))}
         </div>
       )}

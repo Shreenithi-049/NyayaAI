@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { getAllDocuments } from "../../services/documentService";
-import { getErrorMessage } from "../../utils/helpers";
 import {
   BookOpen, FileText, Scale, Gavel, Calendar,
   Building2, Tag, AlertCircle, FolderOpen, Hash
@@ -9,10 +9,10 @@ import {
 const CATEGORIES = ["ALL", "ACT", "LANDMARK_CASE", "JUDGMENT"];
 
 const CATEGORY_META = {
-  ALL:           { label: "All Documents",  icon: BookOpen, color: "text-navy-600",   bg: "bg-navy-50"   },
-  ACT:           { label: "Acts",           icon: FileText, color: "text-blue-600",   bg: "bg-blue-50"   },
-  LANDMARK_CASE: { label: "Landmark Cases", icon: Scale,    color: "text-purple-600", bg: "bg-purple-50" },
-  JUDGMENT:      { label: "Judgments",      icon: Gavel,    color: "text-emerald-600",bg: "bg-emerald-50"},
+  ALL:           { labelKey: "allDocuments", icon: BookOpen, color: "text-navy-600",   bg: "bg-navy-50"   },
+  ACT:           { labelKey: "acts", icon: FileText, color: "text-blue-600",   bg: "bg-blue-50"   },
+  LANDMARK_CASE: { labelKey: "landmarkCases", icon: Scale,    color: "text-purple-600", bg: "bg-purple-50" },
+  JUDGMENT:      { labelKey: "judgments", icon: Gavel,    color: "text-emerald-600",bg: "bg-emerald-50"},
 };
 
 const BADGE_STYLE = {
@@ -21,7 +21,7 @@ const BADGE_STYLE = {
   JUDGMENT:      "bg-emerald-100 text-emerald-700 border-emerald-200",
 };
 
-function DocumentCard({ doc }) {
+function DocumentCard({ doc, t }) {
   const meta = CATEGORY_META[doc.category] || CATEGORY_META.JUDGMENT;
   const Icon = meta.icon;
   return (
@@ -31,7 +31,7 @@ function DocumentCard({ doc }) {
           <Icon size={16} className={meta.color} strokeWidth={2} />
         </div>
         <span className={`badge border text-[10px] ml-auto ${BADGE_STYLE[doc.category] || "bg-gray-100 text-gray-600 border-gray-200"}`}>
-          {CATEGORY_META[doc.category]?.label || doc.category}
+          {CATEGORY_META[doc.category] ? t(`citizen.repositoryPage.${CATEGORY_META[doc.category].labelKey}`) : doc.category}
         </span>
       </div>
       <div>
@@ -80,6 +80,7 @@ function SkeletonCard() {
 }
 
 export default function CitizenLegalRepositoryPage() {
+  const { t } = useTranslation();
   const [documents, setDocuments] = useState([]);
   const [activeTab, setActiveTab] = useState("ALL");
   const [loading, setLoading] = useState(true);
@@ -88,7 +89,7 @@ export default function CitizenLegalRepositoryPage() {
   useEffect(() => {
     getAllDocuments()
       .then((res) => setDocuments(res.data.data || []))
-      .catch((err) => setError(getErrorMessage(err)))
+      .catch(() => setError("errors.loadFailed"))
       .finally(() => setLoading(false));
   }, []);
 
@@ -102,11 +103,11 @@ export default function CitizenLegalRepositoryPage() {
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <BookOpen size={15} className="text-navy-300" />
-            <span className="text-navy-300 text-xs font-semibold uppercase tracking-widest">Legal Repository</span>
+            <span className="text-navy-300 text-xs font-semibold uppercase tracking-widest">{t("citizen.repositoryPage.eyebrow")}</span>
           </div>
-          <h1 className="text-3xl font-normal text-white">Legal Knowledge Library</h1>
+          <h1 className="text-3xl font-normal text-white">{t("citizen.repositoryPage.title")}</h1>
           <p className="text-navy-200 text-sm mt-1">
-            {loading ? "Loading..." : `${documents.length} document${documents.length !== 1 ? "s" : ""} — Acts, Landmark Cases & Judgments`}
+            {loading ? t("citizen.repositoryPage.loading") : t("citizen.repositoryPage.documentCount", { count: documents.length })}
           </p>
         </div>
       </div>
@@ -127,7 +128,7 @@ export default function CitizenLegalRepositoryPage() {
               }`}
             >
               <Icon size={14} />
-              {meta.label}
+              {t(`citizen.repositoryPage.${meta.labelKey}`)}
               <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${active ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"}`}>
                 {countFor(cat)}
               </span>
@@ -138,7 +139,7 @@ export default function CitizenLegalRepositoryPage() {
 
       {error && (
         <div className="flex items-center gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
-          <AlertCircle size={16} className="shrink-0" />{error}
+          <AlertCircle size={16} className="shrink-0" />{t(error)}
         </div>
       )}
 
@@ -153,14 +154,14 @@ export default function CitizenLegalRepositoryPage() {
           <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <FolderOpen size={28} className="text-emerald-400" />
           </div>
-          <p className="font-semibold text-navy-600 mb-1">No documents found</p>
-          <p className="text-sm text-gray-400">No documents in this category yet.</p>
+            <p className="font-semibold text-navy-600 mb-1">{t("citizen.repositoryPage.emptyTitle")}</p>
+          <p className="text-sm text-gray-400">{t("citizen.repositoryPage.emptyDescription")}</p>
         </div>
       )}
 
       {!loading && filtered.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtered.map((doc) => <DocumentCard key={doc.id} doc={doc} />)}
+          {filtered.map((doc) => <DocumentCard key={doc.id} doc={doc} t={t} />)}
         </div>
       )}
     </div>

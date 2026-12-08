@@ -1,12 +1,49 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useMode } from "../context/ModeContext";
+import { useLanguage } from "../context/LanguageContext";
+import { useTranslation } from "react-i18next";
 import { getRoleFeatures, ROLE_NAMES } from "../config/roles";
 import {
   Scale, Search, LogOut, Menu, X, ChevronDown, Gavel, GitCompare,
-  Brain, TrendingUp, FileText, Upload, LayoutDashboard
+  Brain, TrendingUp, FileText, Upload, LayoutDashboard, Globe
 } from "lucide-react";
+
+const LANGUAGES = [
+  { code: "en", label: "English",  short: "EN" },
+  { code: "ta", label: "தமிழ்",    short: "TA" },
+  { code: "hi", label: "हिन्दी",   short: "HI" },
+];
+
+const NAV_FEATURE_TRANSLATION_KEYS = {
+  "judge-comparison": "judge.compareJudgments",
+  "judge-precedents": "judge.analyzePrecedents",
+  "judge-reasoning": "judge.legalReasoning",
+  "judge-synthesis": "judge.caseLawSynthesis",
+  "judgment-analysis": "nav.judgmentAnalysis",
+  "judgment-comparison": "judge.compareJudgments",
+  "precedent-research": "nav.precedentResearch",
+  "legal-research": "nav.legalResearch",
+  "legal-reasoning": "judge.legalReasoning",
+  "legal-trends": "nav.legalTrends",
+  "advanced-search": "lawyer.advancedResearch",
+  "advanced-research": "lawyer.advancedResearch",
+  "argument-research": "lawyer.argumentResearch",
+  "citation-finder": "lawyer.citationFinder",
+  "case-brief-generation": "lawyer.caseBriefGeneration",
+  "criminal-case-research": "nav.criminalCaseResearch",
+  "legal-provisions": "nav.legalProvisions",
+  "fir-analysis": "nav.firAnalysis",
+  "investigation-guide": "nav.investigationGuide",
+  "evidence-research": "nav.evidenceResearch",
+  "timeline-analyzer": "nav.timelineAnalyzer",
+  "citizen-ask-question": "citizen.askQuestion",
+  "citizen-legal-research": "citizen.legalResearch",
+  "citizen-legal-repository": "citizen.legalRepository",
+  "citizen-case-analysis": "citizen.caseAnalysis",
+  "citizen-find-lawyer": "citizen.findLawyer",
+};
 
 export default function Navbar() {
   const { user, logout, loading } = useAuth();
@@ -15,6 +52,21 @@ export default function Navbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef(null);
+  const { language, changeLanguage } = useLanguage();
+  const { t } = useTranslation();
+
+  // Close lang dropdown on outside click
+  useEffect(() => {
+    function handleOutside(e) {
+      if (langRef.current && !langRef.current.contains(e.target)) {
+        setLangOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -29,7 +81,12 @@ export default function Navbar() {
   const navFeatures = user ? getRoleFeatures(user.role) : [];
 
   // Get role display name
-  const roleName = user ? ROLE_NAMES[user.role] || user.role : null;
+  const roleKey = user ? `common.roles.${String(user.role).toLowerCase()}` : null;
+  const roleName = user ? t(roleKey, { defaultValue: ROLE_NAMES[user.role] || user.role }) : null;
+  const translateFeature = (id, name) => {
+    const key = NAV_FEATURE_TRANSLATION_KEYS[id];
+    return key ? t(key) : name;
+  };
 
   return (
     <nav className="bg-navy-800/95 backdrop-blur border-b border-white/10 shadow-nav sticky top-0 z-50">
@@ -43,7 +100,7 @@ export default function Navbar() {
             </div>
             <div className="leading-none">
               <span className="text-white font-bold text-lg tracking-tight">NyayaAI</span>
-              <span className="block text-gold-400 text-[10px] font-semibold tracking-widest uppercase">Legal Intelligence</span>
+              <span className="block text-gold-400 text-[10px] font-semibold tracking-widest uppercase">{t("nav.legalIntelligence")}</span>
             </div>
           </Link>
 
@@ -66,9 +123,9 @@ export default function Navbar() {
                 }`}
               >
                 <LayoutDashboard size={15} />
-                Dashboard
+                {t("common.dashboard")}
               </Link>
-              {user.role === "JUDGE" && <span className="text-gold-400 text-[10px] font-bold uppercase tracking-wider px-1">Judicial Intelligence</span>}
+              {user.role === "JUDGE" && <span className="text-gold-400 text-[10px] font-bold uppercase tracking-wider px-1">{t("nav.judicialIntelligence")}</span>}
               {navFeatures.map(({ id, name, path }) => {
                 const Icon = getNavIcon(id);
                 return (
@@ -82,7 +139,7 @@ export default function Navbar() {
                     }`}
                   >
                     <Icon size={15} />
-                    {name}
+                    {translateFeature(id, name)}
                   </Link>
                 );
               })}
@@ -96,7 +153,7 @@ export default function Navbar() {
                   }`}
                 >
                   <Upload size={15} />
-                  Upload
+                  {t("common.upload")}
                 </Link>
               )}
             </div>
@@ -104,6 +161,49 @@ export default function Navbar() {
 
           {/* Right side */}
           <div className="flex items-center gap-2">
+
+            {/* Language Switcher - Desktop */}
+            <div className="relative hidden sm:block" ref={langRef}>
+              <button
+                onClick={() => setLangOpen((v) => !v)}
+                onKeyDown={(e) => e.key === "Escape" && setLangOpen(false)}
+                aria-haspopup="listbox"
+                aria-expanded={langOpen}
+                aria-label={t("language.selectLanguage")}
+                className="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg transition-all"
+              >
+                <Globe size={14} className="text-gold-400" />
+                <span>{LANGUAGES.find((l) => l.code === language)?.short ?? "EN"}</span>
+                <ChevronDown size={12} className={`text-navy-200 transition-transform ${langOpen ? "rotate-180" : ""}`} />
+              </button>
+
+              {langOpen && (
+                <ul
+                  role="listbox"
+                  aria-label={t("language.selectLanguage")}
+                  className="absolute right-0 mt-2 w-36 bg-white rounded-2xl shadow-card-hover border border-gray-100 py-1.5 z-50"
+                >
+                  {LANGUAGES.map(({ code, label }) => (
+                    <li key={code} role="option" aria-selected={language === code}>
+                      <button
+                        onClick={() => { changeLanguage(code); setLangOpen(false); }}
+                        className={`w-full flex items-center justify-between px-4 py-2 text-sm transition-colors rounded-lg mx-auto ${
+                          language === code
+                            ? "text-navy-700 font-bold bg-gold-50"
+                            : "text-gray-600 hover:bg-gray-50 font-medium"
+                        }`}
+                      >
+                        <span>{label}</span>
+                        {language === code && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-gold-400 shrink-0" />
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
             {user ? (
               <>
                 {/* Profile dropdown */}
@@ -126,14 +226,14 @@ export default function Navbar() {
                       <div className="px-4 py-2 border-b border-gray-100 mb-1">
                         <p className="text-xs font-semibold text-navy-600 truncate">{user.fullName}</p>
                         <p className="text-xs text-gray-400 truncate">{user.email}</p>
-                        <span className="badge bg-navy-50 text-navy-600 mt-1">{user.role}</span>
+                        <span className="badge bg-navy-50 text-navy-600 mt-1">{roleName}</span>
                       </div>
                       <button
                         onClick={handleLogout}
                         className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                       >
                         <LogOut size={14} />
-                        Sign Out
+                        {t("common.logout")}
                       </button>
                     </div>
                   )}
@@ -150,10 +250,10 @@ export default function Navbar() {
             ) : (
               <>
                 <Link to="/login" className="hidden sm:block text-sm text-navy-200 hover:text-white font-medium px-3 py-2 rounded-lg hover:bg-white/10 transition">
-                  Sign In
+                  {t("common.signIn")}
                 </Link>
                 <Link to="/register" className="btn-gold text-xs px-4 py-2">
-                  Get Started
+                  {t("common.getStarted")}
                 </Link>
               </>
             )}
@@ -178,7 +278,7 @@ export default function Navbar() {
               isActive("/dashboard") ? mode.activeColor : mode.navColor
             }`}
           >
-            <LayoutDashboard size={16} /> Dashboard
+            <LayoutDashboard size={16} /> {t("common.dashboard")}
           </Link>
 
           {navFeatures.map(({ id, name, path }) => {
@@ -193,7 +293,7 @@ export default function Navbar() {
                 }`}
               >
                 <Icon size={16} />
-                {name}
+                {translateFeature(id, name)}
               </Link>
             );
           })}
@@ -203,9 +303,29 @@ export default function Navbar() {
                 isActive("/upload") ? "bg-gold-400 text-navy-700" : "text-navy-100 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <Upload size={16} /> Upload
+              <Upload size={16} /> {t("common.upload")}
             </Link>
           )}
+          {/* Language Switcher - Mobile */}
+          <div className="border-t border-white/10 pt-2 mt-2">
+            <p className="px-3 py-1 text-xs font-semibold text-navy-400 uppercase tracking-wider">{t("language.selectLanguage")}</p>
+            <div className="flex gap-1 px-3 pb-2">
+              {LANGUAGES.map(({ code, label }) => (
+                <button
+                  key={code}
+                  onClick={() => { changeLanguage(code); setMobileOpen(false); }}
+                  className={`flex-1 py-2 rounded-xl text-xs font-semibold transition ${
+                    language === code
+                      ? "bg-gold-400 text-navy-700"
+                      : "bg-white/10 text-navy-200 hover:bg-white/20"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="border-t border-white/10 pt-2 mt-2">
             <div className="px-3 py-2">
               <p className="text-white text-sm font-semibold">{user.fullName}</p>
@@ -214,7 +334,7 @@ export default function Navbar() {
             <button onClick={handleLogout}
               className="w-full flex items-center gap-2 px-3 py-2.5 text-sm text-red-400 hover:bg-red-500/10 rounded-xl transition"
             >
-              <LogOut size={16} /> Sign Out
+              <LogOut size={16} /> {t("common.logout")}
             </button>
           </div>
         </div>

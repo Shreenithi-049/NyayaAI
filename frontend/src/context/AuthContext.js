@@ -43,7 +43,9 @@ export function AuthProvider({ children }) {
         localStorage.setItem("nyayaai_mode", userMode);
       })
       .catch(() => {
-        localStorage.clear();
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        localStorage.removeItem("nyayaai_mode");
       })
       .finally(() => {
         setLoading(false);

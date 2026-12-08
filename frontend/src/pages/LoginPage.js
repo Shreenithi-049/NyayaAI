@@ -1,23 +1,21 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import { getErrorMessage } from "../utils/helpers";
+import { useTranslation } from "react-i18next";
+import { getLocalizedAuthError, updateLocalizedValidity } from "../utils/helpers";
 import { Eye, EyeOff, AlertCircle, LogIn } from "lucide-react";
 
 export default function LoginPage() {
   const { login, user, loading: authLoading } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Redirect if already logged in
   useEffect(() => {
-    if (user && !authLoading) {
-      // Navigate to unified dashboard; it will show role-based features
-      navigate('/dashboard', { replace: true });
-    }
+    if (user && !authLoading) navigate("/dashboard", { replace: true });
   }, [user, authLoading, navigate]);
 
   const handleChange = (e) =>
@@ -29,9 +27,9 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(form.email, form.password);
-      navigate('/dashboard', { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(getLocalizedAuthError(err, t));
     } finally {
       setLoading(false);
     }
@@ -40,9 +38,9 @@ export default function LoginPage() {
   return (
     <>
       <div className="mb-8">
-        <p className="section-label">Secure Access</p>
-        <h2 className="text-3xl font-normal text-navy-800">Welcome Back</h2>
-        <p className="text-gray-500 text-sm mt-1">Sign in to your NyayaAI account</p>
+        <p className="section-label">{t("auth.secureAccess")}</p>
+        <h2 className="text-3xl font-normal text-navy-800">{t("auth.welcomeBack")}</h2>
+        <p className="text-gray-500 text-sm mt-1">{t("auth.signInToAccount")}</p>
       </div>
 
       {error && (
@@ -54,13 +52,16 @@ export default function LoginPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
+          <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1.5">{t("auth.emailAddress")}</label>
           <input
+            id="login-email"
             name="email"
             type="email"
-            placeholder="you@example.com"
+            placeholder={t("auth.emailPlaceholder")}
             value={form.email}
             onChange={handleChange}
+            onInvalid={(event) => updateLocalizedValidity(event, t)}
+            onInput={(event) => updateLocalizedValidity(event, t)}
             required
             autoComplete="email"
             className="input-field"
@@ -68,14 +69,17 @@ export default function LoginPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
+          <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 mb-1.5">{t("auth.password")}</label>
           <div className="relative">
             <input
+              id="login-password"
               name="password"
               type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
+              placeholder={t("auth.passwordPlaceholder")}
               value={form.password}
               onChange={handleChange}
+              onInvalid={(event) => updateLocalizedValidity(event, t)}
+              onInput={(event) => updateLocalizedValidity(event, t)}
               required
               autoComplete="current-password"
               className="input-field pr-11"
@@ -84,6 +88,7 @@ export default function LoginPage() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-navy-600 transition-colors"
+              aria-label={t(showPassword ? "auth.hidePassword" : "auth.showPassword")}
               tabIndex={-1}
             >
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -97,18 +102,18 @@ export default function LoginPage() {
           className="btn-primary w-full py-3 rounded-xl mt-2"
         >
           {loading ? (
-            <><span className="spinner" /> Signing in...</>
+            <><span className="spinner" /> {t("auth.signingIn")}</>
           ) : (
-            <><LogIn size={16} /> Sign In</>
+            <><LogIn size={16} /> {t("common.signIn")}</>
           )}
         </button>
       </form>
 
       <div className="mt-6 pt-5 border-t border-gray-100 text-center">
         <p className="text-sm text-gray-500">
-          Don't have an account?{" "}
+          {t("auth.noAccount")}{" "}
           <Link to="/register" className="text-navy-600 font-semibold hover:text-gold-500 transition-colors">
-            Create one →
+            {t("auth.createOne")}
           </Link>
         </p>
       </div>

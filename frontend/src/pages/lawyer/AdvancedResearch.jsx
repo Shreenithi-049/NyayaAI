@@ -1,2 +1,3 @@
+import { useTranslation } from "react-i18next";
 import { LawyerToolPage } from "./LawyerResearchShared";
-export default function AdvancedResearch() { return <LawyerToolPage type="advanced" title="Advanced Research" description="AI-powered legal research using Indian judgments." placeholder="Enter your legal research query"/>; }
+export default function AdvancedResearch() { const { t } = useTranslation(); return <LawyerToolPage type="advanced" title={t("lawyer.tools.advanced.title")} description={t("lawyer.tools.advanced.description")} placeholder={t("lawyer.tools.advanced.placeholder")}/>; }

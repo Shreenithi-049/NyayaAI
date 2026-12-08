@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Info } from "lucide-react";
 
 export default function ComingSoonCard({ title, description, icon = "⏳" }) {
+  const { t } = useTranslation();
   const [showInfo, setShowInfo] = useState(false);
 
   return (
@@ -17,7 +19,7 @@ export default function ComingSoonCard({ title, description, icon = "⏳" }) {
           <div className="mt-3 flex items-center gap-2">
             <div className="flex items-center gap-1.5 px-2.5 py-1 bg-gray-100 rounded-lg">
               <Info size={12} className="text-gray-500" />
-              <span className="text-xs font-medium text-gray-600">Coming Soon</span>
+              <span className="text-xs font-medium text-gray-600">{t("modeSelection.comingSoon")}</span>
             </div>
           </div>
         </div>

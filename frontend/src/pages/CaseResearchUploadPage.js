@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { uploadDocument } from "../services/documentService";
 import {
   Gavel, Upload, FileText, CheckCircle, AlertCircle,
@@ -6,30 +7,29 @@ import {
 } from "lucide-react";
 
 const CASE_TYPES = [
-  { label: "Act / Statute",  value: "ACT",           icon: FileText },
-  { label: "Landmark Case",  value: "LANDMARK_CASE", icon: Gavel    },
-  { label: "Judgment",       value: "JUDGMENT",       icon: Building2},
+  { labelKey: "upload.caseResearch.categories.act",          value: "ACT",           icon: FileText  },
+  { labelKey: "upload.caseResearch.categories.landmarkCase", value: "LANDMARK_CASE", icon: Gavel     },
+  { labelKey: "upload.caseResearch.categories.judgment",     value: "JUDGMENT",      icon: Building2 },
 ];
 
 const COURTS = [
-  "Supreme Court of India",
-  "Delhi High Court",
-  "Bombay High Court",
-  "Madras High Court",
-  "Karnataka High Court",
-  "Other",
+  ["Supreme Court of India", "supremeCourt"],
+  ["Delhi High Court",       "delhiHighCourt"],
+  ["Bombay High Court",      "bombayHighCourt"],
+  ["Madras High Court",      "madrasHighCourt"],
+  ["Karnataka High Court",   "karnatakaHighCourt"],
+  ["Other",                  "other"],
 ];
 
-function SimilarCaseCard({ item }) {
-  const pct = Math.round(item.similarity);
+function SimilarCaseCard({ item, t }) {
+  const pct   = Math.round(item.similarity);
   const color = pct >= 75 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-500" : "bg-red-400";
   const badge = pct >= 75 ? "bg-emerald-100 text-emerald-700" : pct >= 50 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700";
-
   return (
     <div className="card p-5 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-semibold text-navy-600 text-sm leading-snug">{item.title}</h3>
-        <span className={`badge text-xs shrink-0 ${badge}`}>{pct}% match</span>
+        <span className={`badge text-xs shrink-0 ${badge}`}>{t("upload.caseResearch.match", { count: pct })}</span>
       </div>
       {item.category && (
         <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-lg inline-block">{item.category}</span>
@@ -45,24 +45,25 @@ function SimilarCaseCard({ item }) {
 }
 
 export default function CaseResearchUploadPage() {
+  const { t } = useTranslation();
   const fileInputRef = useRef(null);
-  const [file, setFile]       = useState(null);
+  const [file,     setFile]     = useState(null);
   const [dragging, setDragging] = useState(false);
-  const [form, setForm]       = useState({
+  const [form,     setForm]     = useState({
     title: "", caseType: "", year: "", court: "",
     citation: "", tags: "", description: "",
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError]     = useState("");
+  const [error,   setError]   = useState("");
   const [success, setSuccess] = useState("");
-  const [result, setResult]   = useState(null);
+  const [result,  setResult]  = useState(null);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const processFile = (selected) => {
     if (!selected) return;
-    if (selected.type !== "application/pdf") { setError("Only PDF files are allowed."); return; }
-    if (selected.size > 50 * 1024 * 1024)   { setError("Maximum file size is 50 MB."); return; }
+    if (selected.type !== "application/pdf") { setError(t("upload.caseResearch.onlyPdfError")); return; }
+    if (selected.size > 50 * 1024 * 1024)   { setError(t("upload.caseResearch.maximumFileError")); return; }
     setFile(selected);
     setError("");
     if (!form.title) {
@@ -79,53 +80,54 @@ export default function CaseResearchUploadPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(""); setSuccess(""); setResult(null);
-    if (!file)          { setError("Please select a PDF file."); return; }
-    if (!form.title)    { setError("Case title is required."); return; }
-    if (!form.caseType) { setError("Please select a case type."); return; }
+    if (!file)          { setError(t("upload.caseResearch.selectPdfError")); return; }
+    if (!form.title)    { setError(t("upload.caseResearch.titleRequiredError")); return; }
+    if (!form.caseType) { setError(t("upload.caseResearch.selectCaseTypeError")); return; }
 
     const formData = new FormData();
     formData.append("file",        file);
     formData.append("title",       form.title);
     formData.append("category",    form.caseType);
-    formData.append("description", form.description);
-    formData.append("citation",    form.citation);
     formData.append("year",        form.year);
     formData.append("court",       form.court);
+    formData.append("citation",    form.citation);
     formData.append("tags",        form.tags);
+    formData.append("description", form.description);
 
     setLoading(true);
     try {
       const response = await uploadDocument(formData);
-      setSuccess("Document uploaded and analysed successfully.");
+      setSuccess(t("upload.caseResearch.success"));
       setResult(response.data.data);
       setFile(null);
+      setForm({ title: "", caseType: "", year: "", court: "", citation: "", tags: "", description: "" });
     } catch (err) {
-      setError(err.response?.data?.message || "Upload failed. Please try again.");
+      setError(err.response?.data?.message || t("upload.caseResearch.uploadFailed"));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="space-y-6">
 
       {/* Header */}
       <div>
-        <p className="section-label">Case Analysis</p>
-        <h1 className="page-title">Case Research Upload</h1>
-        <p className="text-gray-500 text-sm mt-1">
-          Submit case documents for storage and AI-powered legal analysis
-        </p>
+        <p className="section-label">{t("upload.caseResearch.eyebrow")}</p>
+        <h1 className="page-title">{t("upload.caseResearch.title")}</h1>
+        <p className="text-gray-500 text-sm mt-1">{t("upload.caseResearch.description")}</p>
       </div>
 
-      {/* Alerts */}
+      {/* Error */}
       {error && (
         <div className="flex items-start gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
           <AlertCircle size={16} className="shrink-0 mt-0.5" />
           <span className="flex-1">{error}</span>
-          <button onClick={() => setError("")}><X size={14} /></button>
+          <button onClick={() => setError("")} aria-label={t("common.close")}><X size={14} /></button>
         </div>
       )}
+
+      {/* Success */}
       {success && (
         <div className="flex items-start gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl px-4 py-3 text-sm">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
@@ -138,10 +140,9 @@ export default function CaseResearchUploadPage() {
         {/* Drop zone */}
         <div className="card p-6 space-y-4">
           <div>
-            <h2 className="font-semibold text-navy-600 text-sm">Upload Case Document</h2>
-            <p className="text-xs text-gray-400 mt-0.5">PDF format only · Maximum 50 MB</p>
+            <h2 className="font-semibold text-navy-600 text-sm">{t("upload.caseResearch.uploadSection")}</h2>
+            <p className="text-xs text-gray-400 mt-0.5">{t("upload.caseResearch.pdfOnly")}</p>
           </div>
-
           <div
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
@@ -162,7 +163,7 @@ export default function CaseResearchUploadPage() {
                   <FileText size={22} className="text-emerald-600" />
                 </div>
                 <p className="font-semibold text-emerald-700 text-sm">{file.name}</p>
-                <p className="text-xs text-gray-400 mt-1">{(file.size / 1024 / 1024).toFixed(2)} MB · Click to change</p>
+                <p className="text-xs text-gray-400 mt-1">{(file.size / 1024 / 1024).toFixed(2)} MB · {t("upload.caseResearch.clickToChange")}</p>
               </>
             ) : (
               <>
@@ -170,22 +171,22 @@ export default function CaseResearchUploadPage() {
                   <Upload size={22} className="text-navy-400" />
                 </div>
                 <p className="text-sm text-gray-600">
-                  <span className="font-semibold text-navy-600">Click to browse</span> or drag & drop
+                  <span className="font-semibold text-navy-600">{t("upload.caseResearch.clickToBrowse")}</span> {t("upload.caseResearch.orDragDrop")}
                 </p>
-                <p className="text-xs text-gray-400 mt-1">PDF files only · Max 50 MB</p>
+                <p className="text-xs text-gray-400 mt-1">{t("upload.caseResearch.pdfOnly")}</p>
               </>
             )}
           </div>
         </div>
 
-        {/* Case type selector */}
+        {/* Case information */}
         <div className="card p-6 space-y-4">
-          <h2 className="font-semibold text-navy-600 text-sm">Case Information</h2>
+          <h2 className="font-semibold text-navy-600 text-sm">{t("upload.caseResearch.caseInfo")}</h2>
 
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-2">Case Type *</label>
+            <label className="block text-xs font-medium text-gray-600 mb-2">{t("upload.caseResearch.caseTypeLabel")}</label>
             <div className="grid grid-cols-3 gap-2">
-              {CASE_TYPES.map(({ label, value, icon: Icon }) => (
+              {CASE_TYPES.map(({ labelKey, value, icon: Icon }) => (
                 <button
                   key={value}
                   type="button"
@@ -197,30 +198,30 @@ export default function CaseResearchUploadPage() {
                   }`}
                 >
                   <Icon size={16} />
-                  {label}
+                  {t(labelKey)}
                 </button>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1.5">Case Title *</label>
+            <label className="block text-xs font-medium text-gray-600 mb-1.5">{t("upload.caseResearch.caseTitleLabel")}</label>
             <input name="title" value={form.title} onChange={handleChange}
-              placeholder="e.g. Kesavananda Bharati v. State of Kerala"
+              placeholder={t("upload.caseResearch.caseTitlePlaceholder")}
               className="input-field" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                <span className="flex items-center gap-1"><Calendar size={11} /> Year</span>
+                <span className="flex items-center gap-1"><Calendar size={11} /> {t("upload.caseResearch.year")}</span>
               </label>
               <input name="year" value={form.year} onChange={handleChange}
                 placeholder="1973" type="number" min="1800" max="2100" className="input-field" />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                <span className="flex items-center gap-1"><Hash size={11} /> Citation</span>
+                <span className="flex items-center gap-1"><Hash size={11} /> {t("upload.caseResearch.citation")}</span>
               </label>
               <input name="citation" value={form.citation} onChange={handleChange}
                 placeholder="AIR 1973 SC 1461" className="input-field" />
@@ -229,27 +230,27 @@ export default function CaseResearchUploadPage() {
 
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1.5">
-              <span className="flex items-center gap-1"><Building2 size={11} /> Court</span>
+              <span className="flex items-center gap-1"><Building2 size={11} /> {t("upload.caseResearch.court")}</span>
             </label>
             <select name="court" value={form.court} onChange={handleChange} className="input-field">
-              <option value="">Select Court</option>
-              {COURTS.map((c) => <option key={c}>{c}</option>)}
+              <option value="">{t("upload.caseResearch.selectCourt")}</option>
+              {COURTS.map(([label]) => <option key={label} value={label}>{label}</option>)}
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1.5">
-              <span className="flex items-center gap-1"><Tag size={11} /> Keywords / Tags</span>
+              <span className="flex items-center gap-1"><Tag size={11} /> {t("upload.caseResearch.tags")}</span>
             </label>
             <input name="tags" value={form.tags} onChange={handleChange}
-              placeholder="constitutional, fundamental rights, amendment (comma-separated)"
+              placeholder={t("upload.caseResearch.tagPlaceholder")}
               className="input-field" />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1.5">Case Summary</label>
+            <label className="block text-xs font-medium text-gray-600 mb-1.5">{t("upload.caseResearch.summary")}</label>
             <textarea name="description" value={form.description} onChange={handleChange}
-              placeholder="Brief summary of the case, key issues, and legal questions involved..."
+              placeholder={t("upload.caseResearch.summaryPlaceholder")}
               rows={4} className="input-field resize-none" />
           </div>
         </div>
@@ -257,24 +258,24 @@ export default function CaseResearchUploadPage() {
         {/* Submit */}
         <button type="submit" disabled={loading} className="btn-primary w-full py-3.5 rounded-2xl text-base">
           {loading ? (
-            <><span className="spinner" /> Uploading & Analysing...</>
+            <><span className="spinner" /> {t("upload.caseResearch.submitLoading")}</>
           ) : (
-            <><Upload size={17} /> Upload Case Document</>
+            <><Upload size={17} /> {t("upload.caseResearch.submit")}</>
           )}
         </button>
       </form>
 
-      {/* Similar cases results */}
+      {/* Similar cases */}
       {result?.similar_cases?.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Brain size={18} className="text-navy-600" />
-            <h2 className="font-bold text-navy-600">Similar Cases Found</h2>
+            <h2 className="font-bold text-navy-600">{t("upload.caseResearch.similarCasesFound")}</h2>
             <span className="badge bg-navy-50 text-navy-600 ml-1">{result.similar_cases.length}</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {result.similar_cases.map((item) => (
-              <SimilarCaseCard key={item.id} item={item} />
+              <SimilarCaseCard key={item.id} item={item} t={t} />
             ))}
           </div>
         </div>

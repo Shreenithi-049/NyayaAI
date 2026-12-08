@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useMode } from "../context/ModeContext";
+import { useTranslation } from "react-i18next";
 import { getDashboard } from "../services/dashboardService";
 import { getCount } from "../services/documentService";
 import {
-  BookOpen, Search, Gavel, Brain, CheckCircle, Users,
+  BookOpen, Search, Brain, CheckCircle, Users,
   ArrowRight, LayoutDashboard, MessageCircle, Scale, FileText
 } from "lucide-react";
 
@@ -30,7 +31,7 @@ function StatCard({ icon: Icon, label, value, sub, color }) {
   );
 }
 
-function ActionCard({ icon: Icon, title, desc, path, color, mode }) {
+function ActionCard({ icon: Icon, title, desc, path, color }) {
   return (
     <Link to={path} className="card p-5 flex items-start gap-4 group hover:border-gold-400">
       <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${color}`}>
@@ -45,11 +46,58 @@ function ActionCard({ icon: Icon, title, desc, path, color, mode }) {
   );
 }
 
-function FeatureChip({ feature }) {
+const DASHBOARD_FEATURE_KEYS = {
+  "Search Legal Information": "dashboard.serverFeatures.searchLegalInformation",
+  "View Acts and Rights": "dashboard.serverFeatures.viewActsAndRights",
+  "Understand Legal Terms": "dashboard.serverFeatures.understandLegalTerms",
+  "Legal Case Search": "dashboard.serverFeatures.legalCaseSearch",
+  "Precedent Research": "dashboard.serverFeatures.precedentResearch",
+  "Decision Support": "dashboard.serverFeatures.decisionSupport",
+  "Save Important Cases": "dashboard.serverFeatures.saveImportantCases",
+  "View Case Information": "dashboard.serverFeatures.viewCaseInformation",
+  "Review Similar Judgments": "dashboard.serverFeatures.reviewSimilarJudgments",
+  "Access Legal Principles": "dashboard.serverFeatures.accessLegalPrinciples",
+  "Search Relevant Laws": "dashboard.serverFeatures.searchRelevantLaws",
+  "Find Previous Cases": "dashboard.serverFeatures.findPreviousCases",
+  "View Legal Sections": "dashboard.serverFeatures.viewLegalSections",
+  "Upload Documents": "dashboard.serverFeatures.uploadDocuments",
+  "Manage Legal Repository": "dashboard.serverFeatures.manageLegalRepository",
+  "View Statistics": "dashboard.serverFeatures.viewStatistics",
+  "Manage Users": "dashboard.serverFeatures.manageUsers",
+};
+
+const MODE_FEATURE_TRANSLATION_KEYS = {
+  "judge-comparison": ["judge.compareJudgments", "judge.compareJudgmentsDesc"],
+  "judge-precedents": ["judge.analyzePrecedents", "judge.analyzePrecedentsDesc"],
+  "judge-reasoning": ["judge.extractLegalReasoning", "judge.extractLegalReasoningDesc"],
+  "judge-synthesis": ["judge.synthesizeCaseLaw", "judge.synthesizeCaseLawDesc"],
+  "legal-research": ["nav.legalResearch", "lawyer.advancedResearchDesc"],
+  "judgment-analysis": ["nav.judgmentAnalysis", "nav.judgmentAnalysisDesc"],
+  "legal-reasoning": ["judge.legalReasoning", "judge.extractLegalReasoningDesc"],
+  "legal-trends": ["nav.legalTrends", "nav.legalTrendsDesc"],
+  "advanced-research": ["lawyer.advancedResearch", "lawyer.advancedResearchDesc"],
+  "argument-research": ["lawyer.argumentResearch", "lawyer.argumentResearchDesc"],
+  "citation-finder": ["lawyer.citationFinder", "lawyer.citationFinderDesc"],
+  "case-brief-generation": ["lawyer.caseBriefGeneration", "lawyer.caseBriefGenerationDesc"],
+  "criminal-case-research": ["nav.criminalCaseResearch", "nav.criminalCaseResearchDesc"],
+  "legal-provisions": ["nav.legalProvisions", "nav.legalProvisionsDesc"],
+  "fir-analysis": ["nav.firAnalysis", "nav.firAnalysisDesc"],
+  "investigation-guide": ["nav.investigationGuide", "nav.investigationGuideDesc"],
+  "evidence-research": ["nav.evidenceResearch", "nav.evidenceResearchDesc"],
+  "timeline-analyzer": ["nav.timelineAnalyzer", "nav.timelineAnalyzerDesc"],
+  "citizen-ask-question": ["citizen.askQuestion", "citizen.askQuestionDesc"],
+  "citizen-legal-research": ["citizen.legalResearch", "citizen.legalResearchDesc"],
+  "citizen-legal-repository": ["citizen.legalRepository", "citizen.legalRepositoryDesc"],
+  "citizen-case-analysis": ["citizen.caseAnalysis", "citizen.caseAnalysisDesc"],
+  "citizen-find-lawyer": ["citizen.findLawyer", "citizen.findLawyerDesc"],
+};
+
+function FeatureChip({ feature, t }) {
+  const featureKey = DASHBOARD_FEATURE_KEYS[feature];
   return (
     <div className="flex items-center gap-2 bg-navy-50 border border-navy-100 rounded-xl px-4 py-3">
       <CheckCircle size={15} className="text-emerald-500 shrink-0" />
-      <span className="text-sm text-navy-600 font-medium">{feature}</span>
+      <span className="text-sm text-navy-600 font-medium">{featureKey ? t(featureKey) : feature}</span>
     </div>
   );
 }
@@ -66,9 +114,7 @@ const FEATURE_ICONS = {
   'judge-synthesis': BookOpen,
 };
 
-function getFeatureIcon(featureId) {
-  return FEATURE_ICONS[featureId] || Search;
-}
+function getFeatureIcon(featureId) { return FEATURE_ICONS[featureId] || Search; }
 
 function getFeatureColor(featureId) {
   const colors = {
@@ -85,50 +131,64 @@ function getFeatureColor(featureId) {
   return colors[featureId] || 'bg-blue-50 text-blue-600';
 }
 
-const JUDGE_ACTIONS = [
-  { id: 'judge-comparison', name: 'Compare Judgments', description: 'Compare multiple judgments using AI.', path: '/judge/judgment-comparison' },
-  { id: 'judge-precedents', name: 'Analyze Precedents', description: 'Understand precedent influence.', path: '/judge/precedent-analysis' },
-  { id: 'judge-reasoning', name: 'Extract Legal Reasoning', description: 'Identify judicial reasoning structure.', path: '/judge/legal-reasoning' },
-  { id: 'judge-synthesis', name: 'Synthesize Case Law', description: 'Generate legal evolution analysis.', path: '/judge/case-law-synthesis' },
-];
-
-const JUDGE_MODE = {
-  id: 'judicial',
-  name: 'Judicial Intelligence',
-  description: 'For judges, judicial officers and court researchers',
-  icon: '⚖️',
-};
-
-const CIVILIAN_MODE = {
-  id: 'civilian',
-  name: 'Citizen Legal Assistance',
-  description: 'Clear legal guidance and helpful tools for citizens.',
-  icon: '⚖️',
-};
-
 function LawyerDashboard({ user, documentCount, mode }) {
+  const { t } = useTranslation();
+  const lawyerRole = t("common.roles.lawyer");
   const lawyerActions = [
-    { title: "Advanced Research", desc: "AI-powered legal research using Indian Kanoon judgments, acts and precedents.", path: "/lawyer/advanced-research", icon: Search, color: "bg-blue-50 text-blue-600" },
-    { title: "Argument Research", desc: "Generate arguments, supporting authorities and counter arguments.", path: "/lawyer/argument-research", icon: Brain, color: "bg-amber-50 text-amber-600" },
-    { title: "Citation Finder", desc: "Find supporting judgments and legal authorities for legal propositions.", path: "/lawyer/citation-finder", icon: Scale, color: "bg-purple-50 text-purple-600" },
-    { title: "Case Brief Generation", desc: "Convert lengthy judgments into structured advocate briefs.", path: "/lawyer/case-brief-generation", icon: FileText, color: "bg-emerald-50 text-emerald-600" },
+    { title: t("lawyer.advancedResearch"),    desc: t("lawyer.advancedResearchDesc"),    path: "/lawyer/advanced-research",    icon: Search,   color: "bg-blue-50 text-blue-600" },
+    { title: t("lawyer.argumentResearch"),    desc: t("lawyer.argumentResearchDesc"),    path: "/lawyer/argument-research",    icon: Brain,    color: "bg-amber-50 text-amber-600" },
+    { title: t("lawyer.citationFinder"),      desc: t("lawyer.citationFinderDesc"),      path: "/lawyer/citation-finder",      icon: Scale,    color: "bg-purple-50 text-purple-600" },
+    { title: t("lawyer.caseBriefGeneration"), desc: t("lawyer.caseBriefGenerationDesc"), path: "/lawyer/case-brief-generation", icon: FileText, color: "bg-emerald-50 text-emerald-600" },
   ];
-  return <div className="space-y-8">
-    <div className="nyaya-hero min-h-[260px] sm:h-[296px] p-7 sm:p-9 flex flex-col justify-center items-start gap-5 text-left">
-      <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/5 pointer-events-none" />
-      <div className="absolute right-20 bottom-0 w-32 h-32 rounded-full bg-white/5 pointer-events-none" />
-      <div className="relative z-10 text-left"><div className="flex items-center gap-2 mb-2"><LayoutDashboard size={16} className="text-gold-400" /><span className="text-gold-400 text-xs font-semibold uppercase tracking-widest">LAWYER DASHBOARD</span></div><h1 className="text-2xl font-bold text-white">Welcome back, {user?.fullName}</h1><p className="text-navy-200 text-sm mt-1">AI-powered legal research assistant for advocates.</p></div>
-      <span className="badge bg-blue-100 text-blue-700 text-sm px-4 py-2 font-bold relative z-10 self-start">LAWYER</span>
+  return (
+    <div className="space-y-8">
+      <div className="nyaya-hero min-h-[260px] sm:h-[296px] p-7 sm:p-9 flex flex-col justify-center items-start gap-5 text-left">
+        <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/5 pointer-events-none" />
+        <div className="absolute right-20 bottom-0 w-32 h-32 rounded-full bg-white/5 pointer-events-none" />
+        <div className="relative z-10 text-left">
+          <div className="flex items-center gap-2 mb-2">
+            <LayoutDashboard size={16} className="text-gold-400" />
+            <span className="text-gold-400 text-xs font-semibold uppercase tracking-widest">{t("dashboard.lawyerDashboard")}</span>
+          </div>
+          <h1 className="text-2xl font-bold text-white">{t("dashboard.welcomeBack", { name: user?.fullName })}</h1>
+          <p className="text-navy-200 text-sm mt-1">{t("dashboard.aiPoweredAssistant")}</p>
+        </div>
+        <span className="badge bg-blue-100 text-blue-700 text-sm px-4 py-2 font-bold relative z-10 self-start">{lawyerRole}</span>
+      </div>
+      <div className="bg-[#f0ede4] border border-[#e2dccd] rounded-xl p-5">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-gold-100">
+            <span className="text-2xl">{mode.icon}</span>
+          </div>
+          <div className="flex-1">
+            <h3 className="font-semibold text-navy-900">{t("dashboard.legalResearch")}</h3>
+            <p className="text-sm text-navy-700 mt-1">{t("dashboard.forLawyers")}</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.overview")}</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard icon={BookOpen} label={t("common.legalDocuments")}  value={documentCount} sub={t("common.repositoryRecords")}   color="bg-blue-50 text-blue-600" />
+          <StatCard icon={Users}    label={t("common.role")}            value={lawyerRole}        sub={t("common.role")}                color="bg-purple-50 text-purple-600" />
+          <StatCard icon={Search}   label={t("common.research")}        value={t("common.active")} sub={t("common.caseSearchEnabled")} color="bg-emerald-50 text-emerald-600" />
+          <StatCard icon={Brain}    label={t("common.aiSupport")}       value={t("common.ready")}  sub={t("common.decisionAssistance")} color="bg-amber-50 text-amber-600" />
+        </div>
+      </div>
+      <div>
+        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.quickActions")}</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {lawyerActions.map((action) => <ActionCard key={action.title} {...action} />)}
+        </div>
+      </div>
     </div>
-    <div className="bg-[#f0ede4] border border-[#e2dccd] rounded-xl p-5"><div className="flex items-start gap-3"><div className="w-10 h-10 rounded-lg flex items-center justify-center bg-gold-100"><span className="text-2xl">{mode.icon}</span></div><div className="flex-1"><h3 className="font-semibold text-navy-900">Legal Research</h3><p className="text-sm text-navy-700 mt-1">For lawyers, advocates, law students and legal researchers</p></div></div></div>
-    <div><h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Overview</h2><div className="grid grid-cols-2 lg:grid-cols-4 gap-4"><StatCard icon={BookOpen} label="Legal Documents" value={documentCount} sub="Repository records" color="bg-blue-50 text-blue-600" /><StatCard icon={Users} label="Role" value="LAWYER" sub="Role" color="bg-purple-50 text-purple-600" /><StatCard icon={Search} label="Research" value="Active" sub="Case search enabled" color="bg-emerald-50 text-emerald-600" /><StatCard icon={Brain} label="AI Support" value="Ready" sub="Decision assistance" color="bg-amber-50 text-amber-600" /></div></div>
-    <div><h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Quick Actions</h2><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">{lawyerActions.map(action => <ActionCard key={action.title} {...action} />)}</div></div>
-  </div>;
+  );
 }
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const { mode } = useMode();
+  const { t } = useTranslation();
   const [dashboard, setDashboard] = useState(null);
   const [documentCount, setDocumentCount] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -146,24 +206,57 @@ export default function DashboardPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-4">
         <div className="w-10 h-10 border-2 border-navy-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-gray-500 text-sm">Loading your dashboard...</p>
+        <p className="text-gray-500 text-sm">{t("dashboard.loadingDashboard")}</p>
       </div>
     );
   }
 
   const roleColor = ROLE_COLORS[dashboard.role] || "bg-gray-100 text-gray-700";
-  const citizenActions = [
-    { id: "citizen-ask-question", name: "Ask Question", description: "Chat with AI about your legal doubts", path: "/citizen/ask-question" },
-    { id: "citizen-legal-research", name: "Legal Research", description: "Search cases, acts and judgments", path: "/citizen/legal-research" },
-    { id: "citizen-legal-repository", name: "Legal Repository", description: "Explore Indian legal documents", path: "/citizen/legal-repository" },
-    { id: "citizen-case-analysis", name: "Case Analysis", description: "Upload documents and get AI insights", path: "/citizen/case-analysis" },
-    { id: "citizen-find-lawyer", name: "Find a Lawyer", description: "Find lawyers associated with relevant court cases", path: "/find-lawyer" },
-    { id: "citizen-legal-draft-generator", name: "AI Legal Draft Generator", description: "Create structured legal drafts from your case information with AI assistance.", path: "/citizen/legal-draft-generator" },
+  const roleLabel = t(`common.roles.${String(dashboard.role).toLowerCase()}`, { defaultValue: dashboard.role });
+
+  const JUDGE_ACTIONS = [
+    { id: 'judge-comparison', name: t("judge.compareJudgments"),      description: t("judge.compareJudgmentsDesc"),      path: '/judge/judgment-comparison' },
+    { id: 'judge-precedents', name: t("judge.analyzePrecedents"),     description: t("judge.analyzePrecedentsDesc"),     path: '/judge/precedent-analysis' },
+    { id: 'judge-reasoning',  name: t("judge.extractLegalReasoning"), description: t("judge.extractLegalReasoningDesc"), path: '/judge/legal-reasoning' },
+    { id: 'judge-synthesis',  name: t("judge.synthesizeCaseLaw"),     description: t("judge.synthesizeCaseLawDesc"),     path: '/judge/case-law-synthesis' },
   ];
-  const isJudge = user?.role === "JUDGE";
+
+  const JUDGE_MODE = {
+    id: 'judicial',
+    name: t("dashboard.judicialIntelligence"),
+    description: t("dashboard.judicialDesc"),
+    icon: '⚖️',
+  };
+
+  const CIVILIAN_MODE = {
+    id: 'civilian',
+    name: t("dashboard.citizenLegalAssistance"),
+    description: t("dashboard.citizenDesc"),
+    icon: '⚖️',
+  };
+
+  const citizenActions = [
+    { id: "citizen-ask-question",          name: t("citizen.askQuestion"),          description: t("citizen.askQuestionDesc"),          path: "/citizen/ask-question" },
+    { id: "citizen-legal-research",        name: t("citizen.legalResearch"),        description: t("citizen.legalResearchDesc"),        path: "/citizen/legal-research" },
+    { id: "citizen-legal-repository",      name: t("citizen.legalRepository"),      description: t("citizen.legalRepositoryDesc"),      path: "/citizen/legal-repository" },
+    { id: "citizen-case-analysis",         name: t("citizen.caseAnalysis"),         description: t("citizen.caseAnalysisDesc"),         path: "/citizen/case-analysis" },
+    { id: "citizen-find-lawyer",           name: t("citizen.findLawyer"),           description: t("citizen.findLawyerDesc"),           path: "/find-lawyer" },
+    { id: "citizen-legal-draft-generator", name: t("citizen.legalDraftGenerator"), description: t("citizen.legalDraftGeneratorDesc"), path: "/citizen/legal-draft-generator" },
+  ];
+
+  const isJudge    = user?.role === "JUDGE";
   const isCivilian = user?.role === "CIVILIAN";
-  const dashboardMode = isJudge ? JUDGE_MODE : isCivilian ? CIVILIAN_MODE : mode;
-  const quickActions = isJudge ? JUDGE_ACTIONS : user?.role === "CIVILIAN" ? citizenActions : mode.features.slice(0, 4);
+  const dashboardMode  = isJudge ? JUDGE_MODE : isCivilian ? CIVILIAN_MODE : mode;
+  const quickActions = isJudge
+    ? JUDGE_ACTIONS
+    : isCivilian
+    ? citizenActions
+    : mode.features.slice(0, 4).map((feature) => {
+        const translationKeys = MODE_FEATURE_TRANSLATION_KEYS[feature.id];
+        return translationKeys
+          ? { ...feature, name: t(translationKeys[0]), description: t(translationKeys[1]) }
+          : feature;
+      });
 
   if (user?.role === "LAWYER") return <LawyerDashboard user={user} documentCount={documentCount} mode={mode} />;
 
@@ -177,17 +270,17 @@ export default function DashboardPage() {
         <div className="relative z-10 text-left">
           <div className="flex items-center gap-2 mb-2">
             <LayoutDashboard size={16} className="text-gold-400" />
-            <span className="text-gold-400 text-xs font-semibold uppercase tracking-widest">Dashboard</span>
+            <span className="text-gold-400 text-xs font-semibold uppercase tracking-widest">{t("common.dashboard")}</span>
           </div>
-          <h1 className="text-2xl font-bold text-white">Welcome back, {user?.fullName}</h1>
+          <h1 className="text-2xl font-bold text-white">{t("dashboard.welcomeBack", { name: user?.fullName })}</h1>
           <p className="text-navy-200 text-sm mt-1">{user?.email}</p>
         </div>
         <span className={`badge ${roleColor} text-sm px-4 py-2 font-bold relative z-10 self-start`}>
-          {dashboard.role}
+          {roleLabel}
         </span>
       </div>
 
-      {/* Civilian-specific guidance card */}
+      {/* Civilian guidance card */}
       {isCivilian && (
         <div className="bg-[#f0ede4] border border-[#e2dccd] rounded-xl p-5">
           <div className="flex items-start gap-3">
@@ -204,21 +297,21 @@ export default function DashboardPage() {
 
       {/* Stats */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Overview</h2>
+        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.overview")}</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard icon={BookOpen}  label="Legal Documents"  value={documentCount} sub="Repository records"   color="bg-blue-50 text-blue-600" />
-          <StatCard icon={Users}     label="Role"             value={dashboard.role}                            color="bg-purple-50 text-purple-600" />
-          <StatCard icon={Search}    label="Research"         value="Active"         sub="Case search enabled" color="bg-emerald-50 text-emerald-600" />
-          <StatCard icon={Brain}     label="AI Support"       value="Ready"          sub="Decision assistance" color="bg-amber-50 text-amber-600" />
+          <StatCard icon={BookOpen} label={t("common.legalDocuments")}  value={documentCount} sub={t("common.repositoryRecords")}    color="bg-blue-50 text-blue-600" />
+          <StatCard icon={Users}    label={t("common.role")}            value={roleLabel}                                            color="bg-purple-50 text-purple-600" />
+          <StatCard icon={Search}   label={t("common.research")}        value={t("common.active")} sub={t("common.caseSearchEnabled")} color="bg-emerald-50 text-emerald-600" />
+          <StatCard icon={Brain}    label={t("common.aiSupport")}       value={t("common.ready")}  sub={t("common.decisionAssistance")} color="bg-amber-50 text-amber-600" />
         </div>
       </div>
 
-      {/* Quick actions - Mode specific */}
+      {/* Quick actions */}
       <div>
-        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Quick Actions</h2>
+        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.quickActions")}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {quickActions.map((feature) => {
-            const Icon = getFeatureIcon(feature.id);
+            const Icon  = getFeatureIcon(feature.id);
             const color = getFeatureColor(feature.id);
             return (
               <ActionCard
@@ -228,7 +321,6 @@ export default function DashboardPage() {
                 desc={feature.description}
                 path={feature.path || "/research"}
                 color={color}
-                mode={dashboardMode.id}
               />
             );
           })}
@@ -238,10 +330,10 @@ export default function DashboardPage() {
       {/* Available features */}
       {dashboard.features?.length > 0 && (
         <div>
-          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Available Features</h2>
+          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.availableFeatures")}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {dashboard.features.map((feature, i) => (
-              <FeatureChip key={i} feature={feature} />
+              <FeatureChip key={i} feature={feature} t={t} />
             ))}
           </div>
         </div>
@@ -251,10 +343,8 @@ export default function DashboardPage() {
       <div className="flex items-start gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-4">
         <CheckCircle size={18} className="text-emerald-600 shrink-0 mt-0.5" />
         <div>
-          <p className="text-emerald-700 font-semibold text-sm">Role-Based Dashboard Active</p>
-          <p className="text-emerald-600 text-xs mt-0.5">
-            Your dashboard is dynamically configured based on your registered user role.
-          </p>
+          <p className="text-emerald-700 font-semibold text-sm">{t("dashboard.roleBased")}</p>
+          <p className="text-emerald-600 text-xs mt-0.5">{t("dashboard.roleBasedDesc")}</p>
         </div>
       </div>
 

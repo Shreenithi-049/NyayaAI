@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { searchCases } from "../services/researchService";
 import { useMode } from "../context/ModeContext";
 import {
@@ -25,7 +26,8 @@ function JudgmentSelector({
   judgment, 
   onSelect, 
   onClear, 
-  loading 
+  loading,
+  t,
 }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -66,7 +68,7 @@ function JudgmentSelector({
             onClick={onClear}
             className="text-xs text-red-600 hover:text-red-700 font-medium"
           >
-            Clear
+            {t("judgmentComparisonPage.clear")}
           </button>
         )}
       </div>
@@ -79,7 +81,7 @@ function JudgmentSelector({
           />
           <input
             className="input-field pl-11 py-3 text-base"
-            placeholder={`Search ${label}...`}
+            placeholder={t("judgmentComparisonPage.searchJudgment", { label })}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onFocus={() => searchQuery && setShowResults(true)}
@@ -106,7 +108,7 @@ function JudgmentSelector({
                       </span>
                     )}
                     <span className="text-xs text-gray-400">
-                      {result.similarity || 0}% match
+                      {t("upload.caseResearch.match", { count: result.similarity || 0 })}
                     </span>
                   </div>
                 </button>
@@ -169,6 +171,7 @@ function SimilarityBar({ score, label }) {
 }
 
 export default function JudgmentComparisonPage() {
+  const { t } = useTranslation();
   const { mode } = useMode();
   const navigate = useNavigate();
   
@@ -188,23 +191,22 @@ export default function JudgmentComparisonPage() {
           <div className="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Scale size={32} className="text-amber-500" />
           </div>
-          <h2 className="text-xl font-bold text-navy-600 mb-2">Feature Restricted</h2>
+          <h2 className="text-xl font-bold text-navy-600 mb-2">{t("judgmentComparisonPage.restrictedTitle")}</h2>
           <p className="text-gray-600 mb-6">
-            Judgment Comparison is available only in Judicial Intelligence Mode.
-            Please switch modes to access this feature.
+            {t("judgmentComparisonPage.restrictedMessage")}
           </p>
           <div className="flex items-center justify-center gap-3">
             <button
               onClick={() => navigate(-1)}
               className="btn-outline px-6 py-2.5 rounded-xl"
             >
-              Go Back
+              {t("judgmentComparisonPage.goBack")}
             </button>
             <button
               onClick={() => navigate("/select-mode")}
               className="btn-primary px-6 py-2.5 rounded-xl"
             >
-              Switch Mode
+              {t("judgmentComparisonPage.switchMode")}
             </button>
           </div>
         </div>
@@ -214,7 +216,7 @@ export default function JudgmentComparisonPage() {
 
   const handleCompare = async () => {
     if (!judgmentA || !judgmentB) {
-      setError("Please select both judgments to compare.");
+      setError(t("judgmentComparisonPage.selectBoth"));
       return;
     }
 
@@ -237,12 +239,12 @@ export default function JudgmentComparisonPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Comparison failed");
+        throw new Error(data.message || t("judgmentComparisonPage.comparisonFailedShort"));
       }
 
       setComparison(data.data);
     } catch (err) {
-      setError(err.message || "Comparison failed. Please try again.");
+      setError(err.message || t("judgmentComparisonPage.comparisonFailed"));
     } finally {
       setLoading(false);
     }
@@ -255,9 +257,9 @@ export default function JudgmentComparisonPage() {
   };
 
   const getSimilarityBadge = (score) => {
-    if (score >= SIMILARITY_THRESHOLD.HIGH * 100) return "High";
-    if (score >= SIMILARITY_THRESHOLD.MEDIUM * 100) return "Moderate";
-    return "Low";
+    if (score >= SIMILARITY_THRESHOLD.HIGH * 100) return "high";
+    if (score >= SIMILARITY_THRESHOLD.MEDIUM * 100) return "moderate";
+    return "low";
   };
 
   return (
@@ -269,11 +271,11 @@ export default function JudgmentComparisonPage() {
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <Scale size={15} className={`text-${mode.color}-400`} />
-            <span className={`text-${mode.color}-400 text-xs font-semibold uppercase tracking-widest`}>Judgment Comparison</span>
+            <span className={`text-${mode.color}-400 text-xs font-semibold uppercase tracking-widest`}>{t("judge.ui.eyebrow")}</span>
           </div>
-          <h1 className="text-2xl font-bold text-white">Compare Two Legal Judgments</h1>
+            <h1 className="text-2xl font-bold text-white">{t("judgmentComparisonPage.compareTwoTitle")}</h1>
           <p className={`text-${mode.color}-200 text-sm mt-1`}>
-            Semantic comparison of legal judgments using AI embeddings
+              {t("judgmentComparisonPage.comparisonDescription")}
           </p>
         </div>
       </div>
@@ -281,16 +283,18 @@ export default function JudgmentComparisonPage() {
       {/* Selection Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <JudgmentSelector
-          label="Judgment A"
+          label={t("judge.ui.comparison.judgmentA")}
           judgment={judgmentA}
           onSelect={setJudgmentA}
           onClear={() => setJudgmentA(null)}
+          t={t}
         />
         <JudgmentSelector
-          label="Judgment B"
+          label={t("judge.ui.comparison.judgmentB")}
           judgment={judgmentB}
           onSelect={setJudgmentB}
           onClear={() => setJudgmentB(null)}
+          t={t}
         />
       </div>
 
@@ -307,11 +311,11 @@ export default function JudgmentComparisonPage() {
   >
     {loading ? (
       <>
-        <span className="spinner" /> Comparing...
+        <span className="spinner" /> {t("judgmentComparisonPage.compareLoading")}
       </>
     ) : (
       <>
-        <Scale size={18} /> Compare Judgments
+        <Scale size={18} /> {t("judge.ui.comparison.compare")}
       </>
     )}
   </button>
@@ -332,22 +336,22 @@ export default function JudgmentComparisonPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className={`text-sm font-semibold text-${mode.color}-600 uppercase tracking-widest mb-1`}>
-                  Overall Semantic Similarity
+                  {t("judgmentComparisonPage.overallSemanticSimilarity")}
                 </p>
                 <div className="flex items-baseline gap-2">
                   <span className={`text-5xl font-bold ${getSimilarityColor(comparison.overall_similarity)}`}>
                     {comparison.overall_similarity}%
                   </span>
                   <span className={`text-sm font-medium ${getSimilarityColor(comparison.overall_similarity)}`}>
-                    ({getSimilarityBadge(comparison.overall_similarity)} match)
+                    ({t("judgmentComparisonPage.match", { level: t(`judgmentComparisonPage.similarity.${getSimilarityBadge(comparison.overall_similarity)}`) })})
                   </span>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xs text-gray-500 mb-2">Based on semantic embeddings</p>
+                <p className="text-xs text-gray-500 mb-2">{t("judgmentComparisonPage.basedOnEmbeddings")}</p>
                 <div className="flex items-center gap-2 text-xs text-gray-600">
                   <Info size={12} />
-                  <span>{comparison.chunk_count_a} chunks vs {comparison.chunk_count_b} chunks</span>
+                  <span>{t("judgmentComparisonPage.chunksVs", { a: comparison.chunk_count_a, b: comparison.chunk_count_b })}</span>
                 </div>
               </div>
             </div>
@@ -356,15 +360,15 @@ export default function JudgmentComparisonPage() {
           {/* Tabs */}
           <div className="flex flex-wrap gap-2 border-b border-gray-200">
             {[
-              { id: "overview", label: "Overview" },
-              { id: "facts", label: "Facts" },
-              { id: "issues", label: "Legal Issues" },
-              { id: "arguments", label: "Arguments" },
-              { id: "statutes", label: "Statutes" },
-              { id: "precedents", label: "Precedents" },
-              { id: "reasoning", label: "Reasoning" },
-              { id: "outcome", label: "Outcome" },
-              { id: "matches", label: "Detailed Matches" }
+              { id: "overview", labelKey: "overview" },
+              { id: "facts", labelKey: "facts" },
+              { id: "issues", labelKey: "issues" },
+              { id: "arguments", labelKey: "arguments" },
+              { id: "statutes", labelKey: "statutes" },
+              { id: "precedents", labelKey: "precedents" },
+              { id: "reasoning", labelKey: "reasoning" },
+              { id: "outcome", labelKey: "outcome" },
+              { id: "matches", labelKey: "matches" }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -377,7 +381,7 @@ export default function JudgmentComparisonPage() {
                   }
                 `}
               >
-                {tab.label}
+                {t(`judgmentComparisonPage.tabs.${tab.labelKey}`)}
               </button>
             ))}
           </div>
@@ -390,7 +394,7 @@ export default function JudgmentComparisonPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="bg-slate-50 rounded-xl p-5 border border-slate-200">
                     <h3 className="font-semibold text-navy-600 mb-4 flex items-center gap-2">
-                      <FileText size={16} /> Judgment A
+                      <FileText size={16} /> {t("judge.ui.comparison.judgmentA")}
                     </h3>
                     <p className="font-medium text-navy-700 mb-2">{comparison.judgment_a.case_title}</p>
                     <div className="space-y-1 text-sm text-gray-600">
@@ -418,7 +422,7 @@ export default function JudgmentComparisonPage() {
                   </div>
                   <div className="bg-slate-50 rounded-xl p-5 border border-slate-200">
                     <h3 className="font-semibold text-navy-600 mb-4 flex items-center gap-2">
-                      <FileText size={16} /> Judgment B
+                      <FileText size={16} /> {t("judge.ui.comparison.judgmentB")}
                     </h3>
                     <p className="font-medium text-navy-700 mb-2">{comparison.judgment_b.case_title}</p>
                     <div className="space-y-1 text-sm text-gray-600">
@@ -449,19 +453,19 @@ export default function JudgmentComparisonPage() {
                 {/* Key Similarities */}
                 {comparison.comparison && (
                   <div className="space-y-4">
-                    <h3 className="font-semibold text-navy-600">Key Similarities</h3>
+                    <h3 className="font-semibold text-navy-600">{t("judgmentComparisonPage.keySimilarities")}</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {[
-                        { label: "Facts", score: comparison.comparison.facts.similarity_score },
-                        { label: "Legal Issues", score: comparison.comparison.legal_issues.similarity_score },
-                        { label: "Arguments", score: comparison.comparison.arguments.similarity_score },
-                        { label: "Statutes", score: comparison.comparison.statutes.similarity_score },
-                        { label: "Precedents", score: comparison.comparison.precedents.similarity_score },
-                        { label: "Reasoning", score: comparison.comparison.reasoning.similarity_score },
-                        { label: "Outcome", score: comparison.comparison.outcome.similarity_score }
+                        { key: "facts", score: comparison.comparison.facts.similarity_score },
+                        { key: "issues", score: comparison.comparison.legal_issues.similarity_score },
+                        { key: "arguments", score: comparison.comparison.arguments.similarity_score },
+                        { key: "statutes", score: comparison.comparison.statutes.similarity_score },
+                        { key: "precedents", score: comparison.comparison.precedents.similarity_score },
+                        { key: "reasoning", score: comparison.comparison.reasoning.similarity_score },
+                        { key: "outcome", score: comparison.comparison.outcome.similarity_score }
                       ].map((item, idx) => (
                         <div key={idx} className="bg-slate-50 rounded-lg p-3">
-                          <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{item.label}</p>
+                          <p className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{t(`judgmentComparisonPage.tabs.${item.key}`)}</p>
                           <div className="flex items-center gap-2">
                             <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
                               <div 
@@ -483,23 +487,23 @@ export default function JudgmentComparisonPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment A</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judge.ui.comparison.judgmentA")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.facts.judgment_a}</p>
                   </div>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment B</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judge.ui.comparison.judgmentB")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.facts.judgment_b}</p>
                   </div>
                 </div>
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
                   <h4 className="font-semibold text-amber-700 mb-2 flex items-center gap-2">
-                    <Info size={16} /> Similarity Analysis
+                    <Info size={16} /> {t("judgmentComparisonPage.similarityAnalysis")}
                   </h4>
                   <p className="text-sm text-amber-800">
-                    Similarity Score: {comparison.comparison.facts.similarity_score}%
+                    {t("judgmentComparisonPage.similarityScore")}: {comparison.comparison.facts.similarity_score}%
                     {comparison.comparison.facts.common_elements && comparison.comparison.facts.common_elements.length > 0 && (
                       <span className="block mt-2">
-                        Common elements: {comparison.comparison.facts.common_elements.join(", ")}
+                        {t("judgmentComparisonPage.commonElements")}: {comparison.comparison.facts.common_elements.join(", ")}
                       </span>
                     )}
                   </p>
@@ -511,17 +515,17 @@ export default function JudgmentComparisonPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment A</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judge.ui.comparison.judgmentA")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.legal_issues.judgment_a}</p>
                   </div>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment B</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judge.ui.comparison.judgmentB")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.legal_issues.judgment_b}</p>
                   </div>
                 </div>
                 {comparison.comparison.legal_issues.common_issues && (
                   <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-                    <h4 className="font-semibold text-emerald-700 mb-2">Common Legal Issues</h4>
+                    <h4 className="font-semibold text-emerald-700 mb-2">{t("judgmentComparisonPage.commonLegalIssues")}</h4>
                     <p className="text-sm text-emerald-800">{comparison.comparison.legal_issues.common_issues}</p>
                   </div>
                 )}
@@ -532,17 +536,17 @@ export default function JudgmentComparisonPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment A</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judge.ui.comparison.judgmentA")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.arguments.judgment_a}</p>
                   </div>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment B</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judge.ui.comparison.judgmentB")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.arguments.judgment_b}</p>
                   </div>
                 </div>
                 <SimilarityBar 
                   score={comparison.comparison.arguments.similarity_score} 
-                  label="Argument Similarity" 
+                  label={t("judgmentComparisonPage.argumentSimilarity")}
                 />
               </div>
             )}
@@ -551,7 +555,7 @@ export default function JudgmentComparisonPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Common Statutes</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.commonStatutes")}</h4>
                     {comparison.comparison.statutes.common_statutes.length > 0 ? (
                       <ul className="space-y-1">
                         {comparison.comparison.statutes.common_statutes.map((statute, idx) => (
@@ -562,11 +566,11 @@ export default function JudgmentComparisonPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-gray-500">No common statutes found</p>
+                      <p className="text-sm text-gray-500">{t("judgmentComparisonPage.noCommonStatutes")}</p>
                     )}
                   </div>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Only in Judgment A</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.onlyInJudgmentA")}</h4>
                     {comparison.comparison.statutes.only_in_judgment_a.length > 0 ? (
                       <ul className="space-y-1">
                         {comparison.comparison.statutes.only_in_judgment_a.map((statute, idx) => (
@@ -574,11 +578,11 @@ export default function JudgmentComparisonPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-gray-500">None</p>
+                      <p className="text-sm text-gray-500">{t("judgmentComparisonPage.none")}</p>
                     )}
                   </div>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Only in Judgment B</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.onlyInJudgmentB")}</h4>
                     {comparison.comparison.statutes.only_in_judgment_b.length > 0 ? (
                       <ul className="space-y-1">
                         {comparison.comparison.statutes.only_in_judgment_b.map((statute, idx) => (
@@ -586,13 +590,13 @@ export default function JudgmentComparisonPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-gray-500">None</p>
+                      <p className="text-sm text-gray-500">{t("judgmentComparisonPage.none")}</p>
                     )}
                   </div>
                 </div>
                 <SimilarityBar 
                   score={comparison.comparison.statutes.similarity_score} 
-                  label="Statute Similarity" 
+                  label={t("judgmentComparisonPage.statuteSimilarity")}
                 />
               </div>
             )}
@@ -601,7 +605,7 @@ export default function JudgmentComparisonPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Common Precedents</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.commonPrecedents")}</h4>
                     {comparison.comparison.precedents.common_precedents.length > 0 ? (
                       <ul className="space-y-1">
                         {comparison.comparison.precedents.common_precedents.map((prec, idx) => (
@@ -612,11 +616,11 @@ export default function JudgmentComparisonPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-gray-500">No common precedents found</p>
+                      <p className="text-sm text-gray-500">{t("judgmentComparisonPage.noCommonPrecedents")}</p>
                     )}
                   </div>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Only in Judgment A</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.onlyInJudgmentA")}</h4>
                     {comparison.comparison.precedents.only_in_judgment_a.length > 0 ? (
                       <ul className="space-y-1">
                         {comparison.comparison.precedents.only_in_judgment_a.map((prec, idx) => (
@@ -624,11 +628,11 @@ export default function JudgmentComparisonPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-gray-500">None</p>
+                      <p className="text-sm text-gray-500">{t("judgmentComparisonPage.none")}</p>
                     )}
                   </div>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Only in Judgment B</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.onlyInJudgmentB")}</h4>
                     {comparison.comparison.precedents.only_in_judgment_b.length > 0 ? (
                       <ul className="space-y-1">
                         {comparison.comparison.precedents.only_in_judgment_b.map((prec, idx) => (
@@ -636,13 +640,13 @@ export default function JudgmentComparisonPage() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="text-sm text-gray-500">None</p>
+                      <p className="text-sm text-gray-500">{t("judgmentComparisonPage.none")}</p>
                     )}
                   </div>
                 </div>
                 <SimilarityBar 
                   score={comparison.comparison.precedents.similarity_score} 
-                  label="Precedent Similarity" 
+                  label={t("judgmentComparisonPage.precedentSimilarity")}
                 />
               </div>
             )}
@@ -651,11 +655,11 @@ export default function JudgmentComparisonPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment A Reasoning</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.judgmentAReasoning")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.reasoning.judgment_a}</p>
                   </div>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment B Reasoning</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.judgmentBReasoning")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.reasoning.judgment_b}</p>
                   </div>
                 </div>
@@ -667,7 +671,7 @@ export default function JudgmentComparisonPage() {
                       : "bg-red-50 border-red-200"
                 }`}>
                   <h4 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
-                    <Brain size={16} /> Legal Approach
+                    <Brain size={16} /> {t("judgmentComparisonPage.legalApproach")}
                   </h4>
                   <p className="text-sm text-gray-800">
                     {comparison.comparison.reasoning.relationship}
@@ -675,7 +679,7 @@ export default function JudgmentComparisonPage() {
                 </div>
                 <SimilarityBar 
                   score={comparison.comparison.reasoning.similarity_score} 
-                  label="Reasoning Similarity" 
+                  label={t("judgmentComparisonPage.reasoningSimilarity")}
                 />
               </div>
             )}
@@ -684,45 +688,45 @@ export default function JudgmentComparisonPage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment A Outcome</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.judgmentAOutcome")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.outcome.judgment_a}</p>
                   </div>
                   <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                    <h4 className="font-semibold text-navy-600 mb-2">Judgment B Outcome</h4>
+                    <h4 className="font-semibold text-navy-600 mb-2">{t("judgmentComparisonPage.judgmentBOutcome")}</h4>
                     <p className="text-sm text-gray-700 leading-relaxed">{comparison.comparison.outcome.judgment_b}</p>
                   </div>
                 </div>
                 <SimilarityBar 
                   score={comparison.comparison.outcome.similarity_score} 
-                  label="Outcome Similarity" 
+                  label={t("judgmentComparisonPage.outcomeSimilarity")}
                 />
               </div>
             )}
 
             {activeTab === "matches" && comparison.semantic_matches && (
               <div className="space-y-4">
-                <h3 className="font-semibold text-navy-600">Semantic Matches</h3>
+                <h3 className="font-semibold text-navy-600">{t("judgmentComparisonPage.semanticMatches")}</h3>
                 {comparison.semantic_matches.length > 0 ? (
                   <div className="space-y-3">
                     {comparison.semantic_matches.slice(0, 10).map((match, idx) => (
                       <div key={idx} className="bg-slate-50 rounded-xl p-4 border border-slate-200">
                         <div className="flex items-center justify-between mb-3">
                           <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            Semantic Similarity: {match.similarity}%
+                            {t("judgmentComparisonPage.semanticSimilarity")}: {match.similarity}%
                           </span>
                           {match.threshold_passed && (
                             <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full">
-                              Strong Match
+                              {t("judgmentComparisonPage.strongMatch")}
                             </span>
                           )}
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <div className="bg-white rounded-lg p-3 border border-gray-200">
-                            <p className="text-xs text-gray-500 mb-1">Judgment A</p>
+                            <p className="text-xs text-gray-500 mb-1">{t("judge.ui.comparison.judgmentA")}</p>
                             <p className="text-sm text-gray-700 line-clamp-3">{match.chunk_a.text}</p>
                           </div>
                           <div className="bg-white rounded-lg p-3 border border-gray-200">
-                            <p className="text-xs text-gray-500 mb-1">Judgment B</p>
+                            <p className="text-xs text-gray-500 mb-1">{t("judge.ui.comparison.judgmentB")}</p>
                             <p className="text-sm text-gray-700 line-clamp-3">{match.chunk_b.text}</p>
                           </div>
                         </div>
@@ -730,7 +734,7 @@ export default function JudgmentComparisonPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-500">No significant semantic matches found.</p>
+                  <p className="text-sm text-gray-500">{t("judgmentComparisonPage.noSemanticMatches")}</p>
                 )}
               </div>
             )}

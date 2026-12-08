@@ -1,8 +1,10 @@
 import { Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { Scale } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export default function MainLayout() {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen flex flex-col bg-[#f7f5ef]">
       <Navbar />
@@ -17,11 +19,9 @@ export default function MainLayout() {
                 <Scale size={14} className="text-navy-700" strokeWidth={2.5} />
               </div>
               <span className="text-white font-semibold text-sm">NyayaAI</span>
-              <span className="text-navy-300 text-xs">Legal Intelligence Platform</span>
+              <span className="text-navy-300 text-xs">{t("footer.legalIntelligencePlatform")}</span>
             </div>
-            <p className="text-navy-400 text-xs text-center">
-              © 2025 NyayaAI · AI-Powered Legal Research for Indian Law · All rights reserved
-            </p>
+            <p className="text-navy-400 text-xs text-center">{t("footer.copyright")}</p>
           </div>
         </div>
       </footer>

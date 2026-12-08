@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { getCaseDetail, addCaseToRepository } from "../services/researchService";
 import api from "../api/axios";
 import {
@@ -56,7 +57,7 @@ function ActsChips({ value }) {
   );
 }
 
-function SimilarCard({ item, onOpen }) {
+function SimilarCard({ item, onOpen, t }) {
   const pct   = Math.round(item.similarity ?? 0);
   const color = pct >= 75 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-500" : "bg-red-400";
   const badge = pct >= 75 ? "bg-emerald-100 text-emerald-700" : pct >= 50 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700";
@@ -80,7 +81,7 @@ function SimilarCard({ item, onOpen }) {
           onClick={() => onOpen(id)}
           className="text-xs text-navy-600 font-semibold hover:text-gold-500 transition-colors flex items-center gap-1 mt-1"
         >
-          View Case <ArrowLeft size={10} className="rotate-180" />
+          {t("research.caseDetail.viewCase")} <ArrowLeft size={10} className="rotate-180" />
         </button>
       )}
     </div>
@@ -115,6 +116,7 @@ function Skeleton() {
 }
 
 export default function CaseDetailPage() {
+  const { t } = useTranslation();
   const { id }   = useParams();
   const navigate = useNavigate();
 
@@ -133,7 +135,7 @@ export default function CaseDetailPage() {
     setPdfError("");
     getCaseDetail(id)
       .then((res) => setCaseData(res.data.data))
-      .catch(() => setLoadError("Failed to load case details. Please try again."))
+      .catch(() => setLoadError("errors.loadFailed"))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -143,10 +145,10 @@ export default function CaseDetailPage() {
     try {
       const res = await addCaseToRepository(id);
       setAddStatus("done");
-      setAddMsg(res.data.message || "Case added successfully to Legal Repository.");
+      setAddMsg("research.caseDetail.addSuccess");
     } catch (err) {
       setAddStatus("error");
-      setAddMsg(err.response?.data?.detail || "Failed to add case to repository.");
+      setAddMsg("research.caseDetail.addFailed");
     }
   };
 
@@ -175,11 +177,11 @@ export default function CaseDetailPage() {
       if (err.response?.data?.message) {
         setPdfError(err.response.data.message);
       } else if (err.response?.status === 404) {
-        setPdfError("Judgement PDF could not be generated.");
+        setPdfError("research.caseDetail.pdfNotGenerated");
       } else if (err.response?.status === 500) {
-        setPdfError("Server error while generating PDF.");
+        setPdfError("research.caseDetail.pdfServerError");
       } else {
-        setPdfError("Download failed. Please try again.");
+        setPdfError("research.caseDetail.pdfDownloadFailed");
       }
     }
   };
@@ -192,7 +194,7 @@ export default function CaseDetailPage() {
     return (
       <div className="max-w-4xl mx-auto space-y-5">
         <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-navy-600 transition-colors">
-          <ArrowLeft size={15} /> Back to Search
+          <ArrowLeft size={15} /> {t("research.caseDetail.backToSearch")}
         </button>
         <Skeleton />
       </div>
@@ -203,16 +205,16 @@ export default function CaseDetailPage() {
     return (
       <div className="max-w-4xl mx-auto space-y-4">
         <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-navy-600 transition-colors">
-          <ArrowLeft size={15} /> Back to Search
+          <ArrowLeft size={15} /> {t("research.caseDetail.backToSearch")}
         </button>
         <div className="card p-8 text-center">
           <div className="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <AlertCircle size={24} className="text-red-500" />
           </div>
-          <p className="font-semibold text-navy-600 mb-1">Could not load case</p>
-          <p className="text-sm text-gray-400 mb-5">{loadError}</p>
+          <p className="font-semibold text-navy-600 mb-1">{t("research.caseDetail.couldNotLoad")}</p>
+          <p className="text-sm text-gray-400 mb-5">{t(loadError)}</p>
           <button onClick={() => navigate(-1)} className="btn-outline px-6 py-2.5 rounded-xl">
-            Go Back
+            {t("research.caseDetail.goBack")}
           </button>
         </div>
       </div>
@@ -228,7 +230,7 @@ export default function CaseDetailPage() {
     <div className="max-w-4xl mx-auto space-y-5 pb-10">
 
       <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-navy-600 transition-colors">
-        <ArrowLeft size={15} /> Back to Search Results
+        <ArrowLeft size={15} /> {t("research.caseDetail.backToSearch")}
       </button>
 
       {/* ── Hero card ──────────────────────────────────────────────────────── */}
@@ -283,8 +285,8 @@ export default function CaseDetailPage() {
             className="btn-primary px-5 py-2.5 rounded-xl text-sm disabled:opacity-60"
           >
             {pdfLoading
-              ? <><Loader size={14} className="animate-spin" /> Generating PDF...</>
-              : <><Download size={15} /> Download PDF</>}
+              ? <><Loader size={14} className="animate-spin" /> {t("research.caseDetail.downloadGenerating")}</>
+              : <><Download size={15} /> {t("research.downloadPdf")}</>}
           </button>
 
           <button
@@ -297,17 +299,17 @@ export default function CaseDetailPage() {
             }`}
           >
             {addStatus === "loading"
-              ? <><Loader size={14} className="animate-spin" /> Adding...</>
+              ? <><Loader size={14} className="animate-spin" /> {t("research.caseDetail.adding")}</>
               : addStatus === "done"
-              ? <><CheckCircle size={15} /> Added to Repository</>
-              : <><BookPlus size={15} /> Add to Repository</>}
+              ? <><CheckCircle size={15} /> {t("research.caseDetail.added")}</>
+              : <><BookPlus size={15} /> {t("research.addToRepository")}</>}
           </button>
 
           <Link
             to={`/research?q=${encodeURIComponent(caseData.title)}`}
             className="btn-outline px-5 py-2.5 rounded-xl text-sm"
           >
-            <Search size={15} /> Find Similar Cases
+            <Search size={15} /> {t("research.similarCases")}
           </Link>
 
           {has(caseData.document_url) && (
@@ -317,7 +319,7 @@ export default function CaseDetailPage() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-navy-600 transition-colors px-3 py-2.5"
             >
-              <ExternalLink size={14} /> View on Indian Kanoon
+              <ExternalLink size={14} /> {t("research.caseDetail.viewOnIndianKanoon")}
             </a>
           )}
         </div>
@@ -329,50 +331,50 @@ export default function CaseDetailPage() {
               : "bg-red-50 border border-red-200 text-red-700"
           }`}>
             {addStatus === "done" ? <CheckCircle size={15} /> : <AlertCircle size={15} />}
-            {addMsg}
+            {addMsg.startsWith("research.caseDetail.") ? t(addMsg) : addMsg}
           </div>
         )}
 
         {pdfError && (
           <div className="flex items-center gap-2 text-sm rounded-xl px-4 py-3 bg-red-50 border border-red-200 text-red-700">
             <AlertCircle size={15} />
-            {pdfError}
+            {pdfError.startsWith("research.caseDetail.") ? t(pdfError) : pdfError}
           </div>
         )}
       </div>
 
       {/* ── Acts & Sections ───────────────────────────────────────────────── */}
-      <Section icon={FileText} title="Acts and Sections Mentioned" hasContent={has(caseData.acts_sections)}>
+      <Section icon={FileText} title={t("research.caseDetail.actsSectionsMentioned")} hasContent={has(caseData.acts_sections)}>
         <ActsChips value={caseData.acts_sections} />
       </Section>
 
       {/* ── Facts ─────────────────────────────────────────────────────────── */}
-      <Section icon={BookOpen} title="Facts of the Case" hasContent={has(caseData.case_facts)}>
+      <Section icon={BookOpen} title={t("research.caseDetail.factsOfCase")} hasContent={has(caseData.case_facts)}>
         <TextBlock text={caseData.case_facts} />
       </Section>
 
       {/* ── Issues ────────────────────────────────────────────────────────── */}
-      <Section icon={Lightbulb} title="Legal Issues Involved" hasContent={has(caseData.legal_issues)}>
+      <Section icon={Lightbulb} title={t("research.caseDetail.legalIssuesInvolved")} hasContent={has(caseData.legal_issues)}>
         <TextBlock text={caseData.legal_issues} />
       </Section>
 
       {/* ── Arguments ─────────────────────────────────────────────────────── */}
-      <Section icon={Scale} title="Arguments" defaultOpen={false} hasContent={has(caseData.arguments)}>
+      <Section icon={Scale} title={t("research.arguments")} defaultOpen={false} hasContent={has(caseData.arguments)}>
         <TextBlock text={caseData.arguments} />
       </Section>
 
       {/* ── Court Reasoning ───────────────────────────────────────────────── */}
-      <Section icon={Gavel} title="Court Reasoning" defaultOpen={false} hasContent={has(caseData.court_reasoning)}>
+      <Section icon={Gavel} title={t("research.reasoning")} defaultOpen={false} hasContent={has(caseData.court_reasoning)}>
         <TextBlock text={caseData.court_reasoning} />
       </Section>
 
       {/* ── Final Decision ────────────────────────────────────────────────── */}
-      <Section icon={CheckCircle} title="Final Judgment / Order" accent hasContent={has(caseData.final_decision)}>
+      <Section icon={CheckCircle} title={t("research.caseDetail.finalJudgmentOrder")} accent hasContent={has(caseData.final_decision)}>
         <TextBlock text={caseData.final_decision} />
       </Section>
 
       {/* ── Full Judgment Text ────────────────────────────────────────────── */}
-      <Section icon={FileText} title="Full Judgment Text" defaultOpen={false} hasContent={has(caseData.judgment_text)}>
+      <Section icon={FileText} title={t("research.caseDetail.fullJudgmentText")} defaultOpen={false} hasContent={has(caseData.judgment_text)}>
         <div className="max-h-96 overflow-y-auto pr-2 border border-gray-100 rounded-xl p-4 bg-slate-50">
           <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-wrap font-mono">
             {caseData.judgment_text}
@@ -382,11 +384,11 @@ export default function CaseDetailPage() {
 
       {/* ── AI Legal Analysis ─────────────────────────────────────────────── */}
       {caseData.ai_analysis && (
-        <Section icon={Brain} title="AI Legal Analysis" accent hasContent>
+        <Section icon={Brain} title={t("research.caseDetail.aiLegalAnalysis")} accent hasContent>
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <TrendingUp size={14} className="text-gray-500" />
-              <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Precedent Strength</span>
+              <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{t("research.precedentStrength")}</span>
               <span className={`badge border text-xs ${strengthCfg.cls}`}>{strength}</span>
               <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                 <div className={`h-full rounded-full ${strengthCfg.bar} ${strengthCfg.w}`} />
@@ -395,25 +397,25 @@ export default function CaseDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {has(caseData.ai_analysis.legal_issue) && (
                 <div className="bg-slate-50 rounded-xl p-4">
-                  <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">Legal Issue</p>
+                  <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">{t("research.issues")}</p>
                   <p className="text-sm text-gray-700">{caseData.ai_analysis.legal_issue}</p>
                 </div>
               )}
               {has(caseData.ai_analysis.principle_established) && (
                 <div className="bg-slate-50 rounded-xl p-4">
-                  <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">Legal Principle</p>
+                  <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">{t("research.legalPrinciple")}</p>
                   <p className="text-sm text-gray-700">{caseData.ai_analysis.principle_established}</p>
                 </div>
               )}
               {has(caseData.ai_analysis.applicability) && (
                 <div className="bg-slate-50 rounded-xl p-4">
-                  <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">Applicability</p>
+                  <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">{t("research.caseDetail.applicability")}</p>
                   <p className="text-sm text-gray-700">{caseData.ai_analysis.applicability}</p>
                 </div>
               )}
               {has(caseData.ai_analysis.recommendation) && (
                 <div className="bg-navy-50 rounded-xl p-4 border border-navy-100">
-                  <p className="text-[10px] font-semibold text-navy-400 uppercase tracking-widest mb-1">Recommendation</p>
+                  <p className="text-[10px] font-semibold text-navy-400 uppercase tracking-widest mb-1">{t("research.recommendation")}</p>
                   <p className="text-sm text-navy-700">{caseData.ai_analysis.recommendation}</p>
                 </div>
               )}
@@ -424,10 +426,10 @@ export default function CaseDetailPage() {
 
       {/* ── Similar Cases ─────────────────────────────────────────────────── */}
       {caseData.similar_cases?.length > 0 && (
-        <Section icon={Search} title={`Similar Cases (${caseData.similar_cases.length})`} hasContent>
+        <Section icon={Search} title={t("research.caseDetail.similarCasesCount", { count: caseData.similar_cases.length })} hasContent>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {caseData.similar_cases.map((item, i) => (
-              <SimilarCard key={item.id ?? i} item={item} onOpen={handleOpenSimilar} />
+              <SimilarCard key={item.id ?? i} item={item} onOpen={handleOpenSimilar} t={t} />
             ))}
           </div>
         </Section>

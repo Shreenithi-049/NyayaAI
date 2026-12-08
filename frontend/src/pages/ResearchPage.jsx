@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useMode } from "../context/ModeContext";
 import { searchCases } from "../services/researchService";
 import {
@@ -13,7 +14,14 @@ const STRENGTH_CONFIG = {
   LOW:    { color: "bg-red-100 text-red-700 border-red-200",             bar: "bg-red-400",     width: "w-1/3"  },
 };
 
-function ResultCard({ caseItem, onOpen }) {
+const MODE_NAME_KEYS = {
+  judicial: "dashboard.judicialIntelligence",
+  legal: "dashboard.legalResearch",
+  investigation: "nav.investigationIntelligence",
+  citizen: "dashboard.citizenLegalAssistance",
+};
+
+function ResultCard({ caseItem, onOpen, t }) {
   const strength = caseItem.decision_support?.precedent_strength?.toUpperCase();
   const cfg = STRENGTH_CONFIG[strength] || STRENGTH_CONFIG.MEDIUM;
   const docId = caseItem.doc_id || caseItem.external_id;
@@ -57,7 +65,7 @@ function ResultCard({ caseItem, onOpen }) {
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-2">
             <Brain size={14} className="text-navy-600" />
-            <span className="text-xs font-semibold text-navy-600 uppercase tracking-wide">AI Decision Support</span>
+            <span className="text-xs font-semibold text-navy-600 uppercase tracking-wide">{t("research.page.aiDecisionSupport")}</span>
           </div>
 
           {caseItem.decision_support.recommendation && (
@@ -70,7 +78,7 @@ function ResultCard({ caseItem, onOpen }) {
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
                 <TrendingUp size={13} className="text-gray-500" />
-                <span className="text-xs text-gray-500 font-medium">Precedent Strength</span>
+                <span className="text-xs text-gray-500 font-medium">{t("research.precedentStrength")}</span>
               </div>
               <span className={`badge border text-xs ${cfg.color}`}>{strength}</span>
               <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
@@ -87,30 +95,32 @@ function ResultCard({ caseItem, onOpen }) {
           onClick={() => onOpen(docId)}
           className="btn-primary w-full py-2.5 rounded-xl text-sm"
         >
-          View Full Judgment <ArrowRight size={14} />
+          {t("research.page.viewJudgment")} <ArrowRight size={14} />
         </button>
       )}
     </div>
   );
 }
 
-function EmptyState({ searched, mode }) {
+function EmptyState({ searched, mode, t }) {
+  const modeNameKey = MODE_NAME_KEYS[mode.id];
+  const modeName = modeNameKey ? t(modeNameKey) : mode.name;
   return (
     <div className="text-center py-20 card">
       <div className="w-16 h-16 bg-navy-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
         <FileSearch size={28} className="text-navy-400" />
       </div>
       <p className="font-semibold text-navy-600 mb-1">
-        {searched ? "No results found" : `Start your ${mode.name} research`}
+        {searched ? t("research.noResultsFound") : t("research.page.startModeResearch", { mode: modeName })}
       </p>
       <p className="text-sm text-gray-400 max-w-xs mx-auto">
         {searched
-          ? "Try different keywords or broaden your search terms."
+          ? t("research.tryDifferentKeywords")
           : mode.id === 'citizen'
-            ? "Enter a legal issue, case name, section, or keyword to find relevant laws."
+            ? t("research.page.citizenPrompt")
             : mode.id === 'investigation'
-              ? "Search criminal cases, legal provisions, and investigation-related documents."
-              : "Enter a legal issue, case name, section, or keyword to search across Indian legal documents."
+              ? t("research.page.investigationPrompt")
+              : t("research.page.defaultPrompt")}
         }
       </p>
     </div>
@@ -130,6 +140,7 @@ function SkeletonCard() {
 }
 
 export default function ResearchPage() {
+  const { t } = useTranslation();
   const { mode } = useMode();
   const navigate = useNavigate();
   const [query, setQuery]     = useState("");
@@ -150,7 +161,7 @@ export default function ResearchPage() {
       const res = await searchCases(query);
       setResults(res.data.results || []);
     } catch (err) {
-      setError("Search failed. Please try again.");
+      setError("errors.searchFailed");
       console.error(err);
     } finally {
       setLoading(false);
@@ -171,11 +182,11 @@ export default function ResearchPage() {
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <Search size={15} className={`text-${mode.color}-400`} />
-            <span className={`text-${mode.color}-400 text-xs font-semibold uppercase tracking-widest`}>Legal Research</span>
+            <span className={`text-${mode.color}-400 text-xs font-semibold uppercase tracking-widest`}>{t("research.legalResearch")}</span>
           </div>
-          <h1 className="text-2xl font-bold text-white">Intelligent Case Search</h1>
+          <h1 className="text-2xl font-bold text-white">{t("research.page.title")}</h1>
           <p className={`text-${mode.color}-200 text-sm mt-1`}>
-            Search Indian judgments, acts, sections and precedents using AI
+            {t("research.page.description")}
           </p>
         </div>
       </div>
@@ -188,10 +199,10 @@ export default function ResearchPage() {
             <input
               className="input-field pl-11 py-3 text-base"
               placeholder={mode.id === 'citizen'
-                ? "Search for laws, cases, or legal information..."
+                ? t("research.page.citizenPlaceholder")
                 : mode.id === 'investigation'
-                  ? "Search criminal cases, legal provisions..."
-                  : "Search Indian judgments, acts, sections and precedents..."
+                  ? t("research.page.investigationPlaceholder")
+                  : t("research.page.defaultPlaceholder")
               }
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -204,7 +215,7 @@ export default function ResearchPage() {
             className="btn-primary px-7 py-3 rounded-xl shrink-0"
           >
             {loading ? <span className="spinner" /> : <Search size={16} />}
-            {loading ? "Searching..." : "Search"}
+            {loading ? t("research.searching") : t("common.search")}
           </button>
         </form>
       </div>
@@ -213,14 +224,14 @@ export default function ResearchPage() {
       {error && (
         <div className="flex items-center gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
           <AlertCircle size={16} className="shrink-0" />
-          {error}
+          {t(error)}
         </div>
       )}
 
       {/* Results count */}
       {!loading && searched && results.length > 0 && (
         <p className="text-sm text-gray-500 font-medium">
-          {results.length} result{results.length !== 1 ? "s" : ""} found for &ldquo;{query}&rdquo;
+          {t("research.page.resultCount", { count: results.length, query })}
         </p>
       )}
 
@@ -235,14 +246,14 @@ export default function ResearchPage() {
       {!loading && results.length > 0 && (
         <div className="space-y-4">
           {results.map((caseItem, i) => (
-            <ResultCard key={caseItem.id ?? i} caseItem={caseItem} onOpen={handleOpen} />
+            <ResultCard key={caseItem.id ?? i} caseItem={caseItem} onOpen={handleOpen} t={t} />
           ))}
         </div>
       )}
 
       {/* Empty state */}
       {!loading && results.length === 0 && (
-        <EmptyState searched={searched} mode={mode} />
+        <EmptyState searched={searched} mode={mode} t={t} />
       )}
 
     </div>

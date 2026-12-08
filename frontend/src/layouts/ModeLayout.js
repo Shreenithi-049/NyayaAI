@@ -2,9 +2,11 @@ import { Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { Scale } from "lucide-react";
 import { useMode } from "../context/ModeContext";
+import { useTranslation } from "react-i18next";
 
 export default function ModeLayout() {
   const { mode, loading } = useMode();
+  const { t } = useTranslation();
 
   // Show loading state or skip rendering until mode is loaded
   if (loading || !mode) {
@@ -32,11 +34,9 @@ export default function ModeLayout() {
                 <Scale size={14} className={`text-${mode.color}-700`} strokeWidth={2.5} />
               </div>
               <span className="text-white font-semibold text-sm">NyayaAI</span>
-              <span className="text-white/70 text-xs">Legal Intelligence Platform</span>
+              <span className="text-white/70 text-xs">{t("footer.legalIntelligencePlatform")}</span>
             </div>
-            <p className={`text-${mode.color}-400 text-xs text-center`}>
-              © 2025 NyayaAI · AI-Powered Legal Research for Indian Law · All rights reserved
-            </p>
+            <p className={`text-${mode.color}-400 text-xs text-center`}>{t("footer.copyright")}</p>
           </div>
         </div>
       </footer>

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import { AuthProvider } from "./context/AuthContext";
 import { ModeProvider } from "./context/ModeContext";
+import { LanguageProvider } from "./context/LanguageContext";
 
 import AuthLayout from "./layouts/AuthLayout";
 import MainLayout from "./layouts/MainLayout";
@@ -48,6 +49,8 @@ export default function App(){
 
 
 return (
+
+<LanguageProvider>
 
 <AuthProvider>
 
@@ -298,6 +301,8 @@ element={<NotFoundPage />}
 
 
 </AuthProvider>
+
+</LanguageProvider>
 
 
 );

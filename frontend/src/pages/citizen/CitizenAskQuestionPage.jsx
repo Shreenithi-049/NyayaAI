@@ -1,31 +1,43 @@
 import { useState, useRef, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { searchCases } from "../../services/researchService";
 import { Scale, Send, AlertCircle, User, Bot, FileText, Building2, Calendar } from "lucide-react";
 
-const DISCLAIMER = "This information is for general legal awareness and not a substitute for professional legal advice.";
-
 function buildAnswer(query, results) {
   if (!results.length) {
-    return `I searched the Indian legal database for "${query}" but could not find directly matching documents. Please try rephrasing your question or consult a legal professional for guidance.`;
+    return [{ key: "citizen.questionPage.noResultsAnswer", values: { query } }];
   }
   const top = results[0];
-  let answer = `Based on the Indian legal database, here is what I found regarding "${query}":\n\n`;
+  const answer = [{ key: "citizen.questionPage.foundAnswerIntro", values: { query } }];
   if (top.description) {
-    answer += `${top.description}\n\n`;
+    answer.push({ text: top.description });
   } else {
-    answer += `The most relevant document is "${top.title}"`;
-    if (top.court) answer += ` from the ${top.court}`;
-    if (top.year) answer += ` (${top.year})`;
-    answer += `.\n\n`;
+    let documentSummary = { key: "citizen.questionPage.mostRelevantDocument", values: { title: top.title } };
+    if (top.court) {
+      documentSummary = {
+        key: "citizen.questionPage.mostRelevantDocumentWithCourt",
+        values: { title: top.title, court: top.court, year: top.year ? ` (${top.year})` : "" },
+      };
+    } else if (top.year) {
+      documentSummary = {
+        key: "citizen.questionPage.mostRelevantDocumentWithYear",
+        values: { title: top.title, year: top.year },
+      };
+    }
+    answer.push(documentSummary);
   }
   if (results.length > 1) {
-    answer += `${results.length} relevant legal documents were found. The sources below contain applicable acts, sections, and court judgments.\n\n`;
+    answer.push({ key: "citizen.questionPage.documentsFound", values: { count: results.length } });
   }
-  answer += `For your specific situation, please consult a qualified legal professional who can provide advice tailored to your circumstances.`;
+  answer.push({ key: "citizen.questionPage.situationAdvice" });
   return answer;
 }
 
 function AiMessage({ msg }) {
+  const { t } = useTranslation();
+  const content = msg.parts
+    ? msg.parts.map((part) => part.key ? t(part.key, part.values) : part.text).join("\n\n")
+    : msg.contentKey ? t(msg.contentKey) : msg.content;
   return (
     <div className="flex gap-3">
       <div className="w-8 h-8 bg-navy-100 rounded-full flex items-center justify-center shrink-0 mt-1">
@@ -33,11 +45,11 @@ function AiMessage({ msg }) {
       </div>
       <div className="max-w-[85%] space-y-3">
         <div className="bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-gray-700 leading-relaxed shadow-sm whitespace-pre-line">
-          {msg.content}
+          {content}
         </div>
         {msg.sources?.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-1">Relevant Sources</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-1">{t("citizen.questionPage.relevantSources")}</p>
             {msg.sources.map((s, i) => (
               <div key={i} className="bg-navy-50 border border-navy-100 rounded-xl px-3 py-2.5 text-xs space-y-1">
                 <p className="font-semibold text-navy-700 leading-snug">{s.title}</p>
@@ -52,7 +64,7 @@ function AiMessage({ msg }) {
           </div>
         )}
         <p className="text-[10px] text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 leading-relaxed">
-          ⚠️ {DISCLAIMER}
+          ⚠️ {t("citizen.questionPage.disclaimer")}
         </p>
       </div>
     </div>
@@ -74,11 +86,12 @@ function UserMessage({ msg }) {
 
 const INITIAL_MESSAGE = {
   role: "ai",
-  content: `Hello! I am your AI legal assistant. Ask me any legal question and I will search the Indian legal database to provide relevant information, applicable laws, and court judgments.\n\nFor example:\n• "What are my rights after arrest?"\n• "How do I file a consumer complaint?"\n• "What is Article 21 of the Constitution?"`,
+  contentKey: "citizen.questionPage.initialMessage",
   sources: [],
 };
 
 export default function CitizenAskQuestionPage() {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -101,10 +114,10 @@ export default function CitizenAskQuestionPage() {
       const results = res.data.results || [];
       setMessages((prev) => [
         ...prev,
-        { role: "ai", content: buildAnswer(q, results), sources: results.slice(0, 4) },
+        { role: "ai", parts: buildAnswer(q, results), sources: results.slice(0, 4) },
       ]);
     } catch {
-      setError("Search failed. Please try again.");
+      setError("errors.searchFailed");
     } finally {
       setLoading(false);
     }
@@ -121,10 +134,10 @@ export default function CitizenAskQuestionPage() {
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <Scale size={15} className="text-navy-300" />
-            <span className="text-navy-300 text-xs font-semibold uppercase tracking-widest">AI Legal Assistant</span>
+            <span className="text-navy-300 text-xs font-semibold uppercase tracking-widest">{t("citizen.questionPage.eyebrow")}</span>
           </div>
-          <h1 className="text-3xl font-normal text-white">Ask Your Legal Question</h1>
-          <p className="text-navy-200 text-sm mt-1">Get citizen-friendly answers backed by Indian legal documents</p>
+          <h1 className="text-3xl font-normal text-white">{t("citizen.questionPage.title")}</h1>
+          <p className="text-navy-200 text-sm mt-1">{t("citizen.questionPage.description")}</p>
         </div>
       </div>
 
@@ -154,7 +167,7 @@ export default function CitizenAskQuestionPage() {
 
         {error && (
           <div className="mx-5 mb-2 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-xl px-3 py-2 text-xs">
-            <AlertCircle size={13} className="shrink-0" /> {error}
+            <AlertCircle size={13} className="shrink-0" /> {t(error)}
           </div>
         )}
 
@@ -162,16 +175,18 @@ export default function CitizenAskQuestionPage() {
           <textarea
             className="input-field flex-1 resize-none py-2.5 text-sm"
             rows={2}
-            placeholder="Ask your legal question... (Enter to send)"
+            placeholder={t("citizen.questionPage.placeholder")}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={loading}
+            aria-label={t("citizen.questionPage.placeholder")}
           />
           <button
             onClick={handleSend}
             disabled={loading || !input.trim()}
             className="btn-primary px-4 rounded-xl shrink-0 self-end"
+            aria-label={t("citizen.questionPage.send")}
           >
             <Send size={16} />
           </button>

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { searchCases } from "../../services/researchService";
 import { Search, Scale, Building2, Calendar, Tag, AlertCircle, FileSearch, Download } from "lucide-react";
 
-function ResultCard({ item, onOpen }) {
+function ResultCard({ item, onOpen, t }) {
   const docId = item.doc_id || item.external_id;
   return (
     <div
@@ -42,7 +43,7 @@ function ResultCard({ item, onOpen }) {
           onClick={(event) => { event.stopPropagation(); onOpen(docId); }}
           className="btn-primary w-full py-2.5 rounded-xl text-sm"
         >
-          View Full Judgment & Download PDF <Download size={14} />
+          {t("citizen.researchPage.viewJudgment")} <Download size={14} />
         </button>
       )}
     </div>
@@ -62,6 +63,7 @@ function SkeletonCard() {
 
 export default function CitizenLegalResearchPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -78,7 +80,7 @@ export default function CitizenLegalResearchPage() {
       const res = await searchCases(query);
       setResults(res.data.results || []);
     } catch {
-      setError("Search failed. Please try again.");
+      setError(t("errors.searchFailed"));
     } finally {
       setLoading(false);
     }
@@ -91,10 +93,10 @@ export default function CitizenLegalResearchPage() {
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <Search size={15} className="text-navy-300" />
-            <span className="text-navy-300 text-xs font-semibold uppercase tracking-widest">Legal Research</span>
+            <span className="text-navy-300 text-xs font-semibold uppercase tracking-widest">{t("citizen.researchPage.eyebrow")}</span>
           </div>
-          <h1 className="text-3xl font-normal text-white">Search Legal Information</h1>
-          <p className="text-navy-200 text-sm mt-1">Search cases, acts, and judgments using AI-powered semantic search</p>
+          <h1 className="text-3xl font-normal text-white">{t("citizen.researchPage.title")}</h1>
+          <p className="text-navy-200 text-sm mt-1">{t("citizen.researchPage.description")}</p>
         </div>
       </div>
 
@@ -104,7 +106,7 @@ export default function CitizenLegalResearchPage() {
             <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <input
               className="input-field pl-11 py-3 text-base"
-              placeholder="Search cases, acts, judgments... e.g. Article 21, consumer rights"
+              placeholder={t("citizen.researchPage.placeholder")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -115,7 +117,7 @@ export default function CitizenLegalResearchPage() {
             className="btn-primary px-7 py-3 rounded-xl shrink-0"
           >
             {loading ? <span className="spinner" /> : <Search size={16} />}
-            {loading ? "Searching..." : "Search"}
+            {loading ? t("citizen.researchPage.searching") : t("citizen.researchPage.search")}
           </button>
         </form>
       </div>
@@ -128,7 +130,7 @@ export default function CitizenLegalResearchPage() {
 
       {!loading && searched && results.length > 0 && (
         <p className="text-sm text-gray-500 font-medium">
-          {results.length} result{results.length !== 1 ? "s" : ""} found for &ldquo;{query}&rdquo;
+          {t("citizen.researchPage.resultsFound", { count: results.length, query })}
         </p>
       )}
 
@@ -139,7 +141,7 @@ export default function CitizenLegalResearchPage() {
       {!loading && results.length > 0 && (
         <div className="space-y-4">
           {results.map((item, i) => (
-            <ResultCard key={item.id ?? i} item={item} onOpen={(id) => navigate(`/research/case/${id}`)} />
+            <ResultCard key={item.id ?? i} item={item} t={t} onOpen={(id) => navigate(`/research/case/${id}`)} />
           ))}
         </div>
       )}
@@ -150,12 +152,12 @@ export default function CitizenLegalResearchPage() {
             <FileSearch size={28} className="text-emerald-400" />
           </div>
           <p className="font-semibold text-navy-600 mb-1">
-            {searched ? "No results found" : "Search Indian legal documents"}
+            {searched ? t("citizen.researchPage.emptyTitle") : t("citizen.researchPage.initialTitle")}
           </p>
           <p className="text-sm text-gray-400 max-w-xs mx-auto">
             {searched
-              ? "Try different keywords or broaden your search terms."
-              : "Enter a legal issue, case name, section, or keyword to find relevant laws and judgments."}
+              ? t("citizen.researchPage.emptyDescription")
+              : t("citizen.researchPage.initialDescription")}
           </p>
         </div>
       )}

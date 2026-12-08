@@ -1,2 +1,3 @@
+import { useTranslation } from "react-i18next";
 import { LawyerToolPage } from "./LawyerResearchShared";
-export default function CaseBriefGenerator() { return <LawyerToolPage type="brief" title="Case Similarity & Outcome Analysis" description="Compare your case with source-grounded Indian judgments and review their outcomes." placeholder="Describe the current case facts and legal issue"/>; }
+export default function CaseBriefGenerator() { const { t } = useTranslation(); return <LawyerToolPage type="brief" title={t("lawyer.tools.brief.title")} description={t("lawyer.tools.brief.description")} placeholder={t("lawyer.tools.brief.placeholder")}/>; }

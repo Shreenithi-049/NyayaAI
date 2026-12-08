@@ -1,63 +1,12 @@
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useTranslation } from "react-i18next";
 import {
-  Scale, Search, BookOpen, Gavel, Shield, Brain,
+  Search, BookOpen, Gavel, Shield, Brain,
   ArrowRight, CheckCircle, FileText, Zap
 } from "lucide-react";
 
-const FEATURES = [
-  {
-    icon: Gavel,
-    title: "Supreme Court Intelligence",
-    desc: "AI-assisted search across landmark judgments and constitutional bench decisions since 1950.",
-    badge: "SC Judgments",
-    color: "bg-blue-50 text-blue-600",
-  },
-  {
-    icon: BookOpen,
-    title: "Legal Knowledge Repository",
-    desc: "Comprehensive library of Acts, High Court orders, IPC, CrPC, and constitutional documents.",
-    badge: "500+ Documents",
-    color: "bg-purple-50 text-purple-600",
-  },
-  {
-    icon: Search,
-    title: "Intelligent Case Research",
-    desc: "Find related precedents, similar cases, and relevant legal sections with semantic search.",
-    badge: "AI Search",
-    color: "bg-emerald-50 text-emerald-600",
-  },
-  {
-    icon: Brain,
-    title: "AI Legal Assistant",
-    desc: "Decision support powered by machine learning — analyze precedent strength and case relevance.",
-    badge: "AI Powered",
-    color: "bg-amber-50 text-amber-600",
-  },
-  {
-    icon: FileText,
-    title: "Case Document Analysis",
-    desc: "Upload case PDFs and receive instant similarity analysis against the legal knowledge base.",
-    badge: "PDF Analysis",
-    color: "bg-rose-50 text-rose-600",
-  },
-  {
-    icon: Shield,
-    title: "Secure Legal Workspace",
-    desc: "Role-based access for citizens, lawyers, and judges with JWT-secured sessions.",
-    badge: "Role-Based",
-    color: "bg-navy-50 text-navy-600",
-  },
-];
-
-const STATS = [
-  { value: "500+", label: "Legal Documents" },
-  { value: "4",    label: "User Roles" },
-  { value: "AI",   label: "Powered Search" },
-  { value: "24/7", label: "Availability" },
-];
-
-const ROLES = ["Citizen", "Judge", "Lawyers"];
+const ROLES_KEYS = ["auth.citizen", "auth.judge", "auth.lawyer"];
 
 function FeatureCard({ icon: Icon, title, desc, badge, color }) {
   return (
@@ -76,7 +25,25 @@ function FeatureCard({ icon: Icon, title, desc, badge, color }) {
 
 export default function HomePage() {
   const { user, loading } = useAuth();
+  const { t } = useTranslation();
+
   if (!loading && user) return <Navigate to="/dashboard" replace />;
+
+  const FEATURES = [
+    { icon: Gavel,    title: t("home.features.supremeCourtTitle"),    desc: t("home.features.supremeCourtDesc"),    badge: t("home.features.supremeCourtBadge"),    color: "bg-blue-50 text-blue-600" },
+    { icon: BookOpen, title: t("home.features.knowledgeRepoTitle"),   desc: t("home.features.knowledgeRepoDesc"),   badge: t("home.features.knowledgeRepoBadge"),   color: "bg-purple-50 text-purple-600" },
+    { icon: Search,   title: t("home.features.caseResearchTitle"),    desc: t("home.features.caseResearchDesc"),    badge: t("home.features.caseResearchBadge"),    color: "bg-emerald-50 text-emerald-600" },
+    { icon: Brain,    title: t("home.features.aiAssistantTitle"),     desc: t("home.features.aiAssistantDesc"),     badge: t("home.features.aiAssistantBadge"),     color: "bg-amber-50 text-amber-600" },
+    { icon: FileText, title: t("home.features.caseDocTitle"),         desc: t("home.features.caseDocDesc"),         badge: t("home.features.caseDocBadge"),         color: "bg-rose-50 text-rose-600" },
+    { icon: Shield,   title: t("home.features.secureWorkspaceTitle"), desc: t("home.features.secureWorkspaceDesc"), badge: t("home.features.secureWorkspaceBadge"), color: "bg-navy-50 text-navy-600" },
+  ];
+
+  const STATS = [
+    { value: "500+", label: t("home.stats.legalDocuments") },
+    { value: "4",    label: t("home.stats.userRoles") },
+    { value: "AI",   label: t("home.stats.poweredSearch") },
+    { value: "24/7", label: t("home.stats.availability") },
+  ];
 
   return (
     <div className="space-y-20 py-4">
@@ -85,33 +52,33 @@ export default function HomePage() {
       <section className="nyaya-hero text-center max-w-6xl mx-auto px-6 sm:px-12 py-16 sm:py-20">
         <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white text-xs font-semibold px-4 py-2 rounded-md mb-6">
           <Zap size={12} className="text-gold-300" />
-          AI-Powered · Indian Legal System · Trusted by Professionals
+          {t("home.heroBadge")}
         </div>
 
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-tight mb-6">
-          AI-Powered Legal Intelligence<br />
-          <span className="text-gold-300">for Indian Law</span>
+          {t("home.heroTitle")}<br />
+          <span className="text-gold-300">{t("home.heroTitleHighlight")}</span>
         </h1>
 
         <p className="text-navy-100 text-lg leading-relaxed mb-10 max-w-2xl mx-auto">
-          Search judgments, analyze precedents, explore legal documents and simplify legal research with artificial intelligence — built for the Indian judiciary.
+          {t("home.heroDesc")}
         </p>
 
         <div className="flex flex-col sm:flex-row justify-center gap-3 mb-12">
           <Link to="/register" className="btn-primary text-base px-8 py-3 rounded-2xl">
-            Start Research <ArrowRight size={16} />
+            {t("home.startResearch")} <ArrowRight size={16} />
           </Link>
           <Link to="/login" className="btn-outline text-base px-8 py-3 rounded-2xl">
-            Sign In
+            {t("common.signIn")}
           </Link>
         </div>
 
         {/* Roles */}
         <div className="flex flex-wrap justify-center gap-2">
-          {ROLES.map((r) => (
-            <span key={r} className="inline-flex items-center gap-1.5 text-xs text-white/85 bg-white/10 border border-white/15 px-3 py-1.5 rounded-md">
+          {ROLES_KEYS.map((key) => (
+            <span key={key} className="inline-flex items-center gap-1.5 text-xs text-white/85 bg-white/10 border border-white/15 px-3 py-1.5 rounded-md">
               <CheckCircle size={11} className="text-gold-300" />
-              {r}
+              {t(key)}
             </span>
           ))}
         </div>
@@ -132,10 +99,10 @@ export default function HomePage() {
       {/* Features */}
       <section>
         <div className="text-center mb-10">
-          <p className="section-label">Platform Capabilities</p>
-          <h2 className="text-3xl font-bold text-navy-600">Everything a Legal Professional Needs</h2>
+          <p className="section-label">{t("home.platformCapabilities")}</p>
+          <h2 className="text-3xl font-bold text-navy-600">{t("home.everythingNeeded")}</h2>
           <p className="text-gray-500 mt-3 max-w-xl mx-auto text-sm">
-            A comprehensive legal intelligence platform designed for the Indian legal ecosystem.
+            {t("home.comprehensivePlatform")}
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

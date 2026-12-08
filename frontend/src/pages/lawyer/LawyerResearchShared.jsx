@@ -1,39 +1,472 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AlertCircle, Brain, Sparkles } from "lucide-react";
 import { advancedResearch, analyzeArgument, findCitations, findSimilarCases } from "../../services/lawyerService";
 
-const Source = ({ source }) => source && <p className="mt-3 text-xs text-navy-500">Source: {source.case_name} · {source.court || "Court unavailable"} · {source.year || "Year unavailable"} · ¶{source.paragraph_number || 1}{source.indian_kanoon_id ? ` · Indian Kanoon ${source.indian_kanoon_id}` : ""}</p>;
-const Error = ({ children }) => children ? <div className="flex gap-2 p-4 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm"><AlertCircle size={16}/>{children}</div> : null;
+const CASE_TYPE_KEYS = {
+  Criminal: "criminal",
+  Civil: "civil",
+  Constitutional: "constitutional",
+  Family: "family",
+  Property: "property",
+  Service: "service",
+  Commercial: "commercial",
+  Labour: "labour",
+  Other: "other",
+};
 
-export function LawyerToolPage({ type, title, description, placeholder }) {
-  const [value, setValue] = useState(""); const [argumentForm, setArgumentForm] = useState({ case_issue: "", legal_argument: "", opposite_argument: "", case_type: "Criminal", relevant_law: "" }); const [citationForm, setCitationForm] = useState({ legal_statement: "", legal_area: "", preferred_court: "", research_purpose: "" }); const [caseForm, setCaseForm] = useState({ case_facts: "", legal_issue: "", relevant_law: "", case_type: "Criminal", preferred_court: "All Courts", start_year: "", end_year: "" }); const [filters, setFilters] = useState({ court: "", legal_category: "", act: "", year: "" }); const [result, setResult] = useState(null); const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
-  const run = async () => { setLoading(true); setError(""); try {
-    const response = type === "advanced" ? await advancedResearch(value, filters) : type === "argument" ? await analyzeArgument(argumentForm) : type === "citation" ? await findCitations(citationForm) : await findSimilarCases(caseForm);
-    setResult(response.data.data);
-  } catch (e) { setError(e.response?.data?.detail || "The research request could not be completed."); } finally { setLoading(false); } };
-  return <div className="space-y-6">
-    <section className="nyaya-hero p-7 sm:p-9 text-white"><div className="flex items-center gap-2 text-gold-300 text-[10px] font-bold uppercase tracking-[.18em]"><Brain size={15}/> Advocate AI</div><h1 className="mt-3 text-3xl font-normal">{title}</h1><p className="mt-2 text-sm text-navy-100 max-w-2xl">{description}</p></section>
-    <section className="card p-5">{type === "argument" ? <><ArgumentBuilder form={argumentForm} setForm={setArgumentForm} /><button className="btn-primary px-5 py-3 rounded-xl mt-4 disabled:opacity-50" disabled={(!argumentForm.case_issue.trim() && !argumentForm.legal_argument.trim()) || loading} onClick={run}>{loading ? "Processing…" : <span className="flex items-center gap-2"><Sparkles size={16}/>Prepare report</span>}</button></> : type === "citation" ? <><CitationBuilder form={citationForm} setForm={setCitationForm} /><button className="btn-primary px-5 py-3 rounded-xl mt-4 disabled:opacity-50" disabled={!citationForm.legal_statement.trim() || loading} onClick={run}>{loading ? "Processing…" : <span className="flex items-center gap-2"><Sparkles size={16}/>Extract citations</span>}</button></> : type === "brief" ? <><CaseSimilarityBuilder form={caseForm} setForm={setCaseForm} /><button className="btn-primary px-5 py-3 rounded-xl mt-4 disabled:opacity-50" disabled={!caseForm.case_facts.trim() || !caseForm.legal_issue.trim() || loading} onClick={run}>{loading ? "Analyzing…" : <span className="flex items-center gap-2"><Sparkles size={16}/>Find Similar Cases</span>}</button></> : <><label className="block mb-2 text-sm font-semibold text-navy-700">Your legal query</label><div className="flex flex-col gap-3 md:flex-row"><textarea className="input-field min-h-24 flex-1" value={value} onChange={e => setValue(e.target.value)} placeholder={placeholder}/><button className="btn-primary px-5 py-3 rounded-xl self-end disabled:opacity-50" disabled={!value.trim() || loading} onClick={run}>{loading ? "Processing…" : <span className="flex items-center gap-2"><Sparkles size={16}/>Run analysis</span>}</button></div>{type === "advanced" && <ResearchFilters filters={filters} setFilters={setFilters}/>}</>} {loading && <p className="mt-3 text-sm animate-pulse text-navy-600">Searching Indian Kanoon, comparing facts, and extracting source-grounded outcomes…</p>}</section><Error>{error}</Error>
-    {result && <Results type={type} result={result}/>}</div>;
+const Source = ({ source, t }) => source && (
+  <p className="mt-3 text-xs text-navy-500">
+    {t("lawyer.tools.sourceLabel")}: {source.case_name} · {source.court || t("lawyer.tools.courtUnavailable")} · {source.year || t("lawyer.tools.yearUnavailable")} · ¶{source.paragraph_number || 1}{source.indian_kanoon_id ? ` · Indian Kanoon ${source.indian_kanoon_id}` : ""}
+  </p>
+);
+
+const Error = ({ children }) => children ? (
+  <div className="flex gap-2 p-4 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm">
+    <AlertCircle size={16} />{children}
+  </div>
+) : null;
+
+export function LawyerToolPage({ type }) {
+  const { t } = useTranslation();
+  const [value, setValue] = useState("");
+  const [argumentForm, setArgumentForm] = useState({ case_issue: "", legal_argument: "", opposite_argument: "", case_type: "Criminal", relevant_law: "" });
+  const [citationForm, setCitationForm] = useState({ legal_statement: "", legal_area: "", preferred_court: "", research_purpose: "" });
+  const [caseForm, setCaseForm] = useState({ case_facts: "", legal_issue: "", relevant_law: "", case_type: "Criminal", preferred_court: "All Courts", start_year: "", end_year: "" });
+  const [filters, setFilters] = useState({ court: "", legal_category: "", act: "", year: "" });
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const run = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = type === "advanced"
+        ? await advancedResearch(value, filters)
+        : type === "argument"
+        ? await analyzeArgument(argumentForm)
+        : type === "citation"
+        ? await findCitations(citationForm)
+        : await findSimilarCases(caseForm);
+      setResult(response.data.data);
+    } catch {
+      setError("lawyer.tools.requestFailed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const toolKey = `lawyer.tools.${type}`;
+
+  return (
+    <div className="space-y-6">
+      <section className="nyaya-hero p-7 sm:p-9 text-white">
+        <div className="flex items-center gap-2 text-gold-300 text-[10px] font-bold uppercase tracking-[.18em]">
+          <Brain size={15} /> {t("lawyer.tools.advocateAI")}
+        </div>
+        <h1 className="mt-3 text-3xl font-normal">{t(`${toolKey}.title`)}</h1>
+        <p className="mt-2 text-sm text-navy-100 max-w-2xl">{t(`${toolKey}.description`)}</p>
+      </section>
+
+      <section className="card p-5">
+        {type === "argument" ? (
+          <>
+            <ArgumentBuilder form={argumentForm} setForm={setArgumentForm} t={t} />
+            <button className="btn-primary px-5 py-3 rounded-xl mt-4 disabled:opacity-50" disabled={(!argumentForm.case_issue.trim() && !argumentForm.legal_argument.trim()) || loading} onClick={run}>
+              {loading ? t("lawyer.tools.processing") : <span className="flex items-center gap-2"><Sparkles size={16} />{t("lawyer.tools.prepareReport")}</span>}
+            </button>
+          </>
+        ) : type === "citation" ? (
+          <>
+            <CitationBuilder form={citationForm} setForm={setCitationForm} t={t} />
+            <button className="btn-primary px-5 py-3 rounded-xl mt-4 disabled:opacity-50" disabled={!citationForm.legal_statement.trim() || loading} onClick={run}>
+              {loading ? t("lawyer.tools.processing") : <span className="flex items-center gap-2"><Sparkles size={16} />{t("lawyer.tools.extractCitations")}</span>}
+            </button>
+          </>
+        ) : type === "brief" ? (
+          <>
+            <CaseSimilarityBuilder form={caseForm} setForm={setCaseForm} t={t} />
+            <button className="btn-primary px-5 py-3 rounded-xl mt-4 disabled:opacity-50" disabled={!caseForm.case_facts.trim() || !caseForm.legal_issue.trim() || loading} onClick={run}>
+              {loading ? t("lawyer.tools.analyzing") : <span className="flex items-center gap-2"><Sparkles size={16} />{t("lawyer.tools.findSimilarCases")}</span>}
+            </button>
+          </>
+        ) : (
+          <>
+            <label className="block mb-2 text-sm font-semibold text-navy-700">{t("lawyer.tools.yourLegalQuery")}</label>
+            <div className="flex flex-col gap-3 md:flex-row">
+              <textarea className="input-field min-h-24 flex-1" value={value} onChange={(event) => setValue(event.target.value)} placeholder={t(`${toolKey}.placeholder`)} />
+              <button className="btn-primary px-5 py-3 rounded-xl self-end disabled:opacity-50" disabled={!value.trim() || loading} onClick={run}>
+                {loading ? t("lawyer.tools.processing") : <span className="flex items-center gap-2"><Sparkles size={16} />{t("lawyer.tools.runAnalysis")}</span>}
+              </button>
+            </div>
+            {type === "advanced" && <ResearchFilters filters={filters} setFilters={setFilters} t={t} />}
+          </>
+        )}
+        {loading && <p className="mt-3 text-sm animate-pulse text-navy-600">{t("lawyer.tools.searchingMessage")}</p>}
+      </section>
+
+      <Error>{error && t(error)}</Error>
+      {result && <Results type={type} result={result} t={t} />}
+    </div>
+  );
 }
 
-function Results({ type, result }) {
-  if (type === "advanced") return <AdvancedResults result={result}/>;
-  if (type === "argument") return <ArgumentReport result={result}/>;
-  if (type === "citation") return <CitationReport result={result}/>;
-  if (type === "brief") return <CaseSimilarityReport result={result}/>;
-  return <div className="space-y-4"><Panel title="Case Information">{result.case_information.case_name} · {result.case_information.court} · {result.case_information.year}</Panel>{[["Facts",result.facts],["Legal Issues",result.legal_issues],["Arguments",result.arguments],["Law Applied",result.law_applied],["Court Reasoning",result.court_reasoning],["Ratio Decidendi",result.ratio_decidendi],["Obiter Dicta",result.obiter_dicta],["Final Decision",result.final_decision]].map(([title, content]) => <Panel key={title} title={title}>{content}</Panel>)}<Source source={result.source_citation}/></div>;
+function Results({ type, result, t }) {
+  if (type === "advanced") return <AdvancedResults result={result} t={t} />;
+  if (type === "argument") return <ArgumentReport result={result} t={t} />;
+  if (type === "citation") return <CitationReport result={result} t={t} />;
+  if (type === "brief") return <CaseSimilarityReport result={result} t={t} />;
+
+  const sections = [
+    ["facts", result.facts],
+    ["legalIssue", result.legal_issues],
+    ["arguments", result.arguments],
+    ["lawApplied", result.law_applied],
+    ["courtReasoning", result.court_reasoning],
+    ["ratioDecidendi", result.ratio_decidendi],
+    ["obiterDicta", result.obiter_dicta],
+    ["finalDecision", result.final_decision],
+  ];
+
+  return (
+    <div className="space-y-4">
+      <Panel title={t("lawyer.tools.results.caseInformation")} t={t}>
+        {result.case_information.case_name} · {result.case_information.court} · {result.case_information.year}
+      </Panel>
+      {sections.map(([key, content]) => <Panel key={key} title={t(`lawyer.tools.results.${key}`)} t={t}>{content}</Panel>)}
+      <Source source={result.source_citation} t={t} />
+    </div>
+  );
 }
-function ArgumentBuilder({ form, setForm }) { const fields = [["case_issue", "Case Issue", "State the legal question before the court."], ["legal_argument", "My Legal Argument", "Set out the advocate's proposed submission."], ["opposite_argument", "Opposite Party Argument (optional)", "Add the known objection or opposing position."], ["relevant_law", "Relevant Law / Sections", "e.g. Section 438 CrPC, Article 21 Constitution of India"]]; return <div className="space-y-4"><h2 className="font-bold text-navy-700">Argument Builder</h2>{fields.map(([key, label, placeholder]) => <label key={key} className="block text-sm font-semibold text-navy-700">{label}<textarea className="input-field mt-1 min-h-20 w-full" value={form[key]} onChange={e => setForm(current => ({ ...current, [key]: e.target.value }))} placeholder={placeholder}/></label>)}<label className="block text-sm font-semibold text-navy-700">Case Type<select className="input-field mt-1 w-full" value={form.case_type} onChange={e => setForm(current => ({ ...current, case_type: e.target.value }))}>{["Criminal", "Civil", "Constitutional", "Family", "Property", "Service", "Commercial"].map(option => <option key={option}>{option}</option>)}</select></label></div>; }
-function CaseSimilarityBuilder({ form, setForm }) { const update = (key, value) => setForm(current => ({ ...current, [key]: value })); return <div className="space-y-4"><h2 className="font-bold text-navy-700">Case Similarity &amp; Outcome Analysis</h2><label className="block text-sm font-semibold text-navy-700">Case Facts<textarea className="input-field mt-1 min-h-32 w-full" value={form.case_facts} onChange={e => update("case_facts", e.target.value)} placeholder="Describe the facts and circumstances of the current case." /></label><label className="block text-sm font-semibold text-navy-700">Legal Issue<textarea className="input-field mt-1 min-h-28 w-full" value={form.legal_issue} onChange={e => update("legal_issue", e.target.value)} placeholder="State the specific legal question involved." /></label><label className="block text-sm font-semibold text-navy-700">Relevant Act / Sections <span className="font-normal text-gray-500">(optional)</span><input className="input-field mt-1 w-full" value={form.relevant_law} onChange={e => update("relevant_law", e.target.value)} placeholder="e.g. Bharatiya Nagarik Suraksha Sanhita, 2023, Section 482" /></label><div className="grid gap-4 md:grid-cols-3"><label className="text-sm font-semibold text-navy-700">Case Type<select className="input-field mt-1 w-full" value={form.case_type} onChange={e => update("case_type", e.target.value)}>{["Criminal", "Civil", "Constitutional", "Commercial", "Family", "Property", "Labour", "Other"].map(option => <option key={option}>{option}</option>)}</select></label><label className="text-sm font-semibold text-navy-700">Preferred Court<select className="input-field mt-1 w-full" value={form.preferred_court} onChange={e => update("preferred_court", e.target.value)}>{["Supreme Court", "High Court", "All Courts"].map(option => <option key={option}>{option}</option>)}</select></label><div className="grid grid-cols-2 gap-2"><label className="text-sm font-semibold text-navy-700">Start year<input type="number" className="input-field mt-1 w-full" value={form.start_year} onChange={e => update("start_year", e.target.value)} placeholder="e.g. 2000" /></label><label className="text-sm font-semibold text-navy-700">End year<input type="number" className="input-field mt-1 w-full" value={form.end_year} onChange={e => update("end_year", e.target.value)} placeholder="e.g. 2026" /></label></div></div></div>; }
-function CaseSimilarityReport({ result }) { const understanding = result.case_understanding || {}; const insight = result.overall_research_insight || {}; return <div className="space-y-5"><Panel title="Case Understanding"><p><b>Material Facts:</b> {understanding.material_facts}</p><p className="mt-2"><b>Parties / Roles:</b> {understanding.parties_or_roles?.join(", ") || "Insufficient source data to determine this."}</p><p className="mt-2"><b>Procedural Stage:</b> {understanding.procedural_stage}</p><p className="mt-2"><b>Relief Sought:</b> {understanding.relief_sought}</p></Panel><Panel title="Legal Issue Identified">{result.legal_issue_identified}</Panel><Panel title="Relevant Laws">{result.relevant_laws?.join(", ") || "Insufficient source data to determine this."}</Panel><section className="space-y-4"><h2 className="text-lg font-bold text-navy-700">Similar Cases</h2>{(result.similar_cases || []).length ? result.similar_cases.map((item, index) => <SimilarityCard key={`${item.indian_kanoon_id || item.case_name}-${index}`} item={item}/>) : <Panel title="Search Result">Insufficient source data to determine this.</Panel>}</section><Panel title="Overall Research Insight"><p><b>Highly similar cases:</b> {insight.highly_similar_cases ?? 0}</p><p><b>Favorable cases:</b> {insight.favorable_cases ?? 0}</p><p><b>Unfavorable cases:</b> {insight.unfavorable_cases ?? 0}</p><p className="mt-2"><b>Common factors in favorable cases:</b> {insight.common_factors_favorable}</p><p className="mt-2"><b>Common factors in unfavorable cases:</b> {insight.common_factors_unfavorable}</p><p className="mt-2"><b>Important factual distinctions:</b> {insight.important_factual_distinctions}</p><p className="mt-2"><b>Important legal distinctions:</b> {insight.important_legal_distinctions}</p><p className="mt-3 text-xs text-gold-700">{result.research_note}</p></Panel></div>; }
-function SimilarityCard({ item }) { return <article className="card p-5"><div className="flex flex-wrap justify-between gap-3"><div><h3 className="font-bold text-navy-700">{item.case_name}</h3><p className="text-sm text-gray-500">{item.court} · {item.year || "Year unavailable"}{item.judges ? ` · Bench: ${item.judges}` : ""}</p></div><span className="badge bg-gold-50 text-gold-700">{item.similarity_score}% similar</span></div><p className="mt-3 text-sm"><b>Case Outcome:</b> {item.outcome}</p><p className="mt-2 text-sm"><b>Why Outcome:</b> {item.court_reasoning}</p><p className="mt-2 text-sm"><b>Similarity Explanation:</b> {item.similarity_explanation}</p><div className="mt-3 grid gap-3 md:grid-cols-2"><div><p className="text-sm font-semibold text-navy-700">Similar Facts</p><p className="mt-1 text-sm text-gray-700">{item.similar_facts.join(" ")}</p></div><div><p className="text-sm font-semibold text-navy-700">Distinguishing Facts</p><p className="mt-1 text-sm text-gray-700">{item.distinguishing_facts.join(" ")}</p></div></div><p className="mt-3 text-sm"><b>Favorability:</b> {item.favorability}. {item.favorability_reason}</p>{item.relevant_paragraphs.map((paragraph, index) => <div key={index} className="mt-3 rounded-xl border border-navy-100 bg-navy-50 p-3"><p className="text-sm font-semibold text-navy-700">Relevant Paragraph {paragraph.number ? `¶${paragraph.number}` : "Relevant source passage"}</p><p className="mt-1 whitespace-pre-line text-sm text-gray-700">{paragraph.text}</p></div>)}<SimilaritySource item={item} /></article>; }
-function SimilaritySource({ item }) { return <p className="mt-3 text-xs text-navy-500">Source: {item.case_name} · {item.court || "Court unavailable"} · {item.year || "Year unavailable"}{item.indian_kanoon_id ? ` · Indian Kanoon ${item.indian_kanoon_id}` : ""}</p>; }
-function CitationBuilder({ form, setForm }) { const fields = [["legal_statement", "Legal Statement / Proposition", "State the proposition you want to establish in court."], ["legal_area", "Legal Area", "e.g. Bail, constitutional rights, contract law"], ["research_purpose", "Research Purpose", "e.g. Written submissions, oral arguments, briefing counsel"]]; return <div className="space-y-4"><h2 className="font-bold text-navy-700">Citation Preparation</h2>{fields.map(([key, label, placeholder]) => <label key={key} className="block text-sm font-semibold text-navy-700">{label}<textarea className="input-field mt-1 min-h-20 w-full" value={form[key]} onChange={e => setForm(current => ({ ...current, [key]: e.target.value }))} placeholder={placeholder}/></label>)}<label className="block text-sm font-semibold text-navy-700">Preferred Court<select className="input-field mt-1 w-full" value={form.preferred_court} onChange={e => setForm(current => ({ ...current, preferred_court: e.target.value }))}>{["", "Supreme Court of India", "High Court", "Any Indian Court"].map(option => <option key={option} value={option}>{option || "Select preferred court"}</option>)}</select></label></div>; }
-function CitationReport({ result }) { const extraction = result.legal_principle_extraction || {}; const primary = result.primary_authority; return <div className="space-y-4"><Panel title="Citation Preparation Report"><p><b>Proposition:</b> {result.proposition}</p></Panel><Panel title="Legal Principle Extraction"><p><b>Legal Issue:</b> {extraction.legal_issue}</p><p className="mt-2"><b>Legal Principle:</b> {extraction.legal_principle}</p><p className="mt-2"><b>Applicable Provisions:</b> {extraction.applicable_provisions?.join(", ") || "Not identified."}</p></Panel><Panel title="Primary Authority">{primary ? <CitationAuthority item={primary} primary/> : "No primary authority was identified."}</Panel><Panel title="Relevant Paragraph Extraction">{primary ? <><p><b>Paragraph:</b> ¶{primary.relevant_paragraph}</p><p className="mt-2 whitespace-pre-line">{primary.paragraph_text}</p><p className="mt-2 text-sm text-gray-600">{primary.paragraph_explanation}</p></> : "No relevant paragraph was identified."}</Panel><Panel title="Supporting Citations">{(result.supporting_citations || []).map((item, index) => <CitationAuthority key={`${item.case_name}-${index}`} item={item}/>)}</Panel><Panel title="Citation Relationship">{(result.citation_relationship || []).map(item => <p key={item.case_name} className="border-t pt-2 mt-2"><b>{item.case_name}</b> · {item.year}: {item.description}</p>)}</Panel><Panel title="Citation Strength Analysis">{primary ? <><p><b>Overall:</b> {primary.citation_relevance}%</p><p className="mt-2">Court hierarchy: {primary.strength_analysis.court_hierarchy}% · Direct relevance: {primary.strength_analysis.direct_relevance}% · Citation frequency: {primary.strength_analysis.citation_frequency}% · Recent applicability: {primary.strength_analysis.recent_applicability}%</p></> : "No strength analysis is available."}</Panel><Panel title="Limiting Authorities">{(result.limiting_authorities || []).length ? result.limiting_authorities.map((item, index) => <CitationAuthority key={`${item.case_name}-${index}`} item={item}/>) : "No limiting authorities were identified in the retrieved set."}</Panel></div>; }
-function CitationAuthority({ item, primary }) { return <article className={primary ? "" : "border-t pt-3 mt-3"}><b>{item.case_name || item.citation}</b><p className="text-sm">{item.court} · {item.year}{item.bench ? ` · Bench: ${item.bench}` : ""} · {item.citation_relevance}% strength</p>{primary && <p className="mt-2 text-sm">Best authority because it combines court hierarchy and direct relevance to the proposition.</p>}{!primary && <p className="mt-2 text-sm">{item.legal_principle}</p>}<Source source={item.source_citation}/></article>; }
-function ArgumentReport({ result }) { const classification = result.legal_classification || {}; const strength = result.argument_strength || {}; return <div className="space-y-4"><Panel title="Argument Analysis Report"><p>{result.argument_summary}</p></Panel><Panel title="Legal Classification"><p><b>Legal Principle:</b> {classification.legal_principle}</p><p className="mt-2"><b>Legal Area:</b> {classification.legal_area}</p><p className="mt-2"><b>Applicable Provisions:</b> {Array.isArray(classification.applicable_provisions) ? classification.applicable_provisions.join(", ") || "Not identified." : classification.applicable_provisions}</p></Panel><Panel title="Supporting Authorities">{(result.supporting_authorities || []).map((item, index) => <article key={`${item.case_name || item.case}-${index}`} className="border-t pt-3 mt-3"><b>{item.case_name || item.case}</b><p className="text-sm">{item.court} · {item.year} · {item.argument_strength_score}% strength</p><p className="mt-2 text-sm"><b>Relevant Paragraph:</b> ¶{item.relevant_paragraph.number}: {item.relevant_paragraph.text}</p><p className="mt-2 text-sm"><b>Why It Supports:</b> {item.why_supports}</p><Source source={item.source_citation}/></article>)}</Panel><Panel title="Legal Reasoning">{result.legal_reasoning}</Panel><Panel title="Possible Counter Arguments">{(result.counter_arguments || []).join(" ")}</Panel><Panel title="Counter Strategy">{(result.counter_strategy || []).join(" ")}</Panel><Panel title="Weakness Detection">{(result.weakness_detection || result.weakness_analysis || []).join(" ")}</Panel><Panel title={`Argument Strength Score: ${strength.score ?? result.confidence_score}%`}><p><b>Strong Points:</b> {(strength.strong_points || []).join(" ")}</p><p className="mt-2"><b>Weak Points:</b> {(strength.weak_points || []).join(" ")}</p><p className="mt-2"><b>Risk Factors:</b> {(strength.risk_factors || []).join(" ")}</p></Panel><Panel title="Court Submission Draft">{result.court_submission_draft}</Panel></div>; }
-function ResearchFilters({ filters, setFilters }) { const options = [["court", "Court", ["", "Supreme Court", "High Court"]], ["legal_category", "Legal Category", ["", "Criminal Law", "Civil Law", "Constitutional Law", "Family Law", "Property Law"]], ["act", "Act / Section", ["", "IPC", "CrPC", "Evidence Act", "Constitution", "NDPS Act", "POCSO Act"]], ["year", "Year Range", ["", "Before 2000", "2000-2010", "2010-2020", "2020-Present"]]]; return <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{options.map(([key, label, values]) => <label key={key} className="text-xs font-semibold text-navy-600">{label}<select className="input-field mt-1 w-full" value={filters[key]} onChange={e => setFilters(current => ({ ...current, [key]: e.target.value }))}>{values.map(option => <option key={option} value={option}>{option || `All ${label.replace(" / Section", "s")}`}</option>)}</select></label>)}</div>; }
-function AdvancedResults({ result }) { const summary = result.research_summary || {}; return <div className="space-y-5"><Panel title="AI Legal Summary"><p><b>Legal Issue:</b> {summary.legal_issue}</p><p className="mt-2"><b>Legal Position:</b> {summary.legal_position}</p><p className="mt-2"><b>Applicable Laws:</b> {summary.applicable_laws?.join(", ") || "Not identified from the query."}</p><p className="mt-3 text-xs text-gold-700">Confidence score: {result.confidence_score}%</p></Panel><section className="space-y-4">{(result.relevant_judgments || []).map(item => <article className="card p-5" key={item.id}><div className="flex justify-between gap-4"><div><h3 className="font-bold text-navy-700">{item.case_name}</h3><p className="text-sm text-gray-500">{item.court} · {item.year}</p></div><span className="badge bg-gold-50 text-gold-700">{item.similarity_score}% match</span></div><p className="mt-3 text-sm"><b>Legal Principle:</b> {item.legal_principle}</p><p className="mt-2 text-sm"><b>Why Relevant:</b> {item.why_relevant || item.why_this_result?.join(" · ")}</p><p className="mt-2 text-sm text-gray-700 whitespace-pre-line"><b>Important Paragraph:</b> ¶{item.important_paragraph.number}: {item.important_paragraph.text}</p><Source source={item.source_citation}/></article>)}</section><AuthoritySection title="Supporting Authorities" items={result.supporting_authorities} supporting/><AuthoritySection title="Opposing Authorities" items={result.opposing_authorities}/><AuthoritySection title="Recommended Citations" items={result.recommended_citations} citations/></div>; }
-function AuthoritySection({ title, items = [], supporting, citations }) { return <Panel title={title}>{items.length ? items.map((item, index) => <article key={`${item.case_name}-${index}`} className="border-t pt-3 mt-3"><b>{item.case_name}</b><p className="text-sm">{item.court} · {item.year}{item.relevance_score ? ` · ${item.relevance_score}% relevance` : ""}</p><p className="mt-2 text-sm">{supporting ? item.legal_principle : citations ? `${item.citation_strength}: ${item.reason}` : item.different_legal_position}</p><p className="mt-2 text-sm text-gray-600">{supporting ? `Important Citation Paragraph: ¶${item.important_paragraph.number}: ${item.important_paragraph.text}` : !citations ? `Reason for difference: ${item.reason_for_difference}` : `Legal Principle: ${item.legal_principle}`}</p><Source source={item.source_citation}/></article>) : "No authorities were identified in this result set."}</Panel>; }
-function Panel({ title, children }) { return <section className="card p-5"><h2 className="font-bold text-navy-700">{title}</h2><div className="mt-2 whitespace-pre-line text-sm text-gray-700">{children || "No extracted information available."}</div></section>; }
+
+function ArgumentBuilder({ form, setForm, t }) {
+  const fields = [
+    ["case_issue", "caseIssueLabel", "caseIssuePlaceholder"],
+    ["legal_argument", "myArgumentLabel", "myArgumentPlaceholder"],
+    ["opposite_argument", "oppositeArgumentLabel", "oppositeArgumentPlaceholder"],
+    ["relevant_law", "relevantLawLabel", "relevantLawPlaceholder"],
+  ];
+
+  return (
+    <div className="space-y-4">
+      <h2 className="font-bold text-navy-700">{t("lawyer.tools.argumentBuilder.heading")}</h2>
+      {fields.map(([key, labelKey, placeholderKey]) => (
+        <label key={key} className="block text-sm font-semibold text-navy-700">
+          {t(`lawyer.tools.argumentBuilder.${labelKey}`)}
+          <textarea className="input-field mt-1 min-h-20 w-full" value={form[key]} onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} placeholder={t(`lawyer.tools.argumentBuilder.${placeholderKey}`)} />
+        </label>
+      ))}
+      <label className="block text-sm font-semibold text-navy-700">
+        {t("lawyer.tools.argumentBuilder.caseTypeLabel")}
+        <select className="input-field mt-1 w-full" value={form.case_type} onChange={(event) => setForm((current) => ({ ...current, case_type: event.target.value }))}>
+          {["Criminal", "Civil", "Constitutional", "Family", "Property", "Service", "Commercial"].map((option) => <option key={option} value={option}>{t(`lawyer.tools.caseTypes.${CASE_TYPE_KEYS[option]}`)}</option>)}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+function CaseSimilarityBuilder({ form, setForm, t }) {
+  const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const caseTypes = ["Criminal", "Civil", "Constitutional", "Commercial", "Family", "Property", "Labour", "Other"];
+  const courtOptions = [
+    ["Supreme Court", "supremeCourt"],
+    ["High Court", "highCourt"],
+    ["All Courts", "allCourts"],
+  ];
+
+  return (
+    <div className="space-y-4">
+      <h2 className="font-bold text-navy-700">{t("lawyer.tools.caseSimilarity.heading")}</h2>
+      <label className="block text-sm font-semibold text-navy-700">
+        {t("lawyer.tools.caseSimilarity.caseFacts")}
+        <textarea className="input-field mt-1 min-h-32 w-full" value={form.case_facts} onChange={(event) => update("case_facts", event.target.value)} placeholder={t("lawyer.tools.caseSimilarity.caseFactsPlaceholder")} />
+      </label>
+      <label className="block text-sm font-semibold text-navy-700">
+        {t("lawyer.tools.caseSimilarity.legalIssue")}
+        <textarea className="input-field mt-1 min-h-28 w-full" value={form.legal_issue} onChange={(event) => update("legal_issue", event.target.value)} placeholder={t("lawyer.tools.caseSimilarity.legalIssuePlaceholder")} />
+      </label>
+      <label className="block text-sm font-semibold text-navy-700">
+        {t("lawyer.tools.caseSimilarity.relevantAct")} <span className="font-normal text-gray-500">{t("lawyer.tools.caseSimilarity.relevantActOptional")}</span>
+        <input className="input-field mt-1 w-full" value={form.relevant_law} onChange={(event) => update("relevant_law", event.target.value)} placeholder={t("lawyer.tools.caseSimilarity.relevantActPlaceholder")} />
+      </label>
+      <div className="grid gap-4 md:grid-cols-3">
+        <label className="text-sm font-semibold text-navy-700">
+          {t("lawyer.tools.caseSimilarity.caseType")}
+          <select className="input-field mt-1 w-full" value={form.case_type} onChange={(event) => update("case_type", event.target.value)}>
+            {caseTypes.map((option) => <option key={option} value={option}>{t(`lawyer.tools.caseTypes.${CASE_TYPE_KEYS[option]}`)}</option>)}
+          </select>
+        </label>
+        <label className="text-sm font-semibold text-navy-700">
+          {t("lawyer.tools.caseSimilarity.preferredCourt")}
+          <select className="input-field mt-1 w-full" value={form.preferred_court} onChange={(event) => update("preferred_court", event.target.value)}>
+            {courtOptions.map(([value, key]) => <option key={value} value={value}>{t(`lawyer.tools.courts.${key}`)}</option>)}
+          </select>
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-sm font-semibold text-navy-700">
+            {t("lawyer.tools.caseSimilarity.startYear")}
+            <input type="number" className="input-field mt-1 w-full" value={form.start_year} onChange={(event) => update("start_year", event.target.value)} placeholder={t("lawyer.tools.caseSimilarity.startYearPlaceholder")} />
+          </label>
+          <label className="text-sm font-semibold text-navy-700">
+            {t("lawyer.tools.caseSimilarity.endYear")}
+            <input type="number" className="input-field mt-1 w-full" value={form.end_year} onChange={(event) => update("end_year", event.target.value)} placeholder={t("lawyer.tools.caseSimilarity.endYearPlaceholder")} />
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CaseSimilarityReport({ result, t }) {
+  const understanding = result.case_understanding || {};
+  const insight = result.overall_research_insight || {};
+  const r = (key) => t(`lawyer.tools.results.${key}`);
+
+  return (
+    <div className="space-y-5">
+      <Panel title={r("caseUnderstanding")} t={t}>
+        <p><b>{r("materialFacts")}:</b> {understanding.material_facts}</p>
+        <p className="mt-2"><b>{r("partiesRoles")}:</b> {understanding.parties_or_roles?.join(", ") || r("noSearchResult")}</p>
+        <p className="mt-2"><b>{r("proceduralStage")}:</b> {understanding.procedural_stage}</p>
+        <p className="mt-2"><b>{r("reliefSought")}:</b> {understanding.relief_sought}</p>
+      </Panel>
+      <Panel title={r("legalIssueIdentified")} t={t}>{result.legal_issue_identified}</Panel>
+      <Panel title={r("relevantLaws")} t={t}>{result.relevant_laws?.join(", ") || r("noSearchResult")}</Panel>
+      <section className="space-y-4">
+        <h2 className="text-lg font-bold text-navy-700">{r("similarCases")}</h2>
+        {(result.similar_cases || []).length
+          ? result.similar_cases.map((item, index) => <SimilarityCard key={`${item.indian_kanoon_id || item.case_name}-${index}`} item={item} t={t} />)
+          : <Panel title={r("noSearchResult")} t={t}>{r("noSearchResult")}</Panel>}
+      </section>
+      <Panel title={r("overallResearchInsight")} t={t}>
+        <p><b>{r("highlySimilarCases")}:</b> {insight.highly_similar_cases ?? 0}</p>
+        <p><b>{r("favorableCases")}:</b> {insight.favorable_cases ?? 0}</p>
+        <p><b>{r("unfavorableCases")}:</b> {insight.unfavorable_cases ?? 0}</p>
+        <p className="mt-2"><b>{r("commonFactorsFavorable")}:</b> {insight.common_factors_favorable}</p>
+        <p className="mt-2"><b>{r("commonFactorsUnfavorable")}:</b> {insight.common_factors_unfavorable}</p>
+        <p className="mt-2"><b>{r("importantFactualDistinctions")}:</b> {insight.important_factual_distinctions}</p>
+        <p className="mt-2"><b>{r("importantLegalDistinctions")}:</b> {insight.important_legal_distinctions}</p>
+        <p className="mt-3 text-xs text-gold-700">{result.research_note}</p>
+      </Panel>
+    </div>
+  );
+}
+
+function SimilarityCard({ item, t }) {
+  const r = (key) => t(`lawyer.tools.results.${key}`);
+  return (
+    <article className="card p-5">
+      <div className="flex flex-wrap justify-between gap-3">
+        <div><h3 className="font-bold text-navy-700">{item.case_name}</h3><p className="text-sm text-gray-500">{item.court} · {item.year || t("lawyer.tools.yearUnavailable")}{item.judges ? ` · ${r("bench")}: ${item.judges}` : ""}</p></div>
+        <span className="badge bg-gold-50 text-gold-700">{item.similarity_score}% {r("similarityScore")}</span>
+      </div>
+      <p className="mt-3 text-sm"><b>{r("caseOutcome")}:</b> {item.outcome}</p>
+      <p className="mt-2 text-sm"><b>{r("whyOutcome")}:</b> {item.court_reasoning}</p>
+      <p className="mt-2 text-sm"><b>{r("similarityExplanation")}:</b> {item.similarity_explanation}</p>
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <div><p className="text-sm font-semibold text-navy-700">{r("similarFacts")}</p><p className="mt-1 text-sm text-gray-700">{item.similar_facts.join(" ")}</p></div>
+        <div><p className="text-sm font-semibold text-navy-700">{r("distinguishingFacts")}</p><p className="mt-1 text-sm text-gray-700">{item.distinguishing_facts.join(" ")}</p></div>
+      </div>
+      <p className="mt-3 text-sm"><b>{r("favorability")}:</b> {item.favorability}. {item.favorability_reason}</p>
+      {item.relevant_paragraphs.map((paragraph, index) => (
+        <div key={index} className="mt-3 rounded-xl border border-navy-100 bg-navy-50 p-3">
+          <p className="text-sm font-semibold text-navy-700">{r("relevantParagraph")} {paragraph.number ? `¶${paragraph.number}` : r("relevantSourcePassage")}</p>
+          <p className="mt-1 whitespace-pre-line text-sm text-gray-700">{paragraph.text}</p>
+        </div>
+      ))}
+      <SimilaritySource item={item} t={t} />
+    </article>
+  );
+}
+
+function SimilaritySource({ item, t }) {
+  return <p className="mt-3 text-xs text-navy-500">{t("lawyer.tools.sourceLabel")}: {item.case_name} · {item.court || t("lawyer.tools.courtUnavailable")} · {item.year || t("lawyer.tools.yearUnavailable")}{item.indian_kanoon_id ? ` · Indian Kanoon ${item.indian_kanoon_id}` : ""}</p>;
+}
+
+function CitationBuilder({ form, setForm, t }) {
+  const fields = [
+    ["legal_statement", "statementLabel", "statementPlaceholder"],
+    ["legal_area", "legalAreaLabel", "legalAreaPlaceholder"],
+    ["research_purpose", "purposeLabel", "purposePlaceholder"],
+  ];
+  const courtOptions = [
+    ["", "selectCourt"],
+    ["Supreme Court of India", "supremeCourtOfIndia"],
+    ["High Court", "highCourt"],
+    ["Any Indian Court", "anyIndianCourt"],
+  ];
+
+  return (
+    <div className="space-y-4">
+      <h2 className="font-bold text-navy-700">{t("lawyer.tools.citationBuilder.heading")}</h2>
+      {fields.map(([key, labelKey, placeholderKey]) => (
+        <label key={key} className="block text-sm font-semibold text-navy-700">
+          {t(`lawyer.tools.citationBuilder.${labelKey}`)}
+          <textarea className="input-field mt-1 min-h-20 w-full" value={form[key]} onChange={(event) => setForm((current) => ({ ...current, [key]: event.target.value }))} placeholder={t(`lawyer.tools.citationBuilder.${placeholderKey}`)} />
+        </label>
+      ))}
+      <label className="block text-sm font-semibold text-navy-700">
+        {t("lawyer.tools.citationBuilder.preferredCourt")}
+        <select className="input-field mt-1 w-full" value={form.preferred_court} onChange={(event) => setForm((current) => ({ ...current, preferred_court: event.target.value }))}>
+          {courtOptions.map(([value, key]) => <option key={value} value={value}>{value ? t(`lawyer.tools.courts.${key}`) : t(`lawyer.tools.citationBuilder.${key}`)}</option>)}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+function CitationReport({ result, t }) {
+  const extraction = result.legal_principle_extraction || {};
+  const primary = result.primary_authority;
+  const r = (key) => t(`lawyer.tools.results.${key}`);
+
+  return (
+    <div className="space-y-4">
+      <Panel title={r("citationPreparationReport")} t={t}><p><b>{r("proposition")}:</b> {result.proposition}</p></Panel>
+      <Panel title={r("legalPrincipleExtraction")} t={t}>
+        <p><b>{r("legalIssue")}:</b> {extraction.legal_issue}</p>
+        <p className="mt-2"><b>{r("legalPrinciple")}:</b> {extraction.legal_principle}</p>
+        <p className="mt-2"><b>{r("applicableProvisions")}:</b> {extraction.applicable_provisions?.join(", ") || r("notIdentifiedShort")}</p>
+      </Panel>
+      <Panel title={r("primaryAuthority")} t={t}>{primary ? <CitationAuthority item={primary} primary t={t} /> : r("noPrimaryAuthority")}</Panel>
+      <Panel title={r("relevantParagraphExtraction")} t={t}>
+        {primary ? <><p><b>{r("paragraph")}:</b> ¶{primary.relevant_paragraph}</p><p className="mt-2 whitespace-pre-line">{primary.paragraph_text}</p><p className="mt-2 text-sm text-gray-600">{primary.paragraph_explanation}</p></> : r("noRelevantParagraph")}
+      </Panel>
+      <Panel title={r("supportingCitations")} t={t}>{(result.supporting_citations || []).map((item, index) => <CitationAuthority key={`${item.case_name}-${index}`} item={item} t={t} />)}</Panel>
+      <Panel title={r("citationRelationship")} t={t}>{(result.citation_relationship || []).map((item) => <p key={item.case_name} className="border-t pt-2 mt-2"><b>{item.case_name}</b> · {item.year}: {item.description}</p>)}</Panel>
+      <Panel title={r("citationStrength")} t={t}>
+        {primary ? <><p><b>{r("overall")}:</b> {primary.citation_relevance}%</p><p className="mt-2">{r("courtHierarchy")}: {primary.strength_analysis.court_hierarchy}% · {r("directRelevance")}: {primary.strength_analysis.direct_relevance}% · {r("citationFrequency")}: {primary.strength_analysis.citation_frequency}% · {r("recentApplicability")}: {primary.strength_analysis.recent_applicability}%</p></> : r("noStrengthAnalysis")}
+      </Panel>
+      <Panel title={r("limitingAuthorities")} t={t}>{(result.limiting_authorities || []).length ? result.limiting_authorities.map((item, index) => <CitationAuthority key={`${item.case_name}-${index}`} item={item} t={t} />) : r("noLimitingAuthorities")}</Panel>
+    </div>
+  );
+}
+
+function CitationAuthority({ item, primary, t }) {
+  const r = (key) => t(`lawyer.tools.results.${key}`);
+  return (
+    <article className={primary ? "" : "border-t pt-3 mt-3"}>
+      <b>{item.case_name || item.citation}</b>
+      <p className="text-sm">{item.court} · {item.year}{item.bench ? ` · ${r("bench")}: ${item.bench}` : ""} · {item.citation_relevance}% {r("strength")}</p>
+      {primary && <p className="mt-2 text-sm">{r("bestAuthorityReason")}</p>}
+      {!primary && <p className="mt-2 text-sm">{item.legal_principle}</p>}
+      <Source source={item.source_citation} t={t} />
+    </article>
+  );
+}
+
+function ArgumentReport({ result, t }) {
+  const classification = result.legal_classification || {};
+  const strength = result.argument_strength || {};
+  const r = (key) => t(`lawyer.tools.results.${key}`);
+
+  return (
+    <div className="space-y-4">
+      <Panel title={r("argumentAnalysisReport")} t={t}><p>{result.argument_summary}</p></Panel>
+      <Panel title={r("legalClassification")} t={t}>
+        <p><b>{r("legalPrinciple")}:</b> {classification.legal_principle}</p>
+        <p className="mt-2"><b>{r("legalArea")}:</b> {classification.legal_area}</p>
+        <p className="mt-2"><b>{r("applicableProvisions")}:</b> {Array.isArray(classification.applicable_provisions) ? classification.applicable_provisions.join(", ") || r("notIdentifiedShort") : classification.applicable_provisions}</p>
+      </Panel>
+      <Panel title={r("supportingAuthorities")} t={t}>{(result.supporting_authorities || []).map((item, index) => (
+        <article key={`${item.case_name || item.case}-${index}`} className="border-t pt-3 mt-3">
+          <b>{item.case_name || item.case}</b>
+          <p className="text-sm">{item.court} · {item.year} · {item.argument_strength_score}% {r("strength")}</p>
+          <p className="mt-2 text-sm"><b>{r("relevantParagraph")}:</b> ¶{item.relevant_paragraph.number}: {item.relevant_paragraph.text}</p>
+          <p className="mt-2 text-sm"><b>{r("whyItSupports")}:</b> {item.why_supports}</p>
+          <Source source={item.source_citation} t={t} />
+        </article>
+      ))}</Panel>
+      <Panel title={r("legalReasoningLabel")} t={t}>{result.legal_reasoning}</Panel>
+      <Panel title={r("possibleCounterArguments")} t={t}>{(result.counter_arguments || []).join(" ")}</Panel>
+      <Panel title={r("counterStrategy")} t={t}>{(result.counter_strategy || []).join(" ")}</Panel>
+      <Panel title={r("weaknessDetection")} t={t}>{(result.weakness_detection || result.weakness_analysis || []).join(" ")}</Panel>
+      <Panel title={`${r("argumentStrengthScore")}: ${strength.score ?? result.confidence_score}%`} t={t}>
+        <p><b>{r("strongPoints")}:</b> {(strength.strong_points || []).join(" ")}</p>
+        <p className="mt-2"><b>{r("weakPoints")}:</b> {(strength.weak_points || []).join(" ")}</p>
+        <p className="mt-2"><b>{r("riskFactors")}:</b> {(strength.risk_factors || []).join(" ")}</p>
+      </Panel>
+      <Panel title={r("courtSubmissionDraft")} t={t}>{result.court_submission_draft}</Panel>
+    </div>
+  );
+}
+
+function ResearchFilters({ filters, setFilters, t }) {
+  const options = [
+    ["court", "court", [["", "allCourts"], ["Supreme Court", "supremeCourt"], ["High Court", "highCourt"]], "courts"],
+    ["legal_category", "legalCategory", [["", "allCategories"], ["Criminal Law", "criminalLaw"], ["Civil Law", "civilLaw"], ["Constitutional Law", "constitutionalLaw"], ["Family Law", "familyLaw"], ["Property Law", "propertyLaw"]], "legalCategories"],
+    ["act", "act", [["", "allActs"], ["IPC", "ipc"], ["CrPC", "crpc"], ["Evidence Act", "evidenceAct"], ["Constitution", "constitution"], ["NDPS Act", "ndpsAct"], ["POCSO Act", "pocsAct"]], "acts"],
+    ["year", "yearRange", [["", "allYears"], ["Before 2000", "before2000"], ["2000-2010", "2000to2010"], ["2010-2020", "2010to2020"], ["2020-Present", "2020toPresent"]], "yearRanges"],
+  ];
+
+  return (
+    <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {options.map(([key, labelKey, values, group]) => (
+        <label key={key} className="text-xs font-semibold text-navy-600">
+          {t(`lawyer.tools.researchFilters.${labelKey}`)}
+          <select className="input-field mt-1 w-full" value={filters[key]} onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))}>
+            {values.map(([value, optionKey]) => <option key={value || optionKey} value={value}>{t(`lawyer.tools.${group}.${optionKey}`)}</option>)}
+          </select>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function AdvancedResults({ result, t }) {
+  const summary = result.research_summary || {};
+  const r = (key) => t(`lawyer.tools.results.${key}`);
+  return (
+    <div className="space-y-5">
+      <Panel title={r("aiLegalSummary")} t={t}>
+        <p><b>{r("legalIssue")}:</b> {summary.legal_issue}</p>
+        <p className="mt-2"><b>{r("legalPosition")}:</b> {summary.legal_position}</p>
+        <p className="mt-2"><b>{r("applicableLaws")}:</b> {summary.applicable_laws?.join(", ") || r("notIdentified")}</p>
+        <p className="mt-3 text-xs text-gold-700">{r("confidenceScore")}: {result.confidence_score}%</p>
+      </Panel>
+      <section className="space-y-4">{(result.relevant_judgments || []).map((item) => (
+        <article className="card p-5" key={item.id}>
+          <div className="flex justify-between gap-4">
+            <div><h3 className="font-bold text-navy-700">{item.case_name}</h3><p className="text-sm text-gray-500">{item.court} · {item.year}</p></div>
+            <span className="badge bg-gold-50 text-gold-700">{item.similarity_score}% {r("match")}</span>
+          </div>
+          <p className="mt-3 text-sm"><b>{r("legalPrinciple")}:</b> {item.legal_principle}</p>
+          <p className="mt-2 text-sm"><b>{r("whyRelevant")}:</b> {item.why_relevant || item.why_this_result?.join(" · ")}</p>
+          <p className="mt-2 text-sm text-gray-700 whitespace-pre-line"><b>{r("importantParagraph")}:</b> ¶{item.important_paragraph.number}: {item.important_paragraph.text}</p>
+          <Source source={item.source_citation} t={t} />
+        </article>
+      ))}</section>
+      <AuthoritySection title={r("supportingAuthorities")} items={result.supporting_authorities} supporting t={t} />
+      <AuthoritySection title={r("opposingAuthorities")} items={result.opposing_authorities} t={t} />
+      <AuthoritySection title={r("recommendedCitations")} items={result.recommended_citations} citations t={t} />
+    </div>
+  );
+}
+
+function AuthoritySection({ title, items = [], supporting, citations, t }) {
+  const r = (key) => t(`lawyer.tools.results.${key}`);
+  return (
+    <Panel title={title} t={t}>
+      {items.length ? items.map((item, index) => (
+        <article key={`${item.case_name}-${index}`} className="border-t pt-3 mt-3">
+          <b>{item.case_name}</b>
+          <p className="text-sm">{item.court} · {item.year}{item.relevance_score ? ` · ${item.relevance_score}% ${r("relevance")}` : ""}</p>
+          <p className="mt-2 text-sm">{supporting ? item.legal_principle : citations ? `${item.citation_strength}: ${item.reason}` : item.different_legal_position}</p>
+          <p className="mt-2 text-sm text-gray-600">{supporting ? <>{r("importantParagraph")} {r("paragraph")} ¶{item.important_paragraph.number}: {item.important_paragraph.text}</> : !citations ? <>{r("reasonForDifference")}: {item.reason_for_difference}</> : <>{r("legalPrinciple")}: {item.legal_principle}</>}</p>
+          <Source source={item.source_citation} t={t} />
+        </article>
+      )) : r("noAuthorities")}
+    </Panel>
+  );
+}
+
+function Panel({ title, children, t }) {
+  return (
+    <section className="card p-5">
+      <h2 className="font-bold text-navy-700">{title}</h2>
+      <div className="mt-2 whitespace-pre-line text-sm text-gray-700">{children || t("lawyer.tools.noExtractedInfo")}</div>
+    </section>
+  );
+}

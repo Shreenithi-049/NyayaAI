@@ -1,2 +1,3 @@
+import { useTranslation } from "react-i18next";
 import { LawyerToolPage } from "./LawyerResearchShared";
-export default function CitationFinder() { return <LawyerToolPage type="citation" title="Citation Finder" description="Find and explain authorities supporting a legal proposition." placeholder="e.g. Right to privacy is part of Article 21"/>; }
+export default function CitationFinder() { const { t } = useTranslation(); return <LawyerToolPage type="citation" title={t("lawyer.tools.citation.title")} description={t("lawyer.tools.citation.description")} placeholder={t("lawyer.tools.citation.placeholder")}/>; }

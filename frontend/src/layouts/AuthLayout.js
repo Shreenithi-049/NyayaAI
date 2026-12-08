@@ -1,13 +1,34 @@
+import { useState, useRef, useEffect } from "react";
 import { Outlet, Link } from "react-router-dom";
-import { Scale, Shield, BookOpen, Gavel } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useLanguage } from "../context/LanguageContext";
+import { Scale, Shield, BookOpen, Gavel, Globe, ChevronDown } from "lucide-react";
 
-const TRUST_ITEMS = [
-  { icon: Gavel,    label: "Supreme Court", sub: "Landmark judgments" },
-  { icon: BookOpen, label: "Acts & Statutes", sub: "500+ legal documents" },
-  { icon: Shield,   label: "Secure & Private", sub: "JWT-secured sessions" },
+const LANGUAGES = [
+  { code: "en", label: "English" },
+  { code: "ta", label: "தமிழ்" },
+  { code: "hi", label: "हिन्दी" },
+];
+
+const TRUST_ITEMS_KEYS = [
+  { icon: Gavel,    labelKey: "auth.supremeCourt",   subKey: "auth.landmarkJudgments" },
+  { icon: BookOpen, labelKey: "auth.actsStatutes",   subKey: "auth.legalDocuments500" },
+  { icon: Shield,   labelKey: "auth.securePrivate",  subKey: "auth.jwtSecured" },
 ];
 
 export default function AuthLayout() {
+  const { language, changeLanguage } = useLanguage();
+  const { t } = useTranslation();
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef(null);
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (langRef.current && !langRef.current.contains(e.target)) setLangOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
   return (
     <div className="min-h-screen flex bg-slate-50">
 
@@ -26,32 +47,32 @@ export default function AuthLayout() {
           </div>
           <div>
             <span className="text-white font-bold text-xl tracking-tight">NyayaAI</span>
-            <span className="block text-gold-400 text-[10px] font-semibold tracking-widest uppercase">Legal Intelligence Platform</span>
+            <span className="block text-gold-400 text-[10px] font-semibold tracking-widest uppercase">{t("footer.legalIntelligencePlatform")}</span>
           </div>
         </Link>
 
         {/* Main copy */}
         <div className="relative z-10 space-y-6">
           <div>
-            <p className="section-label text-gold-400">Trusted by Legal Professionals</p>
+            <p className="section-label text-gold-400">{t("auth.trustedByLegal")}</p>
             <h2 className="text-4xl font-normal text-white leading-[1.1] mt-2">
-              Empowering Citizens &<br />Legal Professionals
+              {t("auth.empoweringCitizens")}
             </h2>
             <p className="text-navy-200 mt-4 leading-relaxed text-sm max-w-xs">
-              AI-driven Indian legal research — search judgments, analyze precedents, and explore constitutional documents instantly.
+              {t("auth.aiDrivenResearch")}
             </p>
           </div>
 
           {/* Trust items */}
           <div className="space-y-3">
-            {TRUST_ITEMS.map(({ icon: Icon, label, sub }) => (
-              <div key={label} className="flex items-center gap-3 bg-white/8 rounded-xl px-4 py-3 border border-white/10">
+            {TRUST_ITEMS_KEYS.map(({ icon: Icon, labelKey, subKey }) => (
+              <div key={labelKey} className="flex items-center gap-3 bg-white/8 rounded-xl px-4 py-3 border border-white/10">
                 <div className="w-8 h-8 bg-gold-400/20 rounded-lg flex items-center justify-center shrink-0">
                   <Icon size={16} className="text-gold-400" />
                 </div>
                 <div>
-                  <p className="text-white text-sm font-semibold">{label}</p>
-                  <p className="text-navy-300 text-xs">{sub}</p>
+                  <p className="text-white text-sm font-semibold">{t(labelKey)}</p>
+                  <p className="text-navy-300 text-xs">{t(subKey)}</p>
                 </div>
               </div>
             ))}
@@ -59,14 +80,53 @@ export default function AuthLayout() {
         </div>
 
         {/* Bottom note */}
-        <p className="text-navy-400 text-xs relative z-10">
-          © 2025 NyayaAI · Secure Legal Research Platform
-        </p>
+        <p className="text-navy-400 text-xs relative z-10">{t("auth.copyright")}</p>
       </div>
 
       {/* Right form panel */}
       <div className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
+
+          {/* Language switcher - top right of form panel */}
+          <div className="flex justify-end mb-4" ref={langRef}>
+            <div className="relative">
+              <button
+                onClick={() => setLangOpen((v) => !v)}
+                onKeyDown={(e) => e.key === "Escape" && setLangOpen(false)}
+                aria-haspopup="listbox"
+                aria-expanded={langOpen}
+                aria-label={t("language.selectLanguage")}
+                className="flex items-center gap-1.5 bg-white border border-gray-200 hover:border-navy-300 text-navy-600 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm transition-all"
+              >
+                <Globe size={13} className="text-gold-500" />
+                <span>{LANGUAGES.find((l) => l.code === language)?.label ?? "English"}</span>
+                <ChevronDown size={11} className={`text-gray-400 transition-transform ${langOpen ? "rotate-180" : ""}`} />
+              </button>
+              {langOpen && (
+                <ul
+                  role="listbox"
+                  aria-label={t("language.selectLanguage")}
+                  className="absolute right-0 mt-1.5 w-32 bg-white rounded-xl shadow-card-hover border border-gray-100 py-1 z-50"
+                >
+                  {LANGUAGES.map(({ code, label }) => (
+                    <li key={code} role="option" aria-selected={language === code}>
+                      <button
+                        onClick={() => { changeLanguage(code); setLangOpen(false); }}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-sm transition-colors ${
+                          language === code
+                            ? "text-navy-700 font-bold bg-gold-50"
+                            : "text-gray-600 hover:bg-gray-50 font-medium"
+                        }`}
+                      >
+                        <span>{label}</span>
+                        {language === code && <span className="w-1.5 h-1.5 rounded-full bg-gold-400" />}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
 
           {/* Mobile logo */}
           <div className="lg:hidden text-center mb-8">
@@ -76,7 +136,7 @@ export default function AuthLayout() {
               </div>
               <div className="text-left">
                 <span className="block text-navy-600 font-bold text-lg">NyayaAI</span>
-                <span className="block text-gold-500 text-[10px] font-semibold tracking-widest uppercase">Legal Intelligence</span>
+                <span className="block text-gold-500 text-[10px] font-semibold tracking-widest uppercase">{t("footer.legalIntelligencePlatform")}</span>
               </div>
             </Link>
           </div>
@@ -85,9 +145,7 @@ export default function AuthLayout() {
             <Outlet />
           </div>
 
-          <p className="text-center text-xs text-gray-400 mt-5">
-            © 2025 NyayaAI Legal Intelligence Platform
-          </p>
+          <p className="text-center text-xs text-gray-400 mt-5">{t("auth.copyright")}</p>
         </div>
       </div>
     </div>
