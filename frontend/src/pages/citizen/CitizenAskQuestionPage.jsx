@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { searchCases } from "../../services/researchService";
+import TransliterationBar from "../../components/TransliterationBar";
 import { Scale, Send, AlertCircle, User, Bot, FileText, Building2, Calendar } from "lucide-react";
 
 function buildAnswer(query, results) {
@@ -97,6 +98,7 @@ export default function CitizenAskQuestionPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef(null);
+  const textareaRef = useRef(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -172,24 +174,32 @@ export default function CitizenAskQuestionPage() {
         )}
 
         <div className="border-t border-gray-100 p-4 flex gap-3">
-          <textarea
-            className="input-field flex-1 resize-none py-2.5 text-sm"
-            rows={2}
-            placeholder={t("citizen.questionPage.placeholder")}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={loading}
-            aria-label={t("citizen.questionPage.placeholder")}
+          <div className="flex gap-3">
+            <textarea
+              ref={textareaRef}
+              className="input-field flex-1 resize-none py-2.5 text-sm"
+              rows={2}
+              placeholder={t("citizen.questionPage.placeholder")}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              disabled={loading}
+              aria-label={t("citizen.questionPage.placeholder")}
+            />
+            <button
+              onClick={handleSend}
+              disabled={loading || !input.trim()}
+              className="btn-primary px-4 rounded-xl shrink-0 self-end"
+              aria-label={t("citizen.questionPage.send")}
+            >
+              <Send size={16} />
+            </button>
+          </div>
+          <TransliterationBar
+            query={input}
+            onAccept={(text) => setInput(text)}
+            inputRef={textareaRef}
           />
-          <button
-            onClick={handleSend}
-            disabled={loading || !input.trim()}
-            className="btn-primary px-4 rounded-xl shrink-0 self-end"
-            aria-label={t("citizen.questionPage.send")}
-          >
-            <Send size={16} />
-          </button>
         </div>
       </div>
     </div>

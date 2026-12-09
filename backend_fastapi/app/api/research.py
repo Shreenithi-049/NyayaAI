@@ -41,6 +41,8 @@ loguru_logger.add(sys.stderr, level="INFO")
 @router.get("/search")
 def search_cases(
     query: str,
+    original_query: str | None = None,
+    query_language: str | None = None,
     db: Session = Depends(get_db),
     background_tasks: BackgroundTasks = BackgroundTasks(),
 ):
@@ -51,6 +53,10 @@ def search_cases(
       Step 3 — Ingest new IK results into DB in the background.
       Step 4 — Merge and deduplicate by title similarity.
       Step 5 — Return combined ranked results.
+
+    Optional params:
+      original_query  — the raw user input before transliteration (preserved for display).
+      query_language  — detected language code ("en", "ta", "hi") for downstream use.
     """
     local_results = semantic_search_service.search(db, query, top_k=10)
     ik_raw        = indian_kanoon_service.search_judgments(query)
@@ -61,7 +67,12 @@ def search_cases(
     ik_results = [_ik_to_result(r) for r in ik_raw]
     combined   = _merge_and_deduplicate(local_results, ik_results)
 
-    return {"success": True, "query": query, "results": combined}
+    response = {"success": True, "query": query, "results": combined}
+    if original_query and original_query != query:
+        response["original_query"] = original_query
+    if query_language:
+        response["query_language"] = query_language
+    return response
 
 
 # ══════════════════════════════════════════════════════════════════════════════

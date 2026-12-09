@@ -1,6 +1,12 @@
 import api from "../api/axios";
 
-export const advancedResearch = (query, filters) => api.post("/lawyer/advanced-research", { query, filters });
+export const advancedResearch = (query, filters, { originalQuery, queryLanguage } = {}) =>
+  api.post("/lawyer/advanced-research", {
+    query,
+    filters,
+    ...(originalQuery && originalQuery !== query ? { original_query: originalQuery } : {}),
+    ...(queryLanguage ? { query_language: queryLanguage } : {}),
+  });
 export const analyzeArgument = (argument) => api.post("/lawyer/argument-research", { argument });
 export const findCitations = (proposition) => api.post("/lawyer/citation-finder", { proposition });
 export const getCaseBrief = (caseId) => api.get(`/lawyer/case-brief/${caseId}`);

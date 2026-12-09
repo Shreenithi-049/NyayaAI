@@ -370,5 +370,6 @@ INDIAN_KANOON_API_TOKEN=<your_api_token>
 
 
 Run:
-backend-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+backend-1--.\venv\Scripts\Activate.ps1
+        2--uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 frontend-npm start

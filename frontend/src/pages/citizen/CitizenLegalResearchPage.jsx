@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useLanguage } from "../../context/LanguageContext";
 import { searchCases } from "../../services/researchService";
+import TransliterationBar from "../../components/TransliterationBar";
 import { Search, Scale, Building2, Calendar, Tag, AlertCircle, FileSearch, Download } from "lucide-react";
 
 function ResultCard({ item, onOpen, t }) {
@@ -64,11 +66,25 @@ function SkeletonCard() {
 export default function CitizenLegalResearchPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [searched, setSearched] = useState(false);
+  const { language } = useLanguage();
+  const [query, setQuery]                         = useState("");
+  const [originalQuery, setOriginalQuery]         = useState("");
+  const [results, setResults]                     = useState([]);
+  const [loading, setLoading]                     = useState(false);
+  const [error, setError]                         = useState("");
+  const [searched, setSearched]                   = useState(false);
+  const [submittedOriginal, setSubmittedOriginal] = useState("");
+  const inputRef = useRef(null);
+
+  const handleAccept = (converted) => {
+    setOriginalQuery(query);
+    setQuery(converted);
+  };
+
+  const handleQueryChange = (e) => {
+    setQuery(e.target.value);
+    setOriginalQuery("");
+  };
 
   const handleSearch = async (e) => {
     e?.preventDefault();
@@ -76,8 +92,9 @@ export default function CitizenLegalResearchPage() {
     setError("");
     setLoading(true);
     setSearched(true);
+    setSubmittedOriginal(originalQuery);
     try {
-      const res = await searchCases(query);
+      const res = await searchCases(query, { originalQuery, queryLanguage: language });
       setResults(res.data.results || []);
     } catch {
       setError(t("errors.searchFailed"));
@@ -105,10 +122,11 @@ export default function CitizenLegalResearchPage() {
           <div className="relative flex-1">
             <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <input
+              ref={inputRef}
               className="input-field pl-11 py-3 text-base"
               placeholder={t("citizen.researchPage.placeholder")}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={handleQueryChange}
             />
           </div>
           <button
@@ -120,7 +138,18 @@ export default function CitizenLegalResearchPage() {
             {loading ? t("citizen.researchPage.searching") : t("citizen.researchPage.search")}
           </button>
         </form>
+        <TransliterationBar
+          query={query}
+          onAccept={handleAccept}
+          inputRef={inputRef}
+        />
       </div>
+
+      {!loading && searched && submittedOriginal && submittedOriginal !== query && (
+        <p className="text-xs text-gray-400 italic">
+          {t("transliteration.searchedAs", { original: submittedOriginal, converted: query })}
+        </p>
+      )}
 
       {error && (
         <div className="flex items-center gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">

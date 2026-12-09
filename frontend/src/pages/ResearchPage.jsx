@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMode } from "../context/ModeContext";
+import { useLanguage } from "../context/LanguageContext";
 import { searchCases } from "../services/researchService";
+import TransliterationBar from "../components/TransliterationBar";
 import {
   Search, Scale, Building2, Calendar, Tag,
   Brain, TrendingUp, AlertCircle, FileSearch, ArrowRight
@@ -142,14 +144,25 @@ function SkeletonCard() {
 export default function ResearchPage() {
   const { t } = useTranslation();
   const { mode } = useMode();
+  const { language } = useLanguage();
   const navigate = useNavigate();
-  const [query, setQuery]     = useState("");
-  const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError]     = useState("");
-  const [searched, setSearched] = useState(false);
+  const [query, setQuery]             = useState("");
+  const [originalQuery, setOriginalQuery] = useState("");
+  const [results, setResults]         = useState([]);
+  const [loading, setLoading]         = useState(false);
+  const [error, setError]             = useState("");
+  const [searched, setSearched]       = useState(false);
+  const [submittedOriginal, setSubmittedOriginal] = useState("");
+  const inputRef = useRef(null);
 
   const handleOpen = (docId) => navigate(`/research/case/${docId}`);
+
+  // Called by TransliterationBar when user accepts a conversion.
+  // We keep the raw input as originalQuery so it can be displayed.
+  const handleAccept = (converted) => {
+    setOriginalQuery(query);
+    setQuery(converted);
+  };
 
   const handleSearch = async (e) => {
     e?.preventDefault();
@@ -157,8 +170,9 @@ export default function ResearchPage() {
     setError("");
     setLoading(true);
     setSearched(true);
+    setSubmittedOriginal(originalQuery);
     try {
-      const res = await searchCases(query);
+      const res = await searchCases(query, { originalQuery, queryLanguage: language });
       setResults(res.data.results || []);
     } catch (err) {
       setError("errors.searchFailed");
@@ -166,6 +180,12 @@ export default function ResearchPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleQueryChange = (e) => {
+    setQuery(e.target.value);
+    // If user edits manually after transliteration, clear the saved original.
+    setOriginalQuery("");
   };
 
   const handleKeyDown = (e) => {
@@ -197,6 +217,7 @@ export default function ResearchPage() {
           <div className="relative flex-1">
             <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <input
+              ref={inputRef}
               className="input-field pl-11 py-3 text-base"
               placeholder={mode.id === 'citizen'
                 ? t("research.page.citizenPlaceholder")
@@ -205,7 +226,7 @@ export default function ResearchPage() {
                   : t("research.page.defaultPlaceholder")
               }
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={handleQueryChange}
               onKeyDown={handleKeyDown}
             />
           </div>
@@ -218,6 +239,11 @@ export default function ResearchPage() {
             {loading ? t("research.searching") : t("common.search")}
           </button>
         </form>
+        <TransliterationBar
+          query={query}
+          onAccept={handleAccept}
+          inputRef={inputRef}
+        />
       </div>
 
       {/* Error */}
@@ -226,6 +252,13 @@ export default function ResearchPage() {
           <AlertCircle size={16} className="shrink-0" />
           {t(error)}
         </div>
+      )}
+
+      {/* Transliteration notice */}
+      {!loading && searched && submittedOriginal && submittedOriginal !== query && (
+        <p className="text-xs text-gray-400 italic">
+          {t("transliteration.searchedAs", { original: submittedOriginal, converted: query })}
+        </p>
       )}
 
       {/* Results count */}

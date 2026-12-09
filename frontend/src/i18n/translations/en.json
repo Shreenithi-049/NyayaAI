@@ -1213,5 +1213,18 @@
     "english": "English",
     "tamil": "தமிழ்",
     "hindi": "हिन्दी"
+  },
+  "transliteration": {
+    "convert": "Convert to {{lang}}",
+    "converting": "Converting…",
+    "toTamil": "Tamil",
+    "toHindi": "Hindi",
+    "hint": "Type in Tanglish or Hinglish, then convert",
+    "convertHint": "Transliterate your input into {{lang}} script",
+    "previewLabel": "Transliteration preview — edit if needed",
+    "accept": "Use this",
+    "reject": "Discard",
+    "error": "Transliteration failed. Please try again.",
+    "searchedAs": "Searched as \"{{converted}}\" (original: \"{{original}}\")"
   }
 }

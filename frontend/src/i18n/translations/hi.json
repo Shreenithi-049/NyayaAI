@@ -1213,5 +1213,8 @@
     "english": "अंग्रेज़ी",
     "tamil": "तमिल",
     "hindi": "हिन्दी"
+  },
+  "transliteration": {
+    "searchedAs": "\"{{converted}}\" के रूप में खोजा गया (मूल: \"{{original}}\")"
   }
 }

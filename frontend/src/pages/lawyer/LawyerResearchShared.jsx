@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, Brain, Sparkles } from "lucide-react";
 import { advancedResearch, analyzeArgument, findCitations, findSimilarCases } from "../../services/lawyerService";
+import { useLanguage } from "../../context/LanguageContext";
+import TransliterationBar from "../../components/TransliterationBar";
 
 const CASE_TYPE_KEYS = {
   Criminal: "criminal",
@@ -29,7 +31,9 @@ const Error = ({ children }) => children ? (
 
 export function LawyerToolPage({ type }) {
   const { t } = useTranslation();
+  const { language } = useLanguage();
   const [value, setValue] = useState("");
+  const [originalValue, setOriginalValue] = useState("");
   const [argumentForm, setArgumentForm] = useState({ case_issue: "", legal_argument: "", opposite_argument: "", case_type: "Criminal", relevant_law: "" });
   const [citationForm, setCitationForm] = useState({ legal_statement: "", legal_area: "", preferred_court: "", research_purpose: "" });
   const [caseForm, setCaseForm] = useState({ case_facts: "", legal_issue: "", relevant_law: "", case_type: "Criminal", preferred_court: "All Courts", start_year: "", end_year: "" });
@@ -37,13 +41,24 @@ export function LawyerToolPage({ type }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const advancedInputRef = useRef(null);
+
+  const handleAdvancedAccept = (converted) => {
+    setOriginalValue(value);
+    setValue(converted);
+  };
+
+  const handleAdvancedChange = (e) => {
+    setValue(e.target.value);
+    setOriginalValue("");
+  };
 
   const run = async () => {
     setLoading(true);
     setError("");
     try {
       const response = type === "advanced"
-        ? await advancedResearch(value, filters)
+        ? await advancedResearch(value, filters, { originalQuery: originalValue, queryLanguage: language })
         : type === "argument"
         ? await analyzeArgument(argumentForm)
         : type === "citation"
@@ -95,11 +110,18 @@ export function LawyerToolPage({ type }) {
           <>
             <label className="block mb-2 text-sm font-semibold text-navy-700">{t("lawyer.tools.yourLegalQuery")}</label>
             <div className="flex flex-col gap-3 md:flex-row">
-              <textarea className="input-field min-h-24 flex-1" value={value} onChange={(event) => setValue(event.target.value)} placeholder={t(`${toolKey}.placeholder`)} />
+              <textarea ref={advancedInputRef} className="input-field min-h-24 flex-1" value={value} onChange={handleAdvancedChange} placeholder={t(`${toolKey}.placeholder`)} />
               <button className="btn-primary px-5 py-3 rounded-xl self-end disabled:opacity-50" disabled={!value.trim() || loading} onClick={run}>
                 {loading ? t("lawyer.tools.processing") : <span className="flex items-center gap-2"><Sparkles size={16} />{t("lawyer.tools.runAnalysis")}</span>}
               </button>
             </div>
+            {type === "advanced" && (
+              <TransliterationBar
+                query={value}
+                onAccept={handleAdvancedAccept}
+                inputRef={advancedInputRef}
+              />
+            )}
             {type === "advanced" && <ResearchFilters filters={filters} setFilters={setFilters} t={t} />}
           </>
         )}

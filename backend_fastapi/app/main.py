@@ -22,6 +22,7 @@ from app.api import (
     lawyer,
     citizen_lawyers,
     citizen_legal_drafts,
+    transliteration,
 )
 
 from app.services import dataset_loader
@@ -197,6 +198,11 @@ app.include_router(
 
 app.include_router(
     citizen_legal_drafts.router,
+    prefix=API_PREFIX
+)
+
+app.include_router(
+    transliteration.router,
     prefix=API_PREFIX
 )
 
