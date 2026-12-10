@@ -1,0 +1,1 @@
+# Multilingual search tests package

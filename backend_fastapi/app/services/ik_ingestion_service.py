@@ -43,10 +43,13 @@ def ingest_ik_result(db: Session, ik_result: dict) -> LegalDocument | None:
     if not doc_id:
         return None
 
-    # ── 1. Dedup ──────────────────────────────────────────────────────────────
+    # ── 1. Dedup + retry incomplete multilingual indexing ─────────────────────
     if document_repository.exists_by_external_id(db, doc_id):
-        logger.debug("IK doc_id={} already in DB — skipping", doc_id)
-        return document_repository.get_by_external_id(db, doc_id)
+        logger.debug("IK doc_id={} already in DB — checking multilingual index", doc_id)
+        existing = document_repository.get_by_external_id(db, doc_id)
+        if existing is not None:
+            multilingual_indexing_service.ensure_indexed(db, existing)
+        return existing
 
     # Always fetch the full document before processing; a search snippet is never
     # used as the canonical judgment text.
@@ -136,16 +139,7 @@ def ingest_ik_result(db: Session, ik_result: dict) -> LegalDocument | None:
         return None
 
     # ── 6. Multilingual index ─────────────────────────────────────────────────
-    try:
-        ml_result = multilingual_indexing_service.index_document(db, saved)
-        db.commit()
-        logger.info(
-            "ml_index: doc_id={} chunks_indexed={} lang={}",
-            saved.id, ml_result["chunks_indexed"], ml_result["language"],
-        )
-    except Exception as e:
-        db.rollback()
-        logger.warning("ml_index failed for IK doc_id={}: {}", doc_id, e)
+    multilingual_indexing_service.ensure_indexed(db, saved)
 
     return saved
 

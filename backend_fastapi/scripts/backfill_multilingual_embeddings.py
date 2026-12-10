@@ -39,20 +39,21 @@ def _get_doc_ids_to_process(force: bool, retry: bool) -> list[int]:
     """Return the list of document IDs that need indexing."""
     db = SessionLocal()
     try:
-        all_ids = [row[0] for row in db.query(LegalDocument.id).order_by(LegalDocument.id).all()]
+        docs = db.query(LegalDocument).order_by(LegalDocument.id).all()
         if force:
-            return all_ids
-        indexed_ids = {
-            row[0] for row in db.query(MultilingualIndex.document_id).distinct().all()
-        }
-        return [i for i in all_ids if i not in indexed_ids]
+            return [doc.id for doc in docs]
+        return [
+            doc.id
+            for doc in docs
+            if multilingual_indexing_service.needs_indexing(db, doc)
+        ]
     finally:
         db.close()
 
 
 def _process_one(doc_id: int, force: bool) -> dict:
     """
-    Open a fresh session, index one document, commit, close.
+    Open a fresh session, index one document, commit only on full success, close.
     Returns the result dict from index_document.
     """
     db = SessionLocal()
@@ -62,7 +63,10 @@ def _process_one(doc_id: int, force: bool) -> dict:
             return {"document_id": doc_id, "chunks_indexed": 0,
                     "chunks_skipped": 0, "chunks_failed": 1, "language": "unknown"}
         result = multilingual_indexing_service.index_document(db, doc, force=force)
-        db.commit()
+        if result["chunks_failed"] == 0:
+            db.commit()
+        else:
+            db.rollback()
         return result
     except Exception as exc:
         try:

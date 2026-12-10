@@ -1,0 +1,270 @@
+"""
+Multilingual Semantic Search Service — BAAI/bge-m3 (1024-dim)
+
+Retrieves relevant legal judgments across English, Tamil, and Hindi using
+cosine similarity over the dedicated `multilingual_index` table.
+
+This service never imports EmbeddingService (all-MiniLM-L6-v2, 384-dim) and
+never reads `legal_documents.embedding`, keeping the two embedding spaces
+completely isolated.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Optional
+
+import numpy as np
+from loguru import logger
+from sqlalchemy.orm import Session
+
+from app.models.legal_document import LegalDocument
+from app.models.multilingual_index import MultilingualIndex
+from app.services.multilingual_embedding_service import multilingual_embedding_service
+from app.services.multilingual_indexing_service import detect_language
+
+SUPPORTED_QUERY_LANGUAGES = {"en", "ta", "hi", "auto"}
+SUPPORTED_DOCUMENT_LANGUAGES = {"en", "ta", "hi"}
+DEFAULT_TOP_K = 10
+MAX_TOP_K = 50
+_SNIPPET_MAX_CHARS = 400
+
+
+class MultilingualSearchService:
+    """
+    Semantic retrieval across `multilingual_index` using BGE-M3 embeddings.
+
+    Public API
+    ----------
+    search(db, query, query_language=None, document_language=None, top_k=10) -> dict
+    """
+
+    def search(
+        self,
+        db: Session,
+        query: str,
+        query_language: Optional[str] = "auto",
+        document_language: Optional[str] = None,
+        top_k: int = DEFAULT_TOP_K,
+    ) -> dict[str, Any]:
+        """
+        Execute multilingual semantic search and return ranked unique documents.
+
+        Raises ValueError for invalid inputs.
+        Raises RuntimeError if query embedding generation fails.
+        """
+        cleaned_query = (query or "").strip()
+        if not cleaned_query:
+            raise ValueError("Query must not be empty.")
+
+        if not isinstance(top_k, int) or top_k < 1 or top_k > MAX_TOP_K:
+            raise ValueError(f"top_k must be an integer between 1 and {MAX_TOP_K}.")
+
+        resolved_query_lang = self._resolve_query_language(cleaned_query, query_language)
+
+        if document_language is not None and document_language not in SUPPORTED_DOCUMENT_LANGUAGES:
+            raise ValueError(
+                f"Unsupported document_language '{document_language}'. "
+                f"Supported: {sorted(SUPPORTED_DOCUMENT_LANGUAGES)}"
+            )
+
+        active_model = multilingual_embedding_service.model_name
+        expected_dim = multilingual_embedding_service.expected_dim
+
+        # Generate query embedding exclusively with the multilingual model
+        query_vector = multilingual_embedding_service.embed(cleaned_query)
+        if not query_vector or len(query_vector) != expected_dim:
+            raise RuntimeError(
+                f"Query embedding failed or returned invalid dimension "
+                f"(expected {expected_dim})."
+            )
+
+        q_arr = np.asarray(query_vector, dtype=np.float32)
+        q_norm = float(np.linalg.norm(q_arr))
+        if q_norm == 0.0 or not np.all(np.isfinite(q_arr)):
+            raise RuntimeError("Query embedding vector is invalid or zero-norm.")
+
+        # Query only compatible multilingual embeddings (same model_name and embedding_dim)
+        stmt = (
+            db.query(MultilingualIndex, LegalDocument)
+            .join(LegalDocument, MultilingualIndex.document_id == LegalDocument.id)
+            .filter(
+                MultilingualIndex.model_name == active_model,
+                MultilingualIndex.embedding_dim == expected_dim,
+                MultilingualIndex.embedding_vector.isnot(None),
+            )
+        )
+        if document_language is not None:
+            stmt = stmt.filter(MultilingualIndex.document_language == document_language)
+
+        rows = stmt.all()
+
+        # Aggregate best-matching chunk per document_id so no duplicate documents are returned
+        best_by_doc: dict[int, dict[str, Any]] = {}
+
+        for idx_row, doc in rows:
+            d_arr = _parse_compatible_vector(idx_row.embedding_vector, expected_dim, idx_row.id, doc.id)
+            if d_arr is None:
+                continue
+
+            similarity = _cosine_similarity(q_arr, q_norm, d_arr)
+            if similarity is None:
+                continue
+
+            existing = best_by_doc.get(doc.id)
+            if existing is None or similarity > existing["_raw_score"]:
+                best_by_doc[doc.id] = {
+                    "_raw_score": similarity,
+                    "doc": doc,
+                    "idx_row": idx_row,
+                }
+
+        # Rank descending by cosine similarity (deterministic tie-break by document_id)
+        ranked = sorted(
+            best_by_doc.values(),
+            key=lambda item: (-item["_raw_score"], item["doc"].id),
+        )[:top_k]
+
+        results = [
+            _format_result(item["doc"], item["idx_row"], item["_raw_score"], active_model)
+            for item in ranked
+        ]
+
+        return {
+            "query": cleaned_query,
+            "query_language": resolved_query_lang,
+            "document_language_filter": document_language,
+            "model_name": active_model,
+            "embedding_dim": expected_dim,
+            "top_k": top_k,
+            "total_results": len(results),
+            "results": results,
+        }
+
+    @staticmethod
+    def _resolve_query_language(query: str, query_language: Optional[str]) -> str:
+        if query_language is None or query_language == "auto":
+            return detect_language(query)
+        if query_language not in SUPPORTED_QUERY_LANGUAGES:
+            raise ValueError(
+                f"Unsupported query_language '{query_language}'. "
+                f"Supported: {sorted(SUPPORTED_QUERY_LANGUAGES)}"
+            )
+        return query_language
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def _parse_compatible_vector(
+    raw_json: Optional[str],
+    expected_dim: int,
+    row_id: int,
+    doc_id: int,
+) -> Optional[np.ndarray]:
+    """Parse and validate a stored JSON vector; return None if missing or incompatible."""
+    if not raw_json:
+        return None
+    try:
+        parsed = json.loads(raw_json)
+        if not isinstance(parsed, list) or len(parsed) != expected_dim:
+            logger.warning(
+                "ml_search: skipping incompatible vector row_id={} doc_id={} dim={}",
+                row_id, doc_id, len(parsed) if isinstance(parsed, list) else type(parsed).__name__,
+            )
+            return None
+        arr = np.asarray(parsed, dtype=np.float32)
+        if not np.all(np.isfinite(arr)):
+            logger.warning("ml_search: skipping non-finite vector row_id={} doc_id={}", row_id, doc_id)
+            return None
+        return arr
+    except Exception as exc:
+        logger.warning("ml_search: failed to parse vector row_id={} doc_id={}: {}", row_id, doc_id, exc)
+        return None
+
+
+def _cosine_similarity(
+    q_arr: np.ndarray,
+    q_norm: float,
+    d_arr: np.ndarray,
+) -> Optional[float]:
+    d_norm = float(np.linalg.norm(d_arr))
+    if d_norm == 0.0:
+        return None
+    score = float(np.dot(q_arr, d_arr) / (q_norm * d_norm))
+    if not np.isfinite(score):
+        return None
+    return max(-1.0, min(1.0, score))
+
+
+def _clean_title(doc: LegalDocument) -> str:
+    raw = (doc.case_name or doc.title or "").strip()
+    cleaned = re.sub(r"<[^>]+>", "", raw).strip()
+    return cleaned or f"Document #{doc.id}"
+
+
+def _extract_case_number(doc: LegalDocument) -> Optional[str]:
+    """Extract case number from judgment header if present, else fall back to citation."""
+    header = (doc.judgment_text or doc.extracted_text or "")[:2000]
+    if header:
+        m = re.search(r"Case\s*:?\s*-+\s*([^\n]{3,80})", header, re.IGNORECASE)
+        if m:
+            return m.group(1).strip()
+        m = re.search(
+            r"\b((?:Criminal|Civil|Writ|Special\s+Leave)\s+"
+            r"(?:Appeal|Petition|Writ|Revision|Misc\.?)\s*(?:\([^)]+\))?\s*"
+            r"No\.?\s*-?\s*\d+(?:\s*of\s*\d{4})?)",
+            header,
+            re.IGNORECASE,
+        )
+        if m:
+            return re.sub(r"\s+", " ", m.group(1)).strip()
+    citation = (doc.citation or "").strip()
+    return citation or None
+
+
+def _resolve_source_url(doc: LegalDocument) -> Optional[str]:
+    if doc.document_url and doc.document_url.strip():
+        return doc.document_url.strip()
+    if doc.source and doc.source.strip().startswith(("http://", "https://")):
+        return doc.source.strip()
+    if doc.external_id and doc.external_id.strip():
+        return f"https://indiankanoon.org/doc/{doc.external_id.strip()}/"
+    return None
+
+
+def _format_result(
+    doc: LegalDocument,
+    idx_row: MultilingualIndex,
+    raw_score: float,
+    model_name: str,
+) -> dict[str, Any]:
+    snippet = (idx_row.chunk_text or doc.summary or doc.description or "").strip()
+    if len(snippet) > _SNIPPET_MAX_CHARS:
+        snippet = snippet[:_SNIPPET_MAX_CHARS].rstrip() + "..."
+
+    return {
+        "document_id": doc.id,
+        "doc_id": doc.external_id or f"local-{doc.id}",
+        "external_id": doc.external_id,
+        "title": _clean_title(doc),
+        "case_name": (doc.case_name or "").strip() or None,
+        "court": (doc.court or "").strip() or None,
+        "case_number": _extract_case_number(doc),
+        "citation": (doc.citation or "").strip() or None,
+        "year": doc.year,
+        "category": doc.category.value if doc.category else None,
+        "document_language": idx_row.document_language,
+        "similarity_score": round(raw_score, 6),
+        "similarity_percent": round(raw_score * 100.0, 2),
+        "source": (doc.source or "").strip() or None,
+        "source_url": _resolve_source_url(doc),
+        "matched_chunk_index": idx_row.chunk_index,
+        "matched_snippet": snippet or None,
+        "model_name": model_name,
+    }
+
+
+multilingual_search_service = MultilingualSearchService()

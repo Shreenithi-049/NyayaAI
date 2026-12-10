@@ -151,7 +151,13 @@ npm start
 ### Embedding Service
 - Model: `sentence-transformers/all-MiniLM-L6-v2` (384-dim vectors)
 - Embeddings stored as JSON strings in `legal_documents.embedding` column
-- Used for semantic search and similar-case retrieval
+- Used for English-only semantic search and similar-case retrieval
+
+### Multilingual Embedding Service
+- Model: `BAAI/bge-m3` (1024-dim vectors)
+- Supports English, Tamil, and Hindi
+- Embeddings stored in `multilingual_index` table (separate from MiniLM)
+- Enables cross-language semantic retrieval (e.g., Tamil query → English documents)
 
 ### Document Ingestion (`ik_ingestion_service`)
 - Deduplicates by `external_id` (Indian Kanoon `tid`)
@@ -168,7 +174,8 @@ npm start
 | POST | `/api/auth/register` | Register new user |
 | POST | `/api/auth/verify-otp` | Verify OTP |
 | POST | `/api/auth/login` | Login, returns JWT |
-| GET | `/api/research/search?query=` | Unified legal search |
+| GET | `/api/research/search?query=` | Unified legal search (English, MiniLM 384-dim) |
+| POST | `/api/research/multilingual-search` | Multilingual semantic search (EN/TA/HI, BGE-M3 1024-dim) |
 | GET | `/api/research/case/{id}` | Full case detail |
 | GET | `/api/research/case/{id}/download` | Download case PDF |
 | POST | `/api/research/case/{id}/add-to-repository` | Ingest case into local DB |
@@ -210,6 +217,12 @@ Cached judicial intelligence outputs (judgment comparison, precedent analysis, e
 ### `lawyer_analysis_results`
 Cached lawyer tool outputs (advanced research, citations, case briefs)
 
+### `multilingual_index`
+Dedicated table for BGE-M3 multilingual embeddings:
+- One row per document chunk (most documents fit in single chunk)
+- Columns: `document_id`, `embedding_vector` (1024-dim JSON), `model_name`, `embedding_dim`, `document_language`, `chunk_index`, `chunk_text`, `content_hash`, `indexed_at`
+- Completely isolated from MiniLM 384-dim embeddings in `legal_documents.embedding`
+
 ---
 
 ## Known Issues & Notes
@@ -218,6 +231,96 @@ Cached lawyer tool outputs (advanced research, citations, case briefs)
 - **eCourts API** — The Find a Lawyer feature requires a valid eCourtsIndia partner token.
 - **First startup** — `sentence-transformers` downloads the `all-MiniLM-L6-v2` model (~90MB) on first run.
 - **SQLite** — Fine for development. For production, switch `DATABASE_URL` to PostgreSQL and install `psycopg2-binary`.
+
+---
+
+## Multilingual Semantic Search
+
+### Endpoint
+```
+POST /api/research/multilingual-search
+```
+
+### Authentication
+Public endpoint (no JWT required).
+
+### Supported Languages
+| Code | Language |
+|------|----------|
+| `en` | English  |
+| `ta` | Tamil    |
+| `hi` | Hindi    |
+
+### Request Body
+```json
+{
+  "query": "string (1-4000 chars)",
+  "query_language": "en | ta | hi | auto",
+  "document_language": "en | ta | hi | null",
+  "top_k": 10
+}
+```
+
+### Response
+```json
+{
+  "success": true,
+  "message": "Found N multilingual result(s).",
+  "query": "original query",
+  "query_language": "detected or provided language",
+  "model_name": "BAAI/bge-m3",
+  "embedding_dim": 1024,
+  "top_k": 10,
+  "total_results": 5,
+  "results": [
+    {
+      "document_id": 123,
+      "title": "Document title",
+      "court": "Supreme Court of India",
+      "case_number": "Writ Petition No. 123 of 2020",
+      "document_language": "en",
+      "similarity_score": 0.85,
+      "similarity_percent": 85.0,
+      "source_url": "https://indiankanoon.org/doc/...",
+      "matched_snippet": "Relevant text excerpt...",
+      "matched_chunk_index": 0
+    }
+  ]
+}
+```
+
+### Language Combinations Supported
+| Query Language | Document Language |
+|----------------|-------------------|
+| Tamil | English |
+| Hindi | English |
+| English | Tamil |
+| English | Hindi |
+| Tamil | Tamil |
+| Hindi | Hindi |
+
+### Similarity Score Interpretation
+- Range: `-1.0` to `1.0`
+- `1.0` = perfect semantic match
+- `0.0` = no semantic relationship
+- Negative values indicate semantic opposition (rare)
+
+### Error Responses
+| Code | Description |
+|------|-------------|
+| 422 | Empty query, invalid language, or invalid top_k |
+| 503 | Multilingual model unavailable |
+| 500 | Internal server error |
+
+### Difference from English MiniLM Search
+| Feature | MiniLM Search | BGE-M3 Multilingual Search |
+|---------|---------------|---------------------------|
+| Endpoint | GET /api/research/search | POST /api/research/multilingual-search |
+| Model | all-MiniLM-L6-v2 | BAAI/bge-m3 |
+| Dimensions | 384 | 1024 |
+| Languages | English only | English, Tamil, Hindi |
+| Cross-language | No | Yes |
+| Storage | legal_documents.embedding | multilingual_index table |
 
 ---
 

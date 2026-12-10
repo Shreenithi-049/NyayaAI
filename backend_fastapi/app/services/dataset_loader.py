@@ -8,12 +8,14 @@ Updated:
 """
 
 import json
+import threading
 from pathlib import Path
 
 from loguru import logger
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.database import SessionLocal
 
 from app.models.legal_document import (
     LegalDocument,
@@ -23,6 +25,7 @@ from app.models.legal_document import (
 from app.repositories import document_repository
 
 from app.services.embedding_service import EmbeddingService
+from app.services.multilingual_indexing_service import multilingual_indexing_service
 
 
 settings = get_settings()
@@ -126,16 +129,36 @@ _FOLDER_MAP = [
 # MAIN LOADER
 # -------------------------------------------------
 
-def load_all(db: Session):
+def _index_doc_ids_background(doc_ids: list[int]) -> None:
+    """Index newly loaded dataset documents in a dedicated session without blocking startup."""
+    bg_db = SessionLocal()
+    try:
+        for doc_id in doc_ids:
+            try:
+                doc = bg_db.get(LegalDocument, doc_id)
+                if doc is not None:
+                    multilingual_indexing_service.ensure_indexed(bg_db, doc)
+            except Exception as exc:
+                logger.error("Background ml_index failed for doc_id={}: {}", doc_id, exc)
+                try:
+                    bg_db.rollback()
+                except Exception:
+                    pass
+    finally:
+        bg_db.close()
+
+
+def load_all(db: Session, background_ml_index: bool = False):
 
     token = settings.INDIAN_KANOON_API_TOKEN.strip()
-
+    created_ids: list[int] | None = [] if background_ml_index else None
 
     if token:
 
         total = _load_from_api(
             db,
-            token
+            token,
+            created_ids=created_ids,
         )
 
     else:
@@ -144,12 +167,23 @@ def load_all(db: Session):
             "INDIAN_KANOON_API_TOKEN not set — using local dataset"
         )
 
-
         total = _load_from_local(
-            db
+            db,
+            created_ids=created_ids,
         )
 
-
+    if created_ids:
+        thread = threading.Thread(
+            target=_index_doc_ids_background,
+            args=(list(created_ids),),
+            name="dataset-ml-index",
+            daemon=True,
+        )
+        thread.start()
+        logger.info(
+            "Queued {} new dataset documents for background multilingual indexing",
+            len(created_ids),
+        )
 
     logger.info(
         "DatasetLoader finished — {} records inserted",
@@ -166,7 +200,8 @@ def load_all(db: Session):
 
 def _load_from_api(
     db: Session,
-    token: str
+    token: str,
+    created_ids: list[int] | None = None,
 ):
 
     try:
@@ -179,7 +214,7 @@ def _load_from_api(
             "httpx missing"
         )
 
-        return _load_from_local(db)
+        return _load_from_local(db, created_ids=created_ids)
 
 
 
@@ -240,7 +275,8 @@ def _load_from_api(
 
                         db,
                         item,
-                        category
+                        category,
+                        created_ids=created_ids,
 
                     )
 
@@ -264,7 +300,8 @@ def _load_from_api(
 def _upsert_api_doc(
     db: Session,
     item: dict,
-    category: DocumentCategory
+    category: DocumentCategory,
+    created_ids: list[int] | None = None,
 ):
 
 
@@ -394,13 +431,18 @@ def _upsert_api_doc(
 
 
 
-    document_repository.create_document(
+    saved = document_repository.create_document(
 
         db,
 
         doc
 
     )
+
+    if created_ids is not None:
+        created_ids.append(saved.id)
+    else:
+        multilingual_indexing_service.ensure_indexed(db, saved)
 
 
     logger.info(
@@ -421,7 +463,8 @@ def _upsert_api_doc(
 # -------------------------------------------------
 
 def _load_from_local(
-    db: Session
+    db: Session,
+    created_ids: list[int] | None = None,
 ):
 
     total = 0
@@ -436,7 +479,9 @@ def _load_from_local(
 
             DATASET_ROOT / folder,
 
-            category
+            category,
+
+            created_ids=created_ids,
 
         )
 
@@ -451,7 +496,8 @@ def _load_from_local(
 def _load_folder(
     db: Session,
     folder: Path,
-    category: DocumentCategory
+    category: DocumentCategory,
+    created_ids: list[int] | None = None,
 ):
 
 
@@ -529,13 +575,18 @@ def _load_folder(
 
 
 
-            document_repository.create_document(
+            saved = document_repository.create_document(
 
                 db,
 
                 doc
 
             )
+
+            if created_ids is not None:
+                created_ids.append(saved.id)
+            else:
+                multilingual_indexing_service.ensure_indexed(db, saved)
 
 
 

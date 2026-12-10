@@ -263,11 +263,7 @@ def upload(
 
     # Multilingual index (non-blocking — failure does not abort the upload)
 
-    try:
-        multilingual_indexing_service.index_document(db, saved_document)
-        db.commit()
-    except Exception:
-        db.rollback()
+    multilingual_indexing_service.ensure_indexed(db, saved_document)
 
 
 

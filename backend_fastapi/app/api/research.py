@@ -150,6 +150,7 @@ def get_case_detail(
             doc.embedding = json.dumps(emb)
         db.commit()
         db.refresh(doc)
+        multilingual_indexing_service.ensure_indexed(db, doc)
     else:
         # Create new row
         source_file = f"ik_{external_id}.pdf"
@@ -182,6 +183,7 @@ def get_case_detail(
             uploaded_by    = "indian_kanoon",
         )
         doc = document_repository.create_document(db, doc)
+        multilingual_indexing_service.ensure_indexed(db, doc)
 
     # ── AI analysis ───────────────────────────────────────────────────────────
     ai_analysis = decision_support_service.analyze(doc, doc.title)
@@ -324,6 +326,7 @@ def add_to_repository(
     # Already fully ingested with text and embedding?
     existing = document_repository.get_by_external_id(db, external_id)
     if existing and existing.embedding and existing.case_facts:
+        multilingual_indexing_service.ensure_indexed(db, existing)
         return {
             "success": True,
             "message": "Case already exists in the Legal Repository.",
@@ -386,11 +389,7 @@ def add_to_repository(
         db.commit()
         db.refresh(existing)
         # Multilingual index — re-index since content was enriched
-        try:
-            multilingual_indexing_service.index_document(db, existing, force=True)
-            db.commit()
-        except Exception:
-            db.rollback()
+        multilingual_indexing_service.ensure_indexed(db, existing)
         saved = existing
     else:
         source_file = f"ik_{external_id}.pdf"
@@ -424,11 +423,7 @@ def add_to_repository(
         )
         saved = document_repository.create_document(db, doc)
         # Multilingual index for newly created document
-        try:
-            multilingual_indexing_service.index_document(db, saved)
-            db.commit()
-        except Exception:
-            db.rollback()
+        multilingual_indexing_service.ensure_indexed(db, saved)
 
     return {
         "success": True,

@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from app.models.legal_document import LegalDocument, DocumentCategory
+from app.models.multilingual_index import MultilingualIndex
 
 
 def get_all(db: Session) -> list[LegalDocument]:
@@ -35,8 +36,15 @@ def create_document(db: Session, doc: LegalDocument) -> LegalDocument:
 
 
 def delete_document(db: Session, doc: LegalDocument) -> None:
-    db.delete(doc)
-    db.commit()
+    try:
+        db.query(MultilingualIndex).filter(
+            MultilingualIndex.document_id == doc.id
+        ).delete(synchronize_session=False)
+        db.delete(doc)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
 
 def exists_by_external_id(db: Session, external_id: str) -> bool:

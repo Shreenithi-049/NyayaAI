@@ -17,6 +17,7 @@ from app.api import (
     dashboard,
     health,
     research,
+    multilingual_search,
     judgment_comparison,
     judge,
     lawyer,
@@ -55,7 +56,7 @@ async def lifespan(app: FastAPI):
 
     try:
 
-        dataset_loader.load_all(db)
+        dataset_loader.load_all(db, background_ml_index=True)
 
     except Exception as e:
 
@@ -167,6 +168,12 @@ app.include_router(
 
 app.include_router(
     research.router,
+    prefix=API_PREFIX
+)
+
+
+app.include_router(
+    multilingual_search.router,
     prefix=API_PREFIX
 )
 
