@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     MAX_UPLOAD_SIZE_MB: int = 50
     UPLOAD_DIR: str = "uploads"
 
+    # Multilingual semantic search
+    MULTILINGUAL_MODEL: str = "BAAI/bge-m3"
+
     # Indian Kanoon API
     INDIAN_KANOON_API_TOKEN: str = ""
 

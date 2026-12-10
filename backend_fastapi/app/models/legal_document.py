@@ -211,8 +211,24 @@ class LegalDocument(Base):
 
 
     # Sentence Transformer embedding stored as JSON string
+    # all-MiniLM-L6-v2 — 384-dim — English only
 
     embedding = Column(
+
+        Text,
+
+        nullable=True
+
+    )
+
+
+
+    # BGE-M3 multilingual embedding stored as JSON string
+    # BAAI/bge-m3 — 1024-dim — English, Tamil, Hindi
+    # Populated by backfill script and on new document ingest.
+    # Never compared against `embedding` above.
+
+    multilingual_embedding = Column(
 
         Text,
 

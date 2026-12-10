@@ -17,6 +17,7 @@ from app.services.embedding_service import EmbeddingService
 from app.services.indian_kanoon_service import fetch_document_metadata
 from app.services.legal_document_processor import legal_document_processor
 from app.services.case_processing_service import process_judgment
+from app.services.multilingual_indexing_service import multilingual_indexing_service
 
 _embedding_service = EmbeddingService()
 
@@ -128,12 +129,25 @@ def ingest_ik_result(db: Session, ik_result: dict) -> LegalDocument | None:
 
     try:
         saved = document_repository.create_document(db, doc)
-        logger.info("Ingested IK doc_id={} → DB id={}", doc_id, saved.id)
-        return saved
+        logger.info("Ingested IK doc_id={} -> DB id={}", doc_id, saved.id)
     except Exception as e:
         db.rollback()
         logger.error("Failed to save IK doc_id={}: {}", doc_id, e)
         return None
+
+    # ── 6. Multilingual index ─────────────────────────────────────────────────
+    try:
+        ml_result = multilingual_indexing_service.index_document(db, saved)
+        db.commit()
+        logger.info(
+            "ml_index: doc_id={} chunks_indexed={} lang={}",
+            saved.id, ml_result["chunks_indexed"], ml_result["language"],
+        )
+    except Exception as e:
+        db.rollback()
+        logger.warning("ml_index failed for IK doc_id={}: {}", doc_id, e)
+
+    return saved
 
 
 def _fetch_judgment_text(doc_id: str) -> str:

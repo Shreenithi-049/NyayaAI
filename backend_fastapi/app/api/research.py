@@ -19,6 +19,7 @@ from app.services.case_processing_service import process_judgment
 from app.services.pdf_download_service import download_and_save, generate_pdf_from_text
 from app.services.pdf_processor import extract_text, generate_summary
 from app.services.embedding_service import EmbeddingService
+from app.services.multilingual_indexing_service import multilingual_indexing_service
 
 router = APIRouter(
     prefix="/research",
@@ -384,6 +385,12 @@ def add_to_repository(
         existing.file_type = "PDF"
         db.commit()
         db.refresh(existing)
+        # Multilingual index — re-index since content was enriched
+        try:
+            multilingual_indexing_service.index_document(db, existing, force=True)
+            db.commit()
+        except Exception:
+            db.rollback()
         saved = existing
     else:
         source_file = f"ik_{external_id}.pdf"
@@ -416,6 +423,12 @@ def add_to_repository(
             uploaded_by=current_user.email,
         )
         saved = document_repository.create_document(db, doc)
+        # Multilingual index for newly created document
+        try:
+            multilingual_indexing_service.index_document(db, saved)
+            db.commit()
+        except Exception:
+            db.rollback()
 
     return {
         "success": True,

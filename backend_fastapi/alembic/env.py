@@ -11,8 +11,8 @@ from app.core.database import Base  # noqa: F401
 import app.models.user  # noqa: F401
 import app.models.legal_document  # noqa: F401
 import app.models.analysis_result  # noqa: F401
-import app.models.judicial_analysis_result  # noqa: F401
 import app.models.lawyer_analysis_result  # noqa: F401
+import app.models.multilingual_index  # noqa: F401
 import app.models.pending_registration  # noqa: F401
 
 config = context.config

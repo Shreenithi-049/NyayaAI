@@ -25,6 +25,8 @@ from app.services.embedding_service import EmbeddingService
 
 from app.services.semantic_search_service import semantic_search_service
 
+from app.services.multilingual_indexing_service import multilingual_indexing_service
+
 
 
 settings = get_settings()
@@ -256,6 +258,16 @@ def upload(
         db,
         document
     )
+
+
+
+    # Multilingual index (non-blocking — failure does not abort the upload)
+
+    try:
+        multilingual_indexing_service.index_document(db, saved_document)
+        db.commit()
+    except Exception:
+        db.rollback()
 
 
 
