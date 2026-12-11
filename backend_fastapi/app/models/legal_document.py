@@ -9,6 +9,7 @@ from sqlalchemy import (
     Text,
     Enum,
     DateTime,
+    Float,
     UniqueConstraint,
 )
 
@@ -187,26 +188,33 @@ class LegalDocument(Base):
 
 
     # Extracted PDF text
+    extracted_text = Column(Text, nullable=True)
+    
+    # Multilingual extraction metadata (Task 4.1)
+    extraction_method = Column(String, nullable=True)  # 'digital', 'ocr', 'mixed', 'none'
+    detected_language = Column(String, nullable=True)  # 'en', 'ta', 'hi', 'mixed', 'unknown'
+    language_confidence = Column(Float, nullable=True)  # 0.0 to 1.0
+    extraction_status = Column(String, nullable=True)  # 'pending', 'processing', 'completed', 'failed', 'partial'
+    extraction_metadata = Column(Text, nullable=True)  # JSON: page-level details, OCR languages used, etc.
 
-    extracted_text = Column(
-
-        Text,
-
-        nullable=True
-
-    )
-
-
-
+    # Phase 4 extraction quality, NER, classification, metadata & independent status fields
+    file_hash = Column(String(64), nullable=True, index=True)
+    extraction_quality = Column(String(32), nullable=True)  # 'good', 'acceptable', 'poor', 'failed'
+    ocr_status = Column(String(32), nullable=True)  # 'not_needed', 'completed', 'partial', 'failed', 'unavailable'
+    ocr_confidence = Column(Float, nullable=True)
+    page_count = Column(Integer, nullable=True)
+    ner_status = Column(String(32), nullable=True)  # 'pending', 'completed', 'failed', 'skipped'
+    document_type = Column(String(64), nullable=True, index=True)
+    classification_confidence = Column(Float, nullable=True)
+    classification_method = Column(String(32), nullable=True)
+    classification_status = Column(String(32), nullable=True)  # 'pending', 'classified', 'uncertain', 'unclassified', 'failed'
+    classification_indicators = Column(Text, nullable=True)  # JSON list
+    indexing_status = Column(String(32), nullable=True)  # 'pending', 'completed', 'failed', 'skipped'
+    metadata_json = Column(Text, nullable=True)  # JSON audit envelope (extracted + corrected + audit_trail)
+    processed_at = Column(DateTime(timezone=True), nullable=True)
+    
     # AI generated summary
-
-    summary = Column(
-
-        Text,
-
-        nullable=True
-
-    )
+    summary = Column(Text, nullable=True)
 
 
 

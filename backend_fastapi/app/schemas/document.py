@@ -52,5 +52,22 @@ class DocumentResponse(BaseModel):
 
     summary: Optional[str] = None
 
+    # Phase 4 Multilingual Document Intelligence metadata
+    file_hash: Optional[str] = None
+    extraction_method: Optional[str] = None
+    extraction_quality: Optional[str] = None
+    detected_language: Optional[str] = None
+    language_confidence: Optional[float] = None
+    extraction_status: Optional[str] = None
+    ocr_status: Optional[str] = None
+    ocr_confidence: Optional[float] = None
+    page_count: Optional[int] = None
+    ner_status: Optional[str] = None
+    document_type: Optional[str] = None
+    classification_confidence: Optional[float] = None
+    classification_method: Optional[str] = None
+    classification_status: Optional[str] = None
+    indexing_status: Optional[str] = None
+    processed_at: Optional[datetime] = None
 
     loaded_at: datetime

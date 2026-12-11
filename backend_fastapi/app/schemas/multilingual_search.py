@@ -58,6 +58,8 @@ class MultilingualSearchResultItem(BaseModel):
     citation: Optional[str] = Field(None, description="Legal citation.")
     year: Optional[int] = Field(None, description="Year of judgment.")
     category: Optional[str] = Field(None, description="Document category (ACT, LANDMARK_CASE, JUDGMENT).")
+    document_type: Optional[str] = Field(None, description="Classified legal document type (judgment, order, petition, etc.).")
+    detected_language: Optional[str] = Field(None, description="Document-level detected language.")
     document_language: str = Field(..., description="Detected language of the document: 'en', 'ta', or 'hi'.")
     similarity_score: float = Field(..., description="Cosine similarity score. Range: -1.0 to 1.0. Higher = more similar.")
     similarity_percent: float = Field(..., description="Similarity as percentage. Range: -100.0 to 100.0.")

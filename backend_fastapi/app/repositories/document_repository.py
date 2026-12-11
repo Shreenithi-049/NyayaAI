@@ -1,6 +1,8 @@
 from sqlalchemy.orm import Session
 from app.models.legal_document import LegalDocument, DocumentCategory
+from app.models.legal_entity import LegalEntity
 from app.models.multilingual_index import MultilingualIndex
+from app.models.processing_job import ProcessingJob
 
 
 def get_all(db: Session) -> list[LegalDocument]:
@@ -40,11 +42,27 @@ def delete_document(db: Session, doc: LegalDocument) -> None:
         db.query(MultilingualIndex).filter(
             MultilingualIndex.document_id == doc.id
         ).delete(synchronize_session=False)
+        db.query(LegalEntity).filter(
+            LegalEntity.document_id == doc.id
+        ).delete(synchronize_session=False)
+        db.query(ProcessingJob).filter(
+            ProcessingJob.document_id == doc.id
+        ).delete(synchronize_session=False)
         db.delete(doc)
         db.commit()
     except Exception:
         db.rollback()
         raise
+
+
+def get_by_file_hash(db: Session, file_hash: str) -> LegalDocument | None:
+    if not file_hash:
+        return None
+    return (
+        db.query(LegalDocument)
+        .filter(LegalDocument.file_hash == file_hash)
+        .first()
+    )
 
 
 def exists_by_external_id(db: Session, external_id: str) -> bool:

@@ -96,6 +96,21 @@ function DocumentCard({ doc, isAdmin, onDelete, t }) {
             <FileText size={9} /> {doc.fileType}
           </span>
         )}
+        {doc.detected_language && (
+          <span className="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-1 rounded-lg uppercase">
+            {doc.detected_language}
+          </span>
+        )}
+        {doc.document_type && (
+          <span className="text-[10px] bg-amber-50 text-amber-700 px-2 py-1 rounded-lg capitalize">
+            {doc.document_type.replace("_", " ")}
+          </span>
+        )}
+        {doc.extraction_status && (
+          <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg">
+            {doc.extraction_status}
+          </span>
+        )}
       </div>
 
       {/* Tags */}

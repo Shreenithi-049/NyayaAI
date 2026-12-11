@@ -18,6 +18,7 @@ from app.api import (
     health,
     research,
     multilingual_search,
+    multilingual_documents,
     judgment_comparison,
     judge,
     lawyer,
@@ -27,6 +28,7 @@ from app.api import (
 )
 
 from app.services import dataset_loader
+from app.services.background_processor import background_processor
 
 
 settings = get_settings()
@@ -62,6 +64,17 @@ async def lifespan(app: FastAPI):
 
         logger.error(
             "Dataset loading failed: {}",
+            e
+        )
+
+    try:
+
+        background_processor.recover_abandoned_jobs(db, run_recovery=True)
+
+    except Exception as e:
+
+        logger.error(
+            "Abandoned job recovery failed: {}",
             e
         )
 
@@ -177,6 +190,10 @@ app.include_router(
     prefix=API_PREFIX
 )
 
+app.include_router(
+    multilingual_documents.router,
+    prefix=API_PREFIX
+)
 
 app.include_router(
     dashboard.router,

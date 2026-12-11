@@ -256,6 +256,8 @@ def _format_result(
         "citation": (doc.citation or "").strip() or None,
         "year": doc.year,
         "category": doc.category.value if doc.category else None,
+        "document_type": doc.document_type,
+        "detected_language": doc.detected_language,
         "document_language": idx_row.document_language,
         "similarity_score": round(raw_score, 6),
         "similarity_percent": round(raw_score * 100.0, 2),
