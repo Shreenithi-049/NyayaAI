@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.models.legal_document import LegalDocument
 from app.models.multilingual_index import MultilingualIndex
 from app.services.multilingual_embedding_service import multilingual_embedding_service
+from app.services.document_display_type import display_document_type
 from app.services.multilingual_indexing_service import detect_language
 
 SUPPORTED_QUERY_LANGUAGES = {"en", "ta", "hi", "auto"}
@@ -87,7 +88,7 @@ class MultilingualSearchService:
 
         # Query only compatible multilingual embeddings (same model_name and embedding_dim)
         stmt = (
-            db.query(MultilingualIndex, LegalDocument)
+            db.query(MultilingualIndex.id, MultilingualIndex.document_id, MultilingualIndex.embedding_vector)
             .join(LegalDocument, MultilingualIndex.document_id == LegalDocument.id)
             .filter(
                 MultilingualIndex.model_name == active_model,
@@ -98,13 +99,10 @@ class MultilingualSearchService:
         if document_language is not None:
             stmt = stmt.filter(MultilingualIndex.document_language == document_language)
 
-        rows = stmt.all()
-
-        # Aggregate best-matching chunk per document_id so no duplicate documents are returned
-        best_by_doc: dict[int, dict[str, Any]] = {}
-
-        for idx_row, doc in rows:
-            d_arr = _parse_compatible_vector(idx_row.embedding_vector, expected_dim, idx_row.id, doc.id)
+        # Stream only vectors and IDs. Loading full judgment text for every chunk can exhaust memory.
+        best_by_doc: dict[int, tuple[float, int]] = {}
+        for chunk_id, document_id, vector in stmt.yield_per(128):
+            d_arr = _parse_compatible_vector(vector, expected_dim, chunk_id, document_id)
             if d_arr is None:
                 continue
 
@@ -112,24 +110,23 @@ class MultilingualSearchService:
             if similarity is None:
                 continue
 
-            existing = best_by_doc.get(doc.id)
-            if existing is None or similarity > existing["_raw_score"]:
-                best_by_doc[doc.id] = {
-                    "_raw_score": similarity,
-                    "doc": doc,
-                    "idx_row": idx_row,
-                }
+            existing = best_by_doc.get(document_id)
+            if existing is None or similarity > existing[0] or (similarity == existing[0] and chunk_id < existing[1]):
+                best_by_doc[document_id] = (similarity, chunk_id)
 
-        # Rank descending by cosine similarity (deterministic tie-break by document_id)
-        ranked = sorted(
-            best_by_doc.values(),
-            key=lambda item: (-item["_raw_score"], item["doc"].id),
-        )[:top_k]
-
-        results = [
-            _format_result(item["doc"], item["idx_row"], item["_raw_score"], active_model)
-            for item in ranked
-        ]
+        ranked = sorted(best_by_doc.items(), key=lambda item: (-item[1][0], item[0]))[:top_k]
+        results = []
+        if ranked:
+            selected = (
+                db.query(MultilingualIndex, LegalDocument)
+                .join(LegalDocument, MultilingualIndex.document_id == LegalDocument.id)
+                .filter(MultilingualIndex.id.in_([chunk_id for _, (_, chunk_id) in ranked]))
+            )
+            by_chunk = {chunk.id: (doc, chunk) for chunk, doc in selected}
+            results = [
+                _format_result(*by_chunk[chunk_id], score, active_model)
+                for _, (score, chunk_id) in ranked if chunk_id in by_chunk
+            ]
 
         return {
             "query": cleaned_query,
@@ -257,6 +254,9 @@ def _format_result(
         "year": doc.year,
         "category": doc.category.value if doc.category else None,
         "document_type": doc.document_type,
+        "display_document_type": display_document_type(
+            doc.title, doc.category.value if doc.category else None, doc.document_type, doc.court,
+        ),
         "detected_language": doc.detected_language,
         "document_language": idx_row.document_language,
         "similarity_score": round(raw_score, 6),

@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import OutputLanguageControl from "../../components/OutputLanguageControl";
+import { useLocalizedOutput } from "../../hooks/useLocalizedOutput";
+import { JUDICIAL_REPORT_PROSE } from "../../config/outputProse";
 import { AlertCircle, ArrowDown, BookOpen, Brain, GitBranch, Scale, Search } from "lucide-react";
 import { analyzePrecedents, compareJudgments, getLegalReasoning, listJudgeJudgments, synthesizeCaseLaw } from "../../services/judgeService";
 
@@ -51,7 +54,9 @@ export function JudgeJudgmentComparisonPage() {
   const { t } = useTranslation();
   const [a, setA] = useState("");
   const [b, setB] = useState("");
-  const [result, setResult] = useState(null);
+  const [sourceOutput, setResult] = useState(null);
+  const localizedOutput = useLocalizedOutput(sourceOutput, JUDICIAL_REPORT_PROSE);
+  const result = localizedOutput.data;
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -93,6 +98,7 @@ export function JudgeJudgmentComparisonPage() {
       <button className="btn-primary px-6 py-3 rounded-xl disabled:opacity-50" disabled={!a || !b || loading} onClick={compare}>{t("judge.ui.comparison.compare")}</button>
       <Loader loading={loading} t={t} />
       <Notice error={error} />
+      <OutputLanguageControl output={localizedOutput} />
       {result && (
         <div className="space-y-5">
           <div className="card p-5">
@@ -135,7 +141,9 @@ export function JudgeJudgmentComparisonPage() {
 export function JudgePrecedentAnalysisPage() {
   const { t } = useTranslation();
   const [issue, setIssue] = useState("");
-  const [result, setResult] = useState(null);
+  const [sourceOutput, setResult] = useState(null);
+  const localizedOutput = useLocalizedOutput(sourceOutput, JUDICIAL_REPORT_PROSE);
+  const result = localizedOutput.data;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -160,26 +168,38 @@ export function JudgePrecedentAnalysisPage() {
       </div>
       <Loader loading={loading} t={t} />
       <Notice error={error} />
+      <OutputLanguageControl output={localizedOutput} />
       {result && (
         <>
           {result.precedents.length ? <div className="grid gap-4">{result.precedents.map((precedent) => (
             <div className="card p-5" key={precedent.id}>
               <div className="flex justify-between gap-4">
-                <div><h2 className="font-bold text-navy-700">{precedent.title}</h2><p className="text-sm text-gray-500">{precedent.court} · {precedent.year} · {precedent.citation}</p></div>
+                <div><h2 className="font-bold text-navy-700">{precedent.display_title || precedent.title}</h2><p className="text-sm text-gray-500">{precedent.display_court || precedent.court} · {precedent.year} · {precedent.citation}</p></div>
                 <span className="badge bg-gold-50 text-gold-700">{precedent.relevance_score}% {t("judge.ui.precedents.relevance")}</span>
               </div>
               <p className="text-sm text-navy-600 mt-3">{precedent.ratio}</p>
-              <div className="mt-3 text-xs font-semibold text-purple-700">{precedent.binding_strength} · {precedent.citation_relationship}</div>
+              <div className="mt-3 text-xs font-semibold text-purple-700">{precedentLabel(t, precedent.binding_strength)} · {precedentLabel(t, precedent.citation_relationship)}</div>
             </div>
           ))}</div> : <div className="card p-5 text-sm text-gray-500">{t("judge.ui.precedents.noPrecedents")}</div>}
           <div className="card p-5">
             <h2 className="font-bold text-navy-700">{t("judge.ui.precedents.citationRelationships")}</h2>
-            <p className="text-sm text-gray-600 mt-2">{result.citation_graph.edges.map((edge) => `${edge.source} → ${edge.label} → ${edge.target}`).slice(0, 12).join(" · ") || t("judge.ui.precedents.noCitationRelationship")}</p>
+            <p className="text-sm text-gray-600 mt-2">{result.citation_graph.edges.map((edge) => `${edge.source} → ${precedentLabel(t, edge.label)} → ${edge.target}`).slice(0, 12).join(" · ") || t("judge.ui.precedents.noCitationRelationship")}</p>
           </div>
         </>
       )}
     </div>
   );
+}
+
+const BINDING_LABELS = {
+  "Binding precedent": "binding",
+  "Persuasive precedent": "persuasive",
+  "Distinguished precedent": "distinguishedPrecedent",
+  "Overruled precedent": "overruledPrecedent",
+};
+
+function precedentLabel(t, value) {
+  return t(`dashboardOutput.precedent.${BINDING_LABELS[value] || value}`, { defaultValue: value });
 }
 
 const REASONING_STAGE_KEYS = {
@@ -199,7 +219,9 @@ const REASONING_STAGE_KEYS = {
 export function JudgeLegalReasoningPage() {
   const { t } = useTranslation();
   const [id, setId] = useState("");
-  const [result, setResult] = useState(null);
+  const [sourceOutput, setResult] = useState(null);
+  const localizedOutput = useLocalizedOutput(sourceOutput, JUDICIAL_REPORT_PROSE);
+  const result = localizedOutput.data;
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -224,8 +246,9 @@ export function JudgeLegalReasoningPage() {
       </div>
       <Loader loading={loading} t={t} />
       <Notice error={error} />
+      <OutputLanguageControl output={localizedOutput} />
       {result && <div className="card p-6">
-        <h2 className="font-bold text-navy-700 mb-5">{result.case.title}</h2>
+        <h2 className="font-bold text-navy-700 mb-5">{result.case.display_title || result.case.title}</h2>
         {result.flow.length ? result.flow.map((step, index) => {
           const normalizedStage = step.stage?.trim().toLowerCase();
           const stageKey = REASONING_STAGE_KEYS[normalizedStage];
@@ -247,7 +270,9 @@ export function JudgeLegalReasoningPage() {
 export function JudgeCaseLawSynthesisPage() {
   const { t } = useTranslation();
   const [topic, setTopic] = useState("");
-  const [result, setResult] = useState(null);
+  const [sourceOutput, setResult] = useState(null);
+  const localizedOutput = useLocalizedOutput(sourceOutput, JUDICIAL_REPORT_PROSE);
+  const result = localizedOutput.data;
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -272,6 +297,7 @@ export function JudgeCaseLawSynthesisPage() {
       </div>
       <Loader loading={loading} t={t} />
       <Notice error={error} />
+      <OutputLanguageControl output={localizedOutput} />
       {result && <div className="grid gap-5">
         <div className="card p-5">
           <h2 className="font-bold text-navy-700">{t("judge.ui.synthesis.evolution")}</h2>

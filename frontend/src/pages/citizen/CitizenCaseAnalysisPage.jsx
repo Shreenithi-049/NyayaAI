@@ -1,5 +1,9 @@
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { searchDocumentType } from "../../components/SearchTranslationControls";
+import OutputLanguageControl from "../../components/OutputLanguageControl";
+import { useLocalizedOutput } from "../../hooks/useLocalizedOutput";
+import { DOCUMENT_DISPLAY_PROSE } from "../../config/outputProse";
 import { uploadDocument } from "../../services/documentService";
 import {
   FileText, CheckCircle, AlertCircle, CloudUpload,
@@ -15,11 +19,11 @@ function SimilarCaseCard({ item, t }) {
   return (
     <div className="card p-4 space-y-2">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="font-semibold text-navy-600 text-xs leading-snug flex-1">{item.title}</h3>
+        <h3 className="font-semibold text-navy-600 text-xs leading-snug flex-1">{item.display_title || item.title}</h3>
         <span className={`badge text-xs shrink-0 ${badge}`}>{t("citizen.caseAnalysisPage.match", { count: pct })}</span>
       </div>
       {item.court && (
-        <span className="flex items-center gap-1 text-[10px] text-gray-500"><Building2 size={9} />{item.court}</span>
+        <span className="flex items-center gap-1 text-[10px] text-gray-500"><Building2 size={9} />{item.display_court || item.court}</span>
       )}
       {item.year && (
         <span className="flex items-center gap-1 text-[10px] text-gray-500 ml-2"><Calendar size={9} />{item.year}</span>
@@ -33,12 +37,16 @@ function SimilarCaseCard({ item, t }) {
   );
 }
 
-function AnalysisResult({ result, caseType, t }) {
-  const doc = result?.document || result;
+function AnalysisResult({ result: source, caseType, t }) {
+  const localizedOutput = useLocalizedOutput(source, DOCUMENT_DISPLAY_PROSE);
+  const result = localizedOutput.data;
+  const doc = result?.uploaded_document || result?.document || result;
+  const summary = doc?.description || doc?.summary;
   const similar = result?.similar_cases || [];
 
   return (
     <div className="space-y-6">
+      <OutputLanguageControl output={localizedOutput} />
       <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
         <CheckCircle size={16} className="text-emerald-600 shrink-0" />
         <p className="text-emerald-700 text-sm font-medium">{t("citizen.caseAnalysisPage.documentAnalysed")}</p>
@@ -55,7 +63,7 @@ function AnalysisResult({ result, caseType, t }) {
             {doc?.title && (
               <div className="bg-navy-50 rounded-lg px-3 py-2">
                 <p className="text-gray-500 font-medium">{t("citizen.caseAnalysisPage.document")}</p>
-                <p className="text-navy-700 font-semibold mt-0.5">{doc.title}</p>
+                <p className="text-navy-700 font-semibold mt-0.5">{doc.display_title || doc.title}</p>
               </div>
             )}
             {caseType && (
@@ -67,13 +75,13 @@ function AnalysisResult({ result, caseType, t }) {
             {doc?.category && (
               <div className="bg-navy-50 rounded-lg px-3 py-2">
                 <p className="text-gray-500 font-medium">{t("citizen.caseAnalysisPage.category")}</p>
-                <p className="text-navy-700 font-semibold mt-0.5">{doc.category === "JUDGMENT" ? t("citizen.repositoryPage.judgments") : doc.category}</p>
+                <p className="text-navy-700 font-semibold mt-0.5">{searchDocumentType(doc, t)}</p>
               </div>
             )}
             {doc?.court && (
               <div className="bg-navy-50 rounded-lg px-3 py-2">
                 <p className="text-gray-500 font-medium">{t("citizen.caseAnalysisPage.court")}</p>
-                <p className="text-navy-700 font-semibold mt-0.5">{doc.court}</p>
+                <p className="text-navy-700 font-semibold mt-0.5">{doc.display_court || doc.court}</p>
               </div>
             )}
             {doc?.year && (
@@ -82,10 +90,10 @@ function AnalysisResult({ result, caseType, t }) {
                 <p className="text-navy-700 font-semibold mt-0.5">{doc.year}</p>
               </div>
             )}
-            {doc?.description && (
+            {summary && (
               <div className="bg-navy-50 rounded-lg px-3 py-2">
                 <p className="text-gray-500 font-medium">{t("citizen.caseAnalysisPage.summary")}</p>
-                <p className="text-navy-700 mt-0.5 leading-relaxed">{doc.description}</p>
+                <p className="text-navy-700 mt-0.5 leading-relaxed">{summary}</p>
               </div>
             )}
             {doc?.tags && (

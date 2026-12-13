@@ -1,4 +1,81 @@
 {
+  "dashboardOutput": {
+    "precedent": {
+      "binding": "Binding precedent",
+      "persuasive": "Persuasive precedent",
+      "distinguishedPrecedent": "Distinguished precedent",
+      "overruledPrecedent": "Overruled precedent",
+      "distinguished": "Distinguished",
+      "overruled": "Overruled",
+      "cited": "Cited",
+      "related": "Related"
+    }
+  },
+  "documentReader": {
+    "heading": "Document reader",
+    "open": "Read document",
+    "original": "Original",
+    "translated": "Translated",
+    "sideBySide": "Side by side",
+    "view": "Reader view",
+    "language": "Translation language",
+    "siteLanguage": "Website language",
+    "translateVisible": "Translate this section",
+    "translateAll": "Translate full text",
+    "stop": "Stop",
+    "savePdf": "Save translated PDF",
+    "downloadOriginal": "Download original PDF",
+    "unofficial": "Unofficial machine translation. Consult the original document.",
+    "sourcePage": "Source page {{number}}",
+    "progress": "{{complete}} of {{total}} segments ready",
+    "position": "Section {{current}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "notTranslated": "Translation has not been generated for this paragraph.",
+    "noText": "No readable document text is available.",
+    "excerptOnly": "Only a source excerpt is available.",
+    "readerUnavailable": "The multilingual reader is unavailable for this document.",
+    "translationFailed": "Translation failed. Completed segments are preserved. Try again to resume.",
+    "downloadFailed": "The original PDF could not be downloaded.",
+    "printBlocked": "Allow pop-ups to open the printable translation.",
+    "source": "View source"
+  },
+  "legalSearchOutput": {
+    "retry": "Retry translation",
+    "statutoryText": "Statutory text",
+    "referenceKinds": {
+      "section": "Section {{number}}",
+      "article": "Article {{number}}",
+      "rule": "Rule {{number}}",
+      "regulation": "Regulation {{number}}",
+      "clause": "Clause {{number}}",
+      "schedule": "Schedule {{number}}"
+    },
+    "contentLanguage": "Result language",
+    "translated": "Translated",
+    "original": "Original",
+    "loading": "Translating result…",
+    "unavailable": "Translation unavailable. Showing original content.",
+    "summary": "Summary",
+    "viewDocument": "View document",
+    "types": {
+      "judgment": "Judgment",
+      "order": "Court order",
+      "appeal": "Appeal",
+      "act": "Statute",
+      "statutory_provision": "Statutory provision",
+      "fir": "First information report",
+      "petition": "Petition",
+      "contract": "Contract",
+      "legal_notice": "Legal notice",
+      "unclassified": "Unclassified"
+    },
+    "strength": {
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
+    }
+  },
   "common": {
     "welcome": "Welcome",
     "dashboard": "Dashboard",
@@ -285,6 +362,14 @@
       "emptyDescription": "No documents in this category yet."
     },
     "questionPage": {
+      "chatQuota": "The chat provider’s API quota is exhausted. Ask the administrator to check API billing and usage limits.",
+      "chatResponseLanguage": "Answer language",
+      "chatAutoLanguage": "Automatic",
+      "chatExcerpt": "View passage",
+      "chatlimited": "I could not find enough relevant legal evidence to support an answer. You can add the jurisdiction or more detail about the issue and try again.",
+      "chatunavailable": "The assistant is temporarily unavailable.",
+      "chatBusy": "The assistant has reached a request limit. Wait a moment and try again.",
+      "chatRetry": "Retry",
       "eyebrow": "AI Legal Assistant",
       "title": "Ask Your Legal Question",
       "description": "Get citizen-friendly answers backed by Indian legal documents",

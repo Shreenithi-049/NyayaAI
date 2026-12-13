@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import RepositoryDescription from "../../components/RepositoryDescription";
+import { searchDocumentType } from "../../components/SearchTranslationControls";
+import { Link } from "react-router-dom";
 import { getAllDocuments } from "../../services/documentService";
 import {
   BookOpen, FileText, Scale, Gavel, Calendar,
@@ -31,7 +34,7 @@ function DocumentCard({ doc, t }) {
           <Icon size={16} className={meta.color} strokeWidth={2} />
         </div>
         <span className={`badge border text-[10px] ml-auto ${BADGE_STYLE[doc.category] || "bg-gray-100 text-gray-600 border-gray-200"}`}>
-          {CATEGORY_META[doc.category] ? t(`citizen.repositoryPage.${CATEGORY_META[doc.category].labelKey}`) : doc.category}
+          {searchDocumentType(doc, t)}
         </span>
       </div>
       <div>
@@ -40,9 +43,7 @@ function DocumentCard({ doc, t }) {
           <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1"><Hash size={10} />{doc.citation}</p>
         )}
       </div>
-      {doc.description && (
-        <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">{doc.description}</p>
-      )}
+      <RepositoryDescription document={doc} className="text-xs text-gray-500 leading-relaxed line-clamp-2" />
       <div className="flex flex-wrap gap-1.5 mt-auto">
         {doc.year && (
           <span className="flex items-center gap-1 text-[10px] bg-gray-100 text-gray-600 px-2 py-1 rounded-lg">
@@ -55,6 +56,7 @@ function DocumentCard({ doc, t }) {
           </span>
         )}
       </div>
+      <Link to={`/documents/${doc.id}/read`} className="text-sm font-semibold text-navy-600 underline">{t("documentReader.open")}</Link>
       {doc.tags && (
         <div className="flex flex-wrap gap-1">
           {doc.tags.split(",").slice(0, 3).map((tag) => (

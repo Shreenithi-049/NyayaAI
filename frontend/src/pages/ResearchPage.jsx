@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMode } from "../context/ModeContext";
 import { useLanguage } from "../context/LanguageContext";
-import { searchCases } from "../services/researchService";
+import { searchResearchCases } from "../services/researchService";
+import { useSearchResultTranslation } from "../hooks/useSearchResultTranslation";
+import { SearchTranslationControls, SearchTranslationStatus, searchDocumentType } from "../components/SearchTranslationControls";
 import TransliterationBar from "../components/TransliterationBar";
 import {
   Search, Scale, Building2, Calendar, Tag,
@@ -23,7 +25,10 @@ const MODE_NAME_KEYS = {
   citizen: "dashboard.citizenLegalAssistance",
 };
 
-function ResultCard({ caseItem, onOpen, t }) {
+function ResultCard({ caseItem, display, onOpen, t }) {
+  const title = display.title || caseItem.title;
+  const description = display.description || caseItem.description || caseItem.matched_snippet;
+  const summary = display.summary || (caseItem.summary !== (caseItem.description || caseItem.matched_snippet) ? caseItem.summary : null);
   const strength = caseItem.decision_support?.precedent_strength?.toUpperCase();
   const cfg = STRENGTH_CONFIG[strength] || STRENGTH_CONFIG.MEDIUM;
   const docId = caseItem.doc_id || caseItem.external_id;
@@ -33,11 +38,12 @@ function ResultCard({ caseItem, onOpen, t }) {
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h2 className="font-bold text-navy-600 text-base leading-snug">{caseItem.title}</h2>
+          <h2 className="font-bold text-navy-600 text-base leading-snug">{title}</h2>
+          {title !== caseItem.title && <p className="text-xs text-gray-500 mt-1">{caseItem.title}</p>}
           <div className="flex flex-wrap items-center gap-3 mt-2">
             {caseItem.court && (
               <span className="flex items-center gap-1 text-xs text-gray-500">
-                <Building2 size={12} /> {caseItem.court}
+                <Building2 size={12} /> {display.court || caseItem.court}
               </span>
             )}
             {caseItem.year && (
@@ -45,11 +51,10 @@ function ResultCard({ caseItem, onOpen, t }) {
                 <Calendar size={12} /> {caseItem.year}
               </span>
             )}
-            {caseItem.category && (
-              <span className="flex items-center gap-1 text-xs text-gray-500">
-                <Tag size={12} /> {caseItem.category}
-              </span>
-            )}
+            <span className="flex items-center gap-1 text-xs text-gray-500">
+              <Tag size={12} /> {searchDocumentType(caseItem, t)}
+            </span>
+            {caseItem.citation && <span className="text-xs text-gray-500">{caseItem.citation}</span>}
           </div>
         </div>
         <div className="w-10 h-10 bg-navy-50 rounded-xl flex items-center justify-center shrink-0">
@@ -58,12 +63,18 @@ function ResultCard({ caseItem, onOpen, t }) {
       </div>
 
       {/* Description */}
-      {caseItem.description && (
-        <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">{caseItem.description}</p>
+      <SearchTranslationStatus status={display.status} t={t} />
+      {description && <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">{description}</p>}
+      {summary && (
+        <details className="text-sm text-gray-600">
+          <summary className="cursor-pointer font-medium">{t("legalSearchOutput.summary")}</summary>
+          <p className="mt-1 whitespace-pre-line">{summary}</p>
+        </details>
       )}
+      {caseItem.match_reason && <p className="text-xs text-gray-500">{display.match_reason || caseItem.match_reason}</p>}
 
       {/* Decision support */}
-      {caseItem.decision_support && (
+      {caseItem.decision_support && ["judgment", "order", "appeal"].includes(caseItem.display_document_type) && (
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-2">
             <Brain size={14} className="text-navy-600" />
@@ -72,7 +83,7 @@ function ResultCard({ caseItem, onOpen, t }) {
 
           {caseItem.decision_support.recommendation && (
             <p className="text-sm text-gray-700 leading-relaxed">
-              {caseItem.decision_support.recommendation}
+              {display.recommendation || caseItem.decision_support.recommendation}
             </p>
           )}
 
@@ -82,7 +93,7 @@ function ResultCard({ caseItem, onOpen, t }) {
                 <TrendingUp size={13} className="text-gray-500" />
                 <span className="text-xs text-gray-500 font-medium">{t("research.precedentStrength")}</span>
               </div>
-              <span className={`badge border text-xs ${cfg.color}`}>{strength}</span>
+              <span className={`badge border text-xs ${cfg.color}`}>{t(`legalSearchOutput.strength.${strength}`, { defaultValue: strength })}</span>
               <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
                 <div className={`h-full rounded-full ${cfg.bar} ${cfg.width}`} />
               </div>
@@ -97,7 +108,7 @@ function ResultCard({ caseItem, onOpen, t }) {
           onClick={() => onOpen(docId)}
           className="btn-primary w-full py-2.5 rounded-xl text-sm"
         >
-          {t("research.page.viewJudgment")} <ArrowRight size={14} />
+          {t("legalSearchOutput.viewDocument")} <ArrowRight size={14} />
         </button>
       )}
     </div>
@@ -153,6 +164,10 @@ export default function ResearchPage() {
   const [error, setError]             = useState("");
   const [searched, setSearched]       = useState(false);
   const [submittedOriginal, setSubmittedOriginal] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState("");
+  const [showOriginal, setShowOriginal] = useState(false);
+  const [transliterationPending, setTransliterationPending] = useState(false);
+  const { rows, canTranslate, retry } = useSearchResultTranslation(results, language, !showOriginal && !loading);
   const inputRef = useRef(null);
 
   const handleOpen = (docId) => navigate(`/research/case/${docId}`);
@@ -166,13 +181,14 @@ export default function ResearchPage() {
 
   const handleSearch = async (e) => {
     e?.preventDefault();
-    if (!query.trim()) return;
+    if (!query.trim() || loading || transliterationPending) return;
     setError("");
     setLoading(true);
     setSearched(true);
     setSubmittedOriginal(originalQuery);
+    setSubmittedQuery(query.trim());
     try {
-      const res = await searchCases(query, { originalQuery, queryLanguage: language });
+      const res = await searchResearchCases(query.trim(), { originalQuery });
       setResults(res.data.results || []);
     } catch (err) {
       setError("errors.searchFailed");
@@ -186,10 +202,6 @@ export default function ResearchPage() {
     setQuery(e.target.value);
     // If user edits manually after transliteration, clear the saved original.
     setOriginalQuery("");
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") handleSearch();
   };
 
   return (
@@ -227,12 +239,11 @@ export default function ResearchPage() {
               }
               value={query}
               onChange={handleQueryChange}
-              onKeyDown={handleKeyDown}
             />
           </div>
           <button
             type="submit"
-            disabled={loading || !query.trim()}
+            disabled={loading || transliterationPending || !query.trim()}
             className="btn-primary px-7 py-3 rounded-xl shrink-0"
           >
             {loading ? <span className="spinner" /> : <Search size={16} />}
@@ -240,7 +251,10 @@ export default function ResearchPage() {
           </button>
         </form>
         <TransliterationBar
+          key={JSON.stringify([language, query])}
           query={query}
+          disabled={loading}
+          onPendingChange={setTransliterationPending}
           onAccept={handleAccept}
           inputRef={inputRef}
         />
@@ -255,16 +269,16 @@ export default function ResearchPage() {
       )}
 
       {/* Transliteration notice */}
-      {!loading && searched && submittedOriginal && submittedOriginal !== query && (
+      {!loading && searched && submittedOriginal && submittedOriginal !== submittedQuery && (
         <p className="text-xs text-gray-400 italic">
-          {t("transliteration.searchedAs", { original: submittedOriginal, converted: query })}
+          {t("transliteration.searchedAs", { original: submittedOriginal, converted: submittedQuery })}
         </p>
       )}
 
       {/* Results count */}
       {!loading && searched && results.length > 0 && (
         <p className="text-sm text-gray-500 font-medium">
-          {t("research.page.resultCount", { count: results.length, query })}
+          {t("research.page.resultCount", { count: results.length, query: submittedQuery })}
         </p>
       )}
 
@@ -278,8 +292,14 @@ export default function ResearchPage() {
       {/* Results */}
       {!loading && results.length > 0 && (
         <div className="space-y-4">
+          {canTranslate && <SearchTranslationControls showOriginal={showOriginal} setShowOriginal={setShowOriginal} t={t} />}
+          {rows.some((row) => row.status === "unavailable") && (
+            <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={retry}>
+              {t("legalSearchOutput.retry")}
+            </button>
+          )}
           {results.map((caseItem, i) => (
-            <ResultCard key={caseItem.id ?? i} caseItem={caseItem} onOpen={handleOpen} t={t} />
+            <ResultCard key={caseItem.doc_id || caseItem.id || i} caseItem={caseItem} display={rows[i]} onOpen={handleOpen} t={t} />
           ))}
         </div>
       )}

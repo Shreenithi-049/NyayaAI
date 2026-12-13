@@ -1,0 +1,98 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import MultilingualDocumentReader from "./MultilingualDocumentReader";
+import { getReaderDocument, downloadOriginalDocument } from "../services/documentReaderService";
+import { translateResultText } from "../services/researchService";
+import { documentParagraphs, translatedPrintHtml } from "../utils/documentReader";
+
+jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
+jest.mock("../context/LanguageContext", () => ({ useLanguage: () => ({ language: "ta" }) }));
+jest.mock("../services/documentReaderService", () => ({
+  getReaderDocument: jest.fn(),
+  downloadOriginalDocument: jest.fn(),
+}));
+jest.mock("../services/researchService", () => ({
+  queueTextTranslation: (run) => Promise.resolve().then(run),
+  translateResultText: jest.fn(),
+}));
+
+const source = {
+  id: 7, title: "Anita Devi v. Test", citation: "2024 INSC 12",
+  text: "1. The court heard both parties.\f2. The court read the filing.",
+  has_pdf: true, text_kind: "document", protected_terms: ["2024 INSC 12"],
+};
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  getReaderDocument.mockResolvedValue(source);
+});
+
+test("reads originals first, translates on demand, and keeps original PDF access", async () => {
+  translateResultText.mockResolvedValueOnce(["நீதிமன்றம் இரு தரப்பினரையும் கேட்டது.", "நீதிமன்றம் ஆவணத்தைப் படித்தது."]);
+  render(<MultilingualDocumentReader id={7} standalone />);
+  await screen.findByText("1. The court heard both parties.");
+  expect(translateResultText).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.downloadOriginal" }));
+  expect(downloadOriginalDocument).toHaveBeenCalledWith(7, source.title);
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.sideBySide" }));
+  expect(screen.getByRole("button", { name: "documentReader.savePdf" }).disabled).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.translateVisible" }));
+  await screen.findByText("2. நீதிமன்றம் ஆவணத்தைப் படித்தது.");
+  expect(screen.getByText("1. The court heard both parties.")).toBeTruthy();
+  expect(screen.getAllByText("documentReader.sourcePage")).toHaveLength(2);
+  expect(screen.getByRole("button", { name: "documentReader.savePdf" }).disabled).toBe(false);
+  expect(translateResultText).toHaveBeenCalledWith(["The court heard both parties.", "The court read the filing."], "ta", ["2024 INSC 12"]);
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.translated" }));
+  expect(screen.queryByText("1. The court heard both parties.")).toBeNull();
+});
+
+test("discards an in-flight reply for the previous language", async () => {
+  let resolve;
+  translateResultText.mockImplementationOnce(() => new Promise((done) => { resolve = done; }));
+  translateResultText.mockResolvedValue(["अदालत ने पक्षों को सुना।", "अदालत ने पक्षों को सुना।"]);
+  render(<MultilingualDocumentReader id={7} />);
+  await screen.findByText("1. The court heard both parties.");
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.translated" }));
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.translateAll" }));
+  await waitFor(() => expect(resolve).toBeDefined());
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "hi" } });
+  await act(async () => resolve(["பழைய பதில்"]));
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.translateAll" }));
+  await screen.findByText("2. अदालत ने पक्षों को सुना।");
+  expect(screen.queryByText("1. பழைய பதில்")).toBeNull();
+});
+
+test("preserves completed segments and resumes after a translation failure", async () => {
+  getReaderDocument.mockResolvedValue({
+    ...source, text: "1. First paragraph.\n\n2. Second paragraph.\n\n3. Third paragraph.\n\n4. Last paragraph.",
+  });
+  translateResultText.mockResolvedValueOnce(["முதலாம் பதில்", "இரண்டாம் பதில்", "மூன்றாம் பதில்"])
+    .mockRejectedValueOnce(new Error("unavailable")).mockResolvedValueOnce(["கடைசிப் பதில்"]);
+  render(<MultilingualDocumentReader id={7} />);
+  await screen.findByText("1. First paragraph.");
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.translated" }));
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.translateAll" }));
+  await screen.findByText("documentReader.translationFailed");
+  expect(screen.getByText("1. முதலாம் பதில்")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "documentReader.translateAll" }));
+  await screen.findByText("4. கடைசிப் பதில்");
+  expect(translateResultText).toHaveBeenCalledTimes(3);
+  expect(translateResultText).toHaveBeenLastCalledWith(["Last paragraph."], "ta", ["2024 INSC 12"]);
+});
+
+test("keeps references intact at chunk boundaries and escapes printable metadata", () => {
+  const reference = "Section 12(3)(a)";
+  const content = "word ".repeat(59) + reference + " continues.";
+  const rows = documentParagraphs("1. " + content, [reference]);
+  expect(rows[0].marker).toBe("1. ");
+  expect(rows[0].parts.map(({ value }) => value).join("")).toBe(content);
+  expect(rows[0].parts.some(({ value }) => value.includes(reference))).toBe(true);
+  const html = translatedPrintHtml({
+    source: { title: "<script>alert(1)</script>", citation: "2024 INSC 12" },
+    language: "ta", notice: "Unofficial machine translation", rows,
+    translations: {}, pageLabel: String,
+  });
+  expect(html).toContain("Nirmala UI");
+  expect(html).toContain("2024 INSC 12");
+  expect(html).toContain("Unofficial machine translation");
+  expect(html).not.toContain("<script>");
+});

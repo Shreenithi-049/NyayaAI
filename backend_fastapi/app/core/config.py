@@ -1,4 +1,6 @@
 from pathlib import Path
+from typing import Literal
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
 
@@ -28,6 +30,24 @@ class Settings(BaseSettings):
 
     # Multilingual semantic search
     MULTILINGUAL_MODEL: str = "BAAI/bge-m3"
+
+    # Local IndicTrans2 translation
+    TRANSLATION_GLOSSARY_PATH: str = ""
+    TRANSLATION_TIMEOUT_SECONDS: float = Field(default=75.0, gt=0, le=100)
+    TRANSLATION_MAX_PENDING: int = Field(default=4, ge=1, le=8)
+    TRANSLATION_DEVICE: Literal["auto", "cpu", "cuda"] = "auto"
+    TRANSLATION_EN_INDIC_DIR: str = ""
+    TRANSLATION_INDIC_EN_DIR: str = ""
+    TRANSLATION_INDIC_INDIC_DIR: str = ""
+
+    # Citizen chat generation and retrieval
+    CITIZEN_CHAT_PROVIDER: Literal["openai", "gemini"] = "openai"
+    GEMINI_API_KEY: SecretStr = SecretStr("")
+    OPENAI_API_KEY: SecretStr = SecretStr("")
+    CITIZEN_CHAT_MODEL: str = ""
+    CITIZEN_CHAT_TIMEOUT_SECONDS: float = Field(default=20.0, gt=0)
+    CITIZEN_CHAT_MIN_SIMILARITY: float = Field(default=0.50, ge=0, le=1)
+    CITIZEN_CHAT_REQUESTS_PER_MINUTE: int = Field(default=10, gt=0)
 
     # Indian Kanoon API
     INDIAN_KANOON_API_TOKEN: str = ""

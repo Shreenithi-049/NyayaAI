@@ -13,3 +13,8 @@ uploads/
 *.log
 alembic/versions/*.py
 !alembic/versions/20260822_01_add_lawyer_analysis_results.py
+!alembic/versions/20260823_01_add_multilingual_embedding.py
+!alembic/versions/20260824_01_create_multilingual_index.py
+!alembic/versions/20250115_01_add_extraction_metadata_and_processing_jobs.py
+!alembic/versions/20261211_01_add_phase4_ner_classification_metadata.py
+!alembic/versions/20261212_01_add_translation_cache.py

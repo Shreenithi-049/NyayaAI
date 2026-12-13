@@ -16,6 +16,7 @@ from app.schemas.document import DocumentResponse
 from app.schemas.dashboard import ApiResponse
 
 from app.services import document_service
+from app.services.document_display_type import display_document_type
 
 
 router = APIRouter(
@@ -27,12 +28,11 @@ router = APIRouter(
 
 def _doc(doc):
 
-    return DocumentResponse.model_validate(
-        doc
-    ).model_dump(
-        by_alias=True,
-        mode="json"
+    result = DocumentResponse.model_validate(doc).model_dump(by_alias=True, mode="json")
+    result["display_document_type"] = display_document_type(
+        result.get("title"), result.get("category"), result.get("document_type"), result.get("court"),
     )
+    return result
 
 
 

@@ -23,6 +23,7 @@ from app.services.pdf_processor import (
 
 from app.services.embedding_service import EmbeddingService
 
+from app.services.document_display_type import display_document_type
 from app.services.semantic_search_service import semantic_search_service
 
 from app.services.multilingual_indexing_service import multilingual_indexing_service
@@ -307,6 +308,9 @@ def upload(
             "summary": saved_document.summary,
 
             "category": saved_document.category.value,
+            "display_document_type": display_document_type(
+                saved_document.title, saved_document.category.value, saved_document.document_type, saved_document.court,
+            ),
 
             "year": saved_document.year,
 

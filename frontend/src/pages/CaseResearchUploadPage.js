@@ -1,5 +1,9 @@
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { searchDocumentType } from "../components/SearchTranslationControls";
+import OutputLanguageControl from "../components/OutputLanguageControl";
+import { useLocalizedOutput } from "../hooks/useLocalizedOutput";
+import { DOCUMENT_PROSE } from "../config/outputProse";
 import { uploadDocument } from "../services/documentService";
 import {
   Gavel, Upload, FileText, CheckCircle, AlertCircle,
@@ -32,7 +36,7 @@ function SimilarCaseCard({ item, t }) {
         <span className={`badge text-xs shrink-0 ${badge}`}>{t("upload.caseResearch.match", { count: pct })}</span>
       </div>
       {item.category && (
-        <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-lg inline-block">{item.category}</span>
+        <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-lg inline-block">{searchDocumentType(item, t)}</span>
       )}
       {item.match_reason && (
         <p className="text-xs text-gray-600 leading-relaxed">{item.match_reason}</p>
@@ -56,7 +60,9 @@ export default function CaseResearchUploadPage() {
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState("");
   const [success, setSuccess] = useState("");
-  const [result,  setResult]  = useState(null);
+  const [sourceOutput, setResult] = useState(null);
+  const localizedOutput = useLocalizedOutput(sourceOutput?.similar_cases, DOCUMENT_PROSE);
+  const similarCases = localizedOutput.data;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -265,16 +271,17 @@ export default function CaseResearchUploadPage() {
         </button>
       </form>
 
+      <OutputLanguageControl output={localizedOutput} />
       {/* Similar cases */}
-      {result?.similar_cases?.length > 0 && (
+      {similarCases?.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Brain size={18} className="text-navy-600" />
             <h2 className="font-bold text-navy-600">{t("upload.caseResearch.similarCasesFound")}</h2>
-            <span className="badge bg-navy-50 text-navy-600 ml-1">{result.similar_cases.length}</span>
+            <span className="badge bg-navy-50 text-navy-600 ml-1">{similarCases.length}</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {result.similar_cases.map((item) => (
+            {similarCases.map((item) => (
               <SimilarCaseCard key={item.id} item={item} t={t} />
             ))}
           </div>

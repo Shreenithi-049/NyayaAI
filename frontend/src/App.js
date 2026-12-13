@@ -9,7 +9,6 @@ import MainLayout from "./layouts/MainLayout";
 import ModeLayout from "./layouts/ModeLayout";
 
 import ProtectedRoute from "./components/ProtectedRoute";
-import RoleRedirect from "./components/RoleRedirect";
 
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -29,6 +28,7 @@ import CaseResearchUploadPage from "./pages/CaseResearchUploadPage";
 
 import ResearchPage from "./pages/ResearchPage";
 import CaseDetailPage from "./pages/CaseDetailPage";
+import DocumentReaderPage from "./pages/DocumentReaderPage";
 
 import CitizenAskQuestionPage from "./pages/citizen/CitizenAskQuestionPage";
 import CitizenLegalResearchPage from "./pages/citizen/CitizenLegalResearchPage";
@@ -246,6 +246,8 @@ element={
 />
 
 
+
+<Route path="/documents/:id/read" element={<ProtectedRoute><DocumentReaderPage /></ProtectedRoute>} />
 
 {/* Judgment Comparison */}
 

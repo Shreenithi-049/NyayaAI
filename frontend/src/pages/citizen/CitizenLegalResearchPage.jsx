@@ -2,11 +2,16 @@ import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../context/LanguageContext";
-import { searchCases } from "../../services/researchService";
+import { searchResearchCases } from "../../services/researchService";
+import { useSearchResultTranslation } from "../../hooks/useSearchResultTranslation";
+import { SearchTranslationControls, SearchTranslationStatus, searchDocumentType } from "../../components/SearchTranslationControls";
 import TransliterationBar from "../../components/TransliterationBar";
 import { Search, Scale, Building2, Calendar, Tag, AlertCircle, FileSearch, Download } from "lucide-react";
 
-function ResultCard({ item, onOpen, t }) {
+function ResultCard({ item, display, onOpen, t }) {
+  const title = display.title || item.title;
+  const description = display.description || item.description || item.matched_snippet;
+  const summary = display.summary || (item.summary !== (item.description || item.matched_snippet) ? item.summary : null);
   const docId = item.doc_id || item.external_id;
   return (
     <div
@@ -20,32 +25,40 @@ function ResultCard({ item, onOpen, t }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h2 className="font-bold text-navy-600 text-sm leading-snug">{item.title}</h2>
+          <h2 className="font-bold text-navy-600 text-sm leading-snug">{title}</h2>
+          {title !== item.title && <p className="text-xs text-gray-500 mt-1">{item.title}</p>}
           <div className="flex flex-wrap items-center gap-3 mt-2">
             {item.court && (
-              <span className="flex items-center gap-1 text-xs text-gray-500"><Building2 size={11} />{item.court}</span>
+              <span className="flex items-center gap-1 text-xs text-gray-500"><Building2 size={11} />{display.court || item.court}</span>
             )}
             {item.year && (
               <span className="flex items-center gap-1 text-xs text-gray-500"><Calendar size={11} />{item.year}</span>
             )}
-            {item.category && (
-              <span className="flex items-center gap-1 text-xs text-gray-500"><Tag size={11} />{item.category}</span>
-            )}
+            <span className="flex items-center gap-1 text-xs text-gray-500">
+              <Tag size={12} /> {searchDocumentType(item, t)}
+            </span>
+            {item.citation && <span className="text-xs text-gray-500">{item.citation}</span>}
           </div>
         </div>
         <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center shrink-0">
           <Scale size={16} className="text-emerald-600" />
         </div>
       </div>
-      {item.description && (
-        <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">{item.description}</p>
+      <SearchTranslationStatus status={display.status} t={t} />
+      {description && <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">{description}</p>}
+      {summary && (
+        <details className="text-sm text-gray-600">
+          <summary className="cursor-pointer font-medium">{t("legalSearchOutput.summary")}</summary>
+          <p className="mt-1 whitespace-pre-line">{summary}</p>
+        </details>
       )}
+      {item.match_reason && <p className="text-xs text-gray-500">{display.match_reason || item.match_reason}</p>}
       {docId && (
         <button
           onClick={(event) => { event.stopPropagation(); onOpen(docId); }}
           className="btn-primary w-full py-2.5 rounded-xl text-sm"
         >
-          {t("citizen.researchPage.viewJudgment")} <Download size={14} />
+          {t("legalSearchOutput.viewDocument")} <Download size={14} />
         </button>
       )}
     </div>
@@ -74,6 +87,10 @@ export default function CitizenLegalResearchPage() {
   const [error, setError]                         = useState("");
   const [searched, setSearched]                   = useState(false);
   const [submittedOriginal, setSubmittedOriginal] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState("");
+  const [showOriginal, setShowOriginal] = useState(false);
+  const [transliterationPending, setTransliterationPending] = useState(false);
+  const { rows, canTranslate, retry } = useSearchResultTranslation(results, language, !showOriginal && !loading);
   const inputRef = useRef(null);
 
   const handleAccept = (converted) => {
@@ -88,13 +105,14 @@ export default function CitizenLegalResearchPage() {
 
   const handleSearch = async (e) => {
     e?.preventDefault();
-    if (!query.trim()) return;
+    if (!query.trim() || loading || transliterationPending) return;
     setError("");
     setLoading(true);
     setSearched(true);
     setSubmittedOriginal(originalQuery);
+    setSubmittedQuery(query.trim());
     try {
-      const res = await searchCases(query, { originalQuery, queryLanguage: language });
+      const res = await searchResearchCases(query.trim(), { originalQuery });
       setResults(res.data.results || []);
     } catch {
       setError(t("errors.searchFailed"));
@@ -131,7 +149,7 @@ export default function CitizenLegalResearchPage() {
           </div>
           <button
             type="submit"
-            disabled={loading || !query.trim()}
+            disabled={loading || transliterationPending || !query.trim()}
             className="btn-primary px-7 py-3 rounded-xl shrink-0"
           >
             {loading ? <span className="spinner" /> : <Search size={16} />}
@@ -139,15 +157,18 @@ export default function CitizenLegalResearchPage() {
           </button>
         </form>
         <TransliterationBar
+          key={JSON.stringify([language, query])}
           query={query}
+          disabled={loading}
+          onPendingChange={setTransliterationPending}
           onAccept={handleAccept}
           inputRef={inputRef}
         />
       </div>
 
-      {!loading && searched && submittedOriginal && submittedOriginal !== query && (
+      {!loading && searched && submittedOriginal && submittedOriginal !== submittedQuery && (
         <p className="text-xs text-gray-400 italic">
-          {t("transliteration.searchedAs", { original: submittedOriginal, converted: query })}
+          {t("transliteration.searchedAs", { original: submittedOriginal, converted: submittedQuery })}
         </p>
       )}
 
@@ -159,7 +180,7 @@ export default function CitizenLegalResearchPage() {
 
       {!loading && searched && results.length > 0 && (
         <p className="text-sm text-gray-500 font-medium">
-          {t("citizen.researchPage.resultsFound", { count: results.length, query })}
+          {t("citizen.researchPage.resultsFound", { count: results.length, query: submittedQuery })}
         </p>
       )}
 
@@ -169,8 +190,14 @@ export default function CitizenLegalResearchPage() {
 
       {!loading && results.length > 0 && (
         <div className="space-y-4">
+          {canTranslate && <SearchTranslationControls showOriginal={showOriginal} setShowOriginal={setShowOriginal} t={t} />}
+          {rows.some((row) => row.status === "unavailable") && (
+            <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={retry}>
+              {t("legalSearchOutput.retry")}
+            </button>
+          )}
           {results.map((item, i) => (
-            <ResultCard key={item.id ?? i} item={item} t={t} onOpen={(id) => navigate(`/research/case/${id}`)} />
+            <ResultCard key={item.doc_id || item.id || i} item={item} display={rows[i]} t={t} onOpen={(id) => navigate(`/research/case/${id}`)} />
           ))}
         </div>
       )}

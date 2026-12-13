@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../context/LanguageContext";
 import { transliterateText } from "../services/transliterationService";
@@ -18,7 +18,7 @@ const LANG_TO_XLIT = { ta: "ta", hi: "hi" };
  *   onAccept     {fn}       — called with the accepted (transliterated) string
  *   inputRef     {ref}      — optional ref to focus the input after accept
  */
-export default function TransliterationBar({ query, onAccept, inputRef }) {
+export default function TransliterationBar({ query, onAccept, inputRef, onPendingChange, disabled = false }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
 
@@ -28,37 +28,50 @@ export default function TransliterationBar({ query, onAccept, inputRef }) {
   const [showPreview, setShowPreview] = useState(false);
 
   const targetLang = LANG_TO_XLIT[language];
+  const pendingRequest = useRef(null);
+
+  useEffect(() => () => {
+    pendingRequest.current?.abort();
+    onPendingChange?.(false);
+  }, [onPendingChange]);
 
   // Only render for Tamil / Hindi UI language
   if (!targetLang) return null;
 
   const handleConvert = async () => {
     const text = query.trim();
-    if (!text) return;
+    if (!text || disabled || loading) return;
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    onPendingChange?.(true);
     setError("");
     setLoading(true);
     setShowPreview(false);
     try {
-      const res = await transliterateText(text, targetLang);
-      const result = res.data;
-      setPreview(result.transliterated_text);
+      const res = await transliterateText(text, targetLang, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      setPreview(res.data.transliterated_text);
       setShowPreview(true);
     } catch (err) {
-      const detail = err?.response?.data?.detail;
+      if (controller.signal.aborted) return;
+      const detail = err?.response?.data?.detail || err?.response?.data?.message;
       setError(detail || t("transliteration.error"));
+      onPendingChange?.(false);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   };
 
   const handleAccept = () => {
-    onAccept(preview);
+    onAccept(preview.trim());
+    onPendingChange?.(false);
     setShowPreview(false);
     setPreview("");
     inputRef?.current?.focus();
   };
 
   const handleReject = () => {
+    onPendingChange?.(false);
     setShowPreview(false);
     setPreview("");
     setError("");
@@ -76,7 +89,7 @@ export default function TransliterationBar({ query, onAccept, inputRef }) {
           <button
             type="button"
             onClick={handleConvert}
-            disabled={loading || !query.trim()}
+            disabled={disabled || loading || !query.trim()}
             className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-navy-200 text-navy-600 bg-navy-50 hover:bg-navy-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             title={t("transliteration.convertHint", { lang: langLabel })}
           >
@@ -114,6 +127,7 @@ export default function TransliterationBar({ query, onAccept, inputRef }) {
             <button
               type="button"
               onClick={handleAccept}
+              disabled={!preview.trim()}
               className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
             >
               <Check size={13} />

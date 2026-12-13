@@ -1,65 +1,55 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { useTranslation } from "react-i18next";
-import { searchCases } from "../../services/researchService";
+import { sendCitizenChat } from "../../services/citizenChatService";
 import TransliterationBar from "../../components/TransliterationBar";
-import { Scale, Send, AlertCircle, User, Bot, FileText, Building2, Calendar } from "lucide-react";
-
-function buildAnswer(query, results) {
-  if (!results.length) {
-    return [{ key: "citizen.questionPage.noResultsAnswer", values: { query } }];
-  }
-  const top = results[0];
-  const answer = [{ key: "citizen.questionPage.foundAnswerIntro", values: { query } }];
-  if (top.description) {
-    answer.push({ text: top.description });
-  } else {
-    let documentSummary = { key: "citizen.questionPage.mostRelevantDocument", values: { title: top.title } };
-    if (top.court) {
-      documentSummary = {
-        key: "citizen.questionPage.mostRelevantDocumentWithCourt",
-        values: { title: top.title, court: top.court, year: top.year ? ` (${top.year})` : "" },
-      };
-    } else if (top.year) {
-      documentSummary = {
-        key: "citizen.questionPage.mostRelevantDocumentWithYear",
-        values: { title: top.title, year: top.year },
-      };
-    }
-    answer.push(documentSummary);
-  }
-  if (results.length > 1) {
-    answer.push({ key: "citizen.questionPage.documentsFound", values: { count: results.length } });
-  }
-  answer.push({ key: "citizen.questionPage.situationAdvice" });
-  return answer;
-}
+import { Scale, Send, AlertCircle, User, Bot, Building2 } from "lucide-react";
 
 function AiMessage({ msg }) {
   const { t } = useTranslation();
-  const content = msg.parts
-    ? msg.parts.map((part) => part.key ? t(part.key, part.values) : part.text).join("\n\n")
-    : msg.contentKey ? t(msg.contentKey) : msg.content;
+  const sourcePrefix = useId();
+  const statusMessage = !msg.paragraphs?.length && msg.status
+    ? t(`citizen.questionPage.chat${msg.status}`, { lng: msg.language })
+    : null;
   return (
     <div className="flex gap-3">
       <div className="w-8 h-8 bg-navy-100 rounded-full flex items-center justify-center shrink-0 mt-1">
         <Bot size={15} className="text-navy-600" />
       </div>
       <div className="max-w-[85%] space-y-3">
-        <div className="bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-gray-700 leading-relaxed shadow-sm whitespace-pre-line">
-          {content}
+        <div lang={msg.language} className="bg-white border border-gray-200 rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-gray-700 leading-relaxed shadow-sm whitespace-pre-line space-y-3">
+          {msg.contentKey && t(msg.contentKey)}
+          {statusMessage}
+          {msg.paragraphs?.map((paragraph, index) => (
+            <p key={index}>
+              {paragraph.text}
+              {[...new Set(paragraph.source_ids)].map((id) => (
+                <a key={id} href={`#${sourcePrefix}-${id}`} className="ml-1 font-semibold underline">
+                  [{id}]
+                </a>
+              ))}
+            </p>
+          ))}
         </div>
         {msg.sources?.length > 0 && (
           <div className="space-y-2">
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-1">{t("citizen.questionPage.relevantSources")}</p>
-            {msg.sources.map((s, i) => (
-              <div key={i} className="bg-navy-50 border border-navy-100 rounded-xl px-3 py-2.5 text-xs space-y-1">
-                <p className="font-semibold text-navy-700 leading-snug">{s.title}</p>
+            {msg.sources.map((s) => (
+              <div key={s.id} id={`${sourcePrefix}-${s.id}`} className="bg-navy-50 border border-navy-100 rounded-xl px-3 py-2.5 text-xs space-y-1">
+                <p className="font-semibold text-navy-700 leading-snug">
+                  [{s.id}] {s.url ? (
+                    <a href={s.url} target="_blank" rel="noreferrer" className="underline">{s.title}</a>
+                  ) : s.title}
+                </p>
                 <div className="flex flex-wrap gap-2 text-gray-500">
                   {s.court && <span className="flex items-center gap-1"><Building2 size={10} />{s.court}</span>}
-                  {s.year && <span className="flex items-center gap-1"><Calendar size={10} />{s.year}</span>}
-                  {s.category && <span className="flex items-center gap-1"><FileText size={10} />{s.category}</span>}
+                  {s.citation && <span>{s.citation}</span>}
                 </div>
-                {s.description && <p className="text-gray-500 line-clamp-2">{s.description}</p>}
+                {s.excerpt && (
+                  <details>
+                    <summary className="cursor-pointer font-medium">{t("citizen.questionPage.chatExcerpt")}</summary>
+                    <p className="mt-1 whitespace-pre-line text-gray-500">{s.excerpt}</p>
+                  </details>
+                )}
               </div>
             ))}
           </div>
@@ -92,9 +82,13 @@ const INITIAL_MESSAGE = {
 };
 
 export default function CitizenAskQuestionPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
+  const [history, setHistory] = useState([]);
+  const [failedQuestion, setFailedQuestion] = useState("");
+  const sending = useRef(false);
   const [input, setInput] = useState("");
+  const [responseLanguage, setResponseLanguage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef(null);
@@ -104,29 +98,51 @@ export default function CitizenAskQuestionPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  const handleSend = async () => {
-    const q = input.trim();
-    if (!q || loading) return;
-    setInput("");
+  const handleSend = async (retryQuestion) => {
+    const question = retryQuestion || input.trim();
+    if (!question || sending.current) return;
+    sending.current = true;
+    if (!retryQuestion) {
+      setInput("");
+      setMessages((prev) => [...prev, { role: "user", content: question }]);
+    }
     setError("");
-    setMessages((prev) => [...prev, { role: "user", content: q }]);
+    setFailedQuestion("");
     setLoading(true);
     try {
-      const res = await searchCases(q);
-      const results = res.data.results || [];
-      setMessages((prev) => [
+      const locale = i18n.resolvedLanguage?.split("-")[0] || "en";
+      const reply = await sendCitizenChat({
+        question,
+        history,
+        locale,
+        ...(responseLanguage && { response_language: responseLanguage }),
+      });
+      if (reply.status === "unavailable") {
+        setError("citizen.questionPage.chatunavailable");
+        setFailedQuestion(question);
+        return;
+      }
+      setMessages((prev) => [...prev, { ...reply, role: "ai" }]);
+      const content = reply.paragraphs.map((paragraph) => paragraph.text).join("\n\n")
+        || t("citizen.questionPage.chatlimited", { lng: reply.language });
+      setHistory((prev) => [
         ...prev,
-        { role: "ai", parts: buildAnswer(q, results), sources: results.slice(0, 4) },
-      ]);
-    } catch {
-      setError("errors.searchFailed");
+        { role: "user", content: question.slice(0, 1500) },
+        { role: "assistant", content: content.slice(0, 1500) },
+      ].slice(-8));
+    } catch (err) {
+      const quotaExceeded = err.response?.data?.message === "Chat provider API quota is exhausted.";
+      const errorKey = err.response?.status === 429 ? "chatBusy" : "chatunavailable";
+      setError(`citizen.questionPage.${quotaExceeded ? "chatQuota" : errorKey}`);
+      if (!quotaExceeded) setFailedQuestion(question);
     } finally {
+      sending.current = false;
       setLoading(false);
     }
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); handleSend(); }
   };
 
   return (
@@ -170,15 +186,35 @@ export default function CitizenAskQuestionPage() {
         {error && (
           <div className="mx-5 mb-2 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 rounded-xl px-3 py-2 text-xs">
             <AlertCircle size={13} className="shrink-0" /> {t(error)}
+            {failedQuestion && (
+              <button type="button" className="ml-auto font-semibold underline" onClick={() => handleSend(failedQuestion)}>
+                {t("citizen.questionPage.chatRetry")}
+              </button>
+            )}
           </div>
         )}
 
-        <div className="border-t border-gray-100 p-4 flex gap-3">
+        <div className="border-t border-gray-100 p-4 space-y-2">
+          <label className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+            {t("citizen.questionPage.chatResponseLanguage")}
+            <select
+              className="rounded border border-gray-200 bg-white p-1"
+              value={responseLanguage}
+              onChange={(event) => setResponseLanguage(event.target.value)}
+              disabled={loading}
+            >
+              <option value="">{t("citizen.questionPage.chatAutoLanguage")}</option>
+              <option value="en" lang="en">English</option>
+              <option value="ta" lang="ta">தமிழ்</option>
+              <option value="hi" lang="hi">हिन्दी</option>
+            </select>
+          </label>
           <div className="flex gap-3">
             <textarea
               ref={textareaRef}
               className="input-field flex-1 resize-none py-2.5 text-sm"
               rows={2}
+              maxLength={4000}
               placeholder={t("citizen.questionPage.placeholder")}
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -187,7 +223,7 @@ export default function CitizenAskQuestionPage() {
               aria-label={t("citizen.questionPage.placeholder")}
             />
             <button
-              onClick={handleSend}
+              onClick={() => handleSend()}
               disabled={loading || !input.trim()}
               className="btn-primary px-4 rounded-xl shrink-0 self-end"
               aria-label={t("citizen.questionPage.send")}

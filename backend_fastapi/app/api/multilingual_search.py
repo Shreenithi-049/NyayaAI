@@ -42,13 +42,16 @@ def _execute_search(
             detail=str(exc),
         ) from exc
     except RuntimeError as exc:
-        logger.error("Multilingual search embedding error: {}", exc)
+        logger.error("Multilingual search embedding failed ({})", type(exc.__cause__ or exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Multilingual search model is unavailable. Please try again.",
         ) from exc
+    except MemoryError as exc:
+        logger.error("Multilingual search ran out of memory")
+        raise HTTPException(status_code=503, detail="Multilingual search is temporarily unavailable.") from exc
     except Exception as exc:
-        logger.error("Multilingual search failed: {}", exc)
+        logger.error("Multilingual search failed ({})", type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Multilingual semantic search failed.",

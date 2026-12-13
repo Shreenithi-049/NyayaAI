@@ -1,4 +1,81 @@
 {
+  "dashboardOutput": {
+    "precedent": {
+      "binding": "बाध्यकारी मिसाल",
+      "persuasive": "प्रेरक मिसाल",
+      "distinguishedPrecedent": "भिन्न मानी गई मिसाल",
+      "overruledPrecedent": "निरस्त मिसाल",
+      "distinguished": "भिन्न माना गया",
+      "overruled": "निरस्त",
+      "cited": "उद्धृत",
+      "related": "संबंधित"
+    }
+  },
+  "documentReader": {
+    "heading": "दस्तावेज़ पाठक",
+    "open": "दस्तावेज़ पढ़ें",
+    "original": "मूल",
+    "translated": "अनुवाद",
+    "sideBySide": "साथ-साथ",
+    "view": "पढ़ने का दृश्य",
+    "language": "अनुवाद की भाषा",
+    "siteLanguage": "वेबसाइट की भाषा",
+    "translateVisible": "इस भाग का अनुवाद करें",
+    "translateAll": "पूरा पाठ अनुवाद करें",
+    "stop": "रोकें",
+    "savePdf": "अनूदित PDF सहेजें",
+    "downloadOriginal": "मूल PDF डाउनलोड करें",
+    "unofficial": "अनौपचारिक मशीनी अनुवाद। मूल दस्तावेज़ देखें।",
+    "sourcePage": "मूल पृष्ठ {{number}}",
+    "progress": "{{total}} में से {{complete}} खंड तैयार",
+    "position": "भाग {{current}} / {{total}}",
+    "previous": "पिछला",
+    "next": "अगला",
+    "notTranslated": "इस अनुच्छेद का अनुवाद अभी तैयार नहीं है।",
+    "noText": "पढ़ने योग्य दस्तावेज़ पाठ उपलब्ध नहीं है।",
+    "excerptOnly": "केवल मूल पाठ का एक अंश उपलब्ध है।",
+    "readerUnavailable": "इस दस्तावेज़ के लिए बहुभाषी पाठक उपलब्ध नहीं है।",
+    "translationFailed": "अनुवाद विफल हुआ। पूरे हुए खंड सुरक्षित हैं। आगे बढ़ने के लिए फिर कोशिश करें।",
+    "downloadFailed": "मूल PDF डाउनलोड नहीं हो सका।",
+    "printBlocked": "प्रिंट के लिए अनुवाद खोलने हेतु पॉप-अप की अनुमति दें।",
+    "source": "स्रोत देखें"
+  },
+  "legalSearchOutput": {
+    "retry": "अनुवाद फिर से आज़माएँ",
+    "statutoryText": "विधिक प्रावधान का पाठ",
+    "referenceKinds": {
+      "section": "धारा {{number}}",
+      "article": "अनुच्छेद {{number}}",
+      "rule": "नियम {{number}}",
+      "regulation": "विनियम {{number}}",
+      "clause": "खंड {{number}}",
+      "schedule": "अनुसूची {{number}}"
+    },
+    "contentLanguage": "परिणामों की भाषा",
+    "translated": "अनुवाद",
+    "original": "मूल",
+    "loading": "परिणाम का अनुवाद हो रहा है…",
+    "unavailable": "अनुवाद उपलब्ध नहीं है। मूल सामग्री दिखाई जा रही है।",
+    "summary": "सारांश",
+    "viewDocument": "दस्तावेज़ देखें",
+    "types": {
+      "judgment": "निर्णय",
+      "order": "न्यायालय का आदेश",
+      "appeal": "अपील",
+      "act": "अधिनियम",
+      "statutory_provision": "वैधानिक प्रावधान",
+      "fir": "प्रथम सूचना रिपोर्ट",
+      "petition": "याचिका",
+      "contract": "अनुबंध",
+      "legal_notice": "कानूनी नोटिस",
+      "unclassified": "अवर्गीकृत"
+    },
+    "strength": {
+      "HIGH": "उच्च",
+      "MEDIUM": "मध्यम",
+      "LOW": "निम्न"
+    }
+  },
   "common": {
     "welcome": "स्वागत है",
     "dashboard": "डैशबोर्ड",
@@ -285,6 +362,14 @@
       "emptyDescription": "इस श्रेणी में अभी कोई दस्तावेज़ नहीं है।"
     },
     "questionPage": {
+      "chatQuota": "चैट सेवा के API का उपयोग कोटा समाप्त हो गया है। व्यवस्थापक से बिलिंग और उपयोग सीमाएँ जाँचने को कहें।",
+      "chatResponseLanguage": "उत्तर की भाषा",
+      "chatAutoLanguage": "स्वचालित",
+      "chatExcerpt": "स्रोत अंश देखें",
+      "chatlimited": "उत्तर के समर्थन में पर्याप्त प्रासंगिक कानूनी स्रोत नहीं मिले। आप संबंधित राज्य या समस्या के बारे में अधिक जानकारी देकर फिर कोशिश कर सकते हैं।",
+      "chatunavailable": "सहायक इस समय उपलब्ध नहीं है।",
+      "chatBusy": "अनुरोधों की सीमा पूरी हो गई है। थोड़ी देर बाद फिर कोशिश करें।",
+      "chatRetry": "फिर कोशिश करें",
       "eyebrow": "AI कानूनी सहायक",
       "title": "अपना कानूनी प्रश्न पूछें",
       "description": "भारतीय कानूनी दस्तावेज़ों पर आधारित, आम नागरिकों के लिए सरल उत्तर पाएँ",

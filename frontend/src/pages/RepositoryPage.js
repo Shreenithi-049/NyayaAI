@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useMode } from "../context/ModeContext";
+import RepositoryDescription from "../components/RepositoryDescription";
+import { searchDocumentType } from "../components/SearchTranslationControls";
 import { getAllDocuments, deleteDocument } from "../services/documentService";
 import { useAuth } from "../hooks/useAuth";
 import {
@@ -45,7 +46,7 @@ function DocumentCard({ doc, isAdmin, onDelete, t }) {
         </div>
         <div className="flex items-center gap-2 ml-auto">
           <span className={`badge border text-[10px] ${BADGE_STYLE[doc.category] || "bg-gray-100 text-gray-600 border-gray-200"}`}>
-            {CATEGORY_META[doc.category] ? t(`repository.${CATEGORY_META[doc.category].labelKey}`) : doc.category}
+            {searchDocumentType(doc, t)}
           </span>
           {isAdmin && (
             <button
@@ -75,9 +76,7 @@ function DocumentCard({ doc, isAdmin, onDelete, t }) {
       </div>
 
       {/* Description */}
-      {doc.description && (
-        <p className="text-xs text-gray-500 leading-relaxed line-clamp-2">{doc.description}</p>
-      )}
+      <RepositoryDescription document={doc} className="text-xs text-gray-500 leading-relaxed line-clamp-2" />
 
       {/* Meta chips */}
       <div className="flex flex-wrap gap-1.5 mt-auto">
@@ -101,17 +100,14 @@ function DocumentCard({ doc, isAdmin, onDelete, t }) {
             {doc.detected_language}
           </span>
         )}
-        {doc.document_type && (
-          <span className="text-[10px] bg-amber-50 text-amber-700 px-2 py-1 rounded-lg capitalize">
-            {doc.document_type.replace("_", " ")}
-          </span>
-        )}
         {doc.extraction_status && (
           <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg">
             {doc.extraction_status}
           </span>
         )}
       </div>
+
+      <Link to={`/documents/${doc.id}/read`} className="text-sm font-semibold text-navy-600 underline">{t("documentReader.open")}</Link>
 
       {/* Tags */}
       {doc.tags && (
@@ -147,7 +143,6 @@ function SkeletonCard() {
 
 export default function RepositoryPage() {
   const { t } = useTranslation();
-  const { mode } = useMode();
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
 

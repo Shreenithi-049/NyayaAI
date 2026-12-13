@@ -11,6 +11,10 @@ from app.core.database import get_db, SessionLocal
 from app.middleware.auth import get_current_user
 from app.models.legal_document import LegalDocument, DocumentCategory
 from app.repositories import document_repository
+from app.services.document_display_type import display_document_type
+from app.services.legal_document_presentation import (
+    COURT_TYPES, STATUTORY_TYPES, document_text, is_generated_copy, legal_references,
+)
 from app.services.semantic_search_service import semantic_search_service
 from app.services.decision_support_service import decision_support_service
 from app.services import indian_kanoon_service
@@ -68,6 +72,10 @@ def search_cases(
     ik_results = [_ik_to_result(r) for r in ik_raw]
     combined   = _merge_and_deduplicate(local_results, ik_results)
 
+    for result in combined:
+        result["display_document_type"] = display_document_type(
+            result.get("title"), result.get("category"), result.get("document_type"), result.get("court"),
+        )
     response = {"success": True, "query": query, "results": combined}
     if original_query and original_query != query:
         response["original_query"] = original_query
@@ -98,11 +106,14 @@ def get_case_detail(
     doc = _get_document_by_case_key(db, external_id)
 
     # ── Case already fully processed ─────────────────────────────────────────
-    if doc and doc.judgment_text and doc.case_facts:
-        ai_analysis = decision_support_service.analyze(doc, doc.title)
+    if doc and doc.judgment_text and (doc.case_facts or display_document_type(
+        doc.title, doc.category.value if doc.category else None, doc.document_type, doc.court,
+    ) in STATUTORY_TYPES):
         similar = _get_similar(db, doc)
         detail = _doc_to_detail(doc)
-        detail["ai_analysis"]   = ai_analysis
+        detail["ai_analysis"] = (
+            decision_support_service.analyze(doc, doc.title) if detail["display_document_type"] in COURT_TYPES else None
+        )
         detail["similar_cases"] = similar
         return {"success": True, "data": detail}
 
@@ -111,7 +122,9 @@ def get_case_detail(
     # stored details are still useful and can be downloaded as a generated PDF.
     if doc and _is_local_case_key(external_id):
         detail = _doc_to_detail(doc)
-        detail["ai_analysis"] = decision_support_service.analyze(doc, doc.title)
+        detail["ai_analysis"] = (
+            decision_support_service.analyze(doc, doc.title) if detail["display_document_type"] in COURT_TYPES else None
+        )
         detail["similar_cases"] = _get_similar(db, doc)
         return {"success": True, "data": detail}
 
@@ -200,7 +213,7 @@ def get_case_detail(
             pass
 
     detail = _doc_to_detail(doc)
-    detail["ai_analysis"] = ai_analysis
+    detail["ai_analysis"] = ai_analysis if detail["display_document_type"] in COURT_TYPES else None
     detail["similar_cases"] = similar
 
     return {"success": True, "data": detail}
@@ -504,6 +517,15 @@ def _get_document_by_case_key(db: Session, case_key: str) -> LegalDocument | Non
 
 
 def _doc_to_detail(doc: LegalDocument) -> dict:
+    category = doc.category.value if doc.category else None
+    document_type = display_document_type(doc.title, category, doc.document_type, doc.court)
+    text, text_kind = document_text(doc)
+    references = legal_references(doc.title, text, doc.acts_sections)
+    court_document = document_type in COURT_TYPES
+    summary = doc.summary if not is_generated_copy(doc.summary) else None
+    description = doc.description if not is_generated_copy(doc.description) else None
+    if document_type in STATUTORY_TYPES and description and text.startswith(description.strip()):
+        description = None
     return {
         "id":             doc.id,
         "external_id":    doc.external_id,
@@ -514,16 +536,20 @@ def _doc_to_detail(doc: LegalDocument) -> dict:
         "source":         doc.source,
         "document_url":   doc.document_url,
         "judges":         doc.judges,
-        "description":    doc.description,
-        "summary":        doc.summary,
-        "judgment_text":  doc.judgment_text or doc.extracted_text or doc.description,
-        "acts_sections":  doc.acts_sections,
-        "case_facts":     doc.case_facts,
-        "legal_issues":   doc.legal_issues,
-        "arguments":      doc.arguments,
-        "court_reasoning":doc.court_reasoning,
-        "final_decision": doc.final_decision,
+        "description":    description,
+        "summary":        summary,
+        "judgment_text":  text,
+        "text_kind":      text_kind,
+        "statutory_text": text if document_type in STATUTORY_TYPES else None,
+        "legal_references": references,
+        "acts_sections":  ", ".join(item["reference"] for item in references),
+        "case_facts":     doc.case_facts if court_document else None,
+        "legal_issues":   doc.legal_issues if court_document else None,
+        "arguments":      doc.arguments if court_document else None,
+        "court_reasoning":doc.court_reasoning if court_document else None,
+        "final_decision": doc.final_decision if court_document else None,
         "pdf_path":       doc.pdf_path,
         "tags":           doc.tags,
-        "category":       doc.category.value if doc.category else None,
+        "category":       category,
+        "display_document_type": document_type,
     }

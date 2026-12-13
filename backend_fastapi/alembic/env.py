@@ -8,6 +8,7 @@ load_dotenv()
 
 # Import all models so Alembic sees the metadata
 from app.core.database import Base  # noqa: F401
+import app.models.translation_cache  # noqa: F401
 import app.models.user  # noqa: F401
 import app.models.legal_document  # noqa: F401
 import app.models.legal_entity  # noqa: F401

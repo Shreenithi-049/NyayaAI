@@ -4,6 +4,7 @@ import numpy as np
 from sqlalchemy.orm import Session
 
 from app.models.legal_document import LegalDocument
+from app.services.document_display_type import display_document_type
 
 from app.services.embedding_service import EmbeddingService
 
@@ -154,10 +155,13 @@ class SemanticSearchService:
 
                     "citation": doc.citation,
 
+                    "document_type": doc.document_type,
                     "description": doc.description,
 
                     "summary": doc.summary,
-
+                    "display_document_type": display_document_type(
+                        doc.title, doc.category.value if doc.category else None, doc.document_type, doc.court,
+                    ),
 
                     "similarity":
 

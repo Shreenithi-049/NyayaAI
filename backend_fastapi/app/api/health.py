@@ -5,5 +5,5 @@ router = APIRouter()
 
 
 @router.get("/health", response_model=ApiResponse[None])
-def health():
+async def health():
     return ApiResponse.ok("NyayaAI backend is running")

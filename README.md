@@ -68,7 +68,7 @@ python -m venv venv
 venv\Scripts\activate          # Windows
 pip install -r requirements.txt
 alembic upgrade head
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+python run_local.py
 ```
 
 - API docs: http://localhost:8000/docs
@@ -98,10 +98,38 @@ npm start
 | `INDIAN_KANOON_API_TOKEN` | Token from https://api.indiankanoon.org/api/ |
 | `ECOURTS_API_TOKEN` | eCourtsIndia partner API token |
 | `ECOURTS_API_BASE_URL` | `https://webapi.ecourtsindia.com` |
+| `CITIZEN_CHAT_PROVIDER` | Chat provider (`openai` or `gemini`) |
+| `OPENAI_API_KEY` | Server-side key for the OpenAI provider |
+| `GEMINI_API_KEY` | Server-side key for the Gemini provider |
+| `CITIZEN_CHAT_MODEL` | Optional model override (defaults to `gpt-6.1-terra` or `gemini-3.8-flash`) |
 | `SMTP_*` | Gmail SMTP credentials for OTP emails |
 | `ALLOWED_ORIGINS` | CORS origins (e.g. `http://localhost:3000`) |
 | `MAX_UPLOAD_SIZE_MB` | Max PDF upload size (default: 50) |
 | `UPLOAD_DIR` | Directory for uploaded files |
+
+---
+
+## Phase 5 — Citizen Chat Status
+
+### Implemented
+
+- Citizen Dashboard **Ask a Question** now uses authenticated `POST /api/citizen/chat`. It answers general questions directly and uses recent turns in the open chat to interpret follow-ups.
+- Users can select English, Tamil, or Hindi, or let the assistant choose the reply language. The existing transliteration input is available in the chat.
+- Legal questions use the existing BGE-M3 multilingual index. The chat links answers to retrieved passages and displays stored judgment titles, courts, and citations. It reports when the available evidence is too limited to support an answer.
+- The chat supports retry after a failed turn and uses read-only evidence retrieval. OpenAI and Gemini are supported, with provider selection through `CITIZEN_CHAT_PROVIDER`.
+
+### Verified
+
+- Six backend chat tests and two frontend chat tests passed with mocked generation.
+- All 23 multilingual retrieval checks and all six Phase 4 test groups passed.
+- The production frontend build succeeded with existing lint warnings.
+
+### Pending
+
+- Enable live generation with the selected provider's server-side API key in `backend_fastapi/.env` or the backend process environment, then restart FastAPI. Use only synthetic or anonymized questions on the Gemini free tier. See [the example environment settings](backend_fastapi/.env.example).
+- Run the live English, Tamil, and Hindi benchmark for general questions, legal questions, follow-ups, and unrelated questions. Review whether cited passages support the legal claims, especially when retrieval returns weak evidence.
+- Measure live latency and token usage, then calibrate `CITIZEN_CHAT_MIN_SIMILARITY` against the benchmark.
+- The first release returns complete replies as JSON. Streaming is deferred until after live validation.
 
 ---
 
@@ -192,6 +220,7 @@ npm start
 | POST | `/api/lawyer/case-brief` | Case brief generation |
 | GET | `/api/citizen/lawyers` | Find lawyers (eCourts) |
 | POST | `/api/citizen/legal-drafts` | Generate legal draft |
+| POST | `/api/citizen/chat` | Authenticated multilingual chat with conversation history and legal sources |
 
 ---
 
@@ -331,3 +360,10 @@ Public endpoint (no JWT required).
 | `scripts/generate_embeddings.py` | Regenerate embeddings for all documents that have `extracted_text` but no embedding |
 | `scripts/clear_existing_cases.py` | Delete local/manual/dummy documents from DB, keeping only IK-ingested records |
 | `test_indian_kanoon.py` | Integration test for IK API connectivity, DB insertion, PDF download, and deduplication |
+
+
+
+Run:
+backend-1--.\venv\Scripts\Activate.ps1
+        2--python run_local.py
+frontend-npm start

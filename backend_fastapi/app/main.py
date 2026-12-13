@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from threading import Thread
 
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -23,8 +24,11 @@ from app.api import (
     judge,
     lawyer,
     citizen_lawyers,
+    citizen_chat,
     citizen_legal_drafts,
     transliteration,
+    translation,
+    document_reader,
 )
 
 from app.services import dataset_loader
@@ -35,25 +39,7 @@ settings = get_settings()
 
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-
-    # Startup
-    logger.info(
-        "Starting {} [{}]",
-        settings.APP_NAME,
-        settings.APP_ENV
-    )
-
-    Base.metadata.create_all(
-        bind=engine
-    )
-
-    logger.info(
-        "Database tables ensured"
-    )
-
-
+def _run_startup_maintenance():
     db = SessionLocal()
 
     try:
@@ -83,6 +69,14 @@ async def lifespan(app: FastAPI):
         db.close()
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Starting {} [{}]", settings.APP_NAME, settings.APP_ENV)
+    Base.metadata.create_all(bind=engine)
+    logger.info("Database tables ensured")
+
+    # Dataset imports and recovery can involve network and model calls.
+    Thread(target=_run_startup_maintenance, name="startup-maintenance", daemon=True).start()
     yield
 
 
@@ -178,6 +172,10 @@ app.include_router(
     prefix=API_PREFIX
 )
 
+
+app.include_router(citizen_chat.router, prefix=API_PREFIX)
+app.include_router(translation.router, prefix=API_PREFIX)
+app.include_router(document_reader.router, prefix=API_PREFIX)
 
 app.include_router(
     research.router,

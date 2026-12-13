@@ -1,8 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import OutputLanguageControl from "../components/OutputLanguageControl";
+import { useLocalizedOutput } from "../hooks/useLocalizedOutput";
+import { JUDICIAL_REPORT_PROSE } from "../config/outputProse";
 import { searchCases } from "../services/researchService";
 import { useMode } from "../context/ModeContext";
+import { useLanguage } from "../context/LanguageContext";
+import { useSearchResultTranslation } from "../hooks/useSearchResultTranslation";
+import { SearchTranslationControls, SearchTranslationStatus, searchDocumentType } from "../components/SearchTranslationControls";
 import {
   Scale, Search, CheckCircle,
   AlertCircle, FileText, Brain,
@@ -32,6 +38,11 @@ function JudgmentSelector({
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [showResults, setShowResults] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const { language } = useLanguage();
+  const displayed = useMemo(() => judgment ? [judgment] : searchResults, [judgment, searchResults]);
+  const { rows, canTranslate } = useSearchResultTranslation(displayed, language,
+    !showOriginal && (showResults || Boolean(judgment)), true);
 
   useEffect(() => {
     if (!searchQuery.trim()) {
@@ -40,9 +51,11 @@ function JudgmentSelector({
       return;
     }
 
+    let active = true;
     const timeoutId = setTimeout(async () => {
       try {
         const res = await searchCases(searchQuery);
+        if (!active) return;
         setSearchResults(res.data.results || []);
         setShowResults(true);
       } catch (err) {
@@ -50,7 +63,10 @@ function JudgmentSelector({
       }
     }, 500);
 
-    return () => clearTimeout(timeoutId);
+    return () => {
+      active = false;
+      clearTimeout(timeoutId);
+    };
   }, [searchQuery]);
 
   const handleSelect = (result) => {
@@ -73,6 +89,11 @@ function JudgmentSelector({
         )}
       </div>
 
+      {canTranslate && (showResults || judgment) && (
+        <div className="mb-3">
+          <SearchTranslationControls showOriginal={showOriginal} setShowOriginal={setShowOriginal} t={t} />
+        </div>
+      )}
       {!judgment ? (
         <div className="relative">
           <Search 
@@ -95,7 +116,10 @@ function JudgmentSelector({
                   onClick={() => handleSelect(result)}
                   className="w-full text-left px-4 py-3 hover:bg-navy-50 transition-colors border-b border-gray-100 last:border-0"
                 >
-                  <p className="font-medium text-navy-700 text-sm">{result.title}</p>
+                  <p className="font-medium text-navy-700 text-sm">{rows[idx].title || result.title}</p>
+                  {rows[idx].title && rows[idx].title !== result.title && <p className="text-xs text-gray-500">{result.title}</p>}
+                  <p className="text-xs text-gray-500">{searchDocumentType(result, t)}</p>
+                  <SearchTranslationStatus status={rows[idx].status} t={t} />
                   <div className="flex items-center gap-2 mt-1">
                     {result.court && (
                       <span className="flex items-center gap-1 text-xs text-gray-500">
@@ -120,7 +144,10 @@ function JudgmentSelector({
         <div className="bg-navy-50 rounded-xl p-4 border border-navy-100">
           <div className="flex items-start justify-between">
             <div>
-              <p className="font-semibold text-navy-700 text-sm">{judgment.title}</p>
+              <p className="font-semibold text-navy-700 text-sm">{rows[0].title || judgment.title}</p>
+              {rows[0].title && rows[0].title !== judgment.title && <p className="text-xs text-gray-500">{judgment.title}</p>}
+              <p className="text-xs text-gray-500">{searchDocumentType(judgment, t)}</p>
+              <SearchTranslationStatus status={rows[0].status} t={t} />
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 {judgment.court && (
                   <span className="flex items-center gap-1 text-xs text-gray-600 bg-white px-2 py-1 rounded-lg">
@@ -178,7 +205,9 @@ export default function JudgmentComparisonPage() {
   // State hooks - must be at top level (before any early returns)
   const [judgmentA, setJudgmentA] = useState(null);
   const [judgmentB, setJudgmentB] = useState(null);
-  const [comparison, setComparison] = useState(null);
+  const [sourceOutput, setComparison] = useState(null);
+  const localizedOutput = useLocalizedOutput(sourceOutput, JUDICIAL_REPORT_PROSE);
+  const comparison = localizedOutput.data;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("overview");
@@ -329,6 +358,7 @@ export default function JudgmentComparisonPage() {
       )}
 
       {/* Comparison Results */}
+      <OutputLanguageControl output={localizedOutput} />
       {comparison && (
         <div className="space-y-6">
           {/* Overall Similarity */}
@@ -396,11 +426,11 @@ export default function JudgmentComparisonPage() {
                     <h3 className="font-semibold text-navy-600 mb-4 flex items-center gap-2">
                       <FileText size={16} /> {t("judge.ui.comparison.judgmentA")}
                     </h3>
-                    <p className="font-medium text-navy-700 mb-2">{comparison.judgment_a.case_title}</p>
+                    <p className="font-medium text-navy-700 mb-2">{comparison.judgment_a.display_title || comparison.judgment_a.case_title}</p>
                     <div className="space-y-1 text-sm text-gray-600">
                       {comparison.judgment_a.court && (
                         <p className="flex items-center gap-2">
-                          <Building2 size={14} /> {comparison.judgment_a.court}
+                          <Building2 size={14} /> {comparison.judgment_a.display_court || comparison.judgment_a.court}
                         </p>
                       )}
                       {comparison.judgment_a.year && (
@@ -424,11 +454,11 @@ export default function JudgmentComparisonPage() {
                     <h3 className="font-semibold text-navy-600 mb-4 flex items-center gap-2">
                       <FileText size={16} /> {t("judge.ui.comparison.judgmentB")}
                     </h3>
-                    <p className="font-medium text-navy-700 mb-2">{comparison.judgment_b.case_title}</p>
+                    <p className="font-medium text-navy-700 mb-2">{comparison.judgment_b.display_title || comparison.judgment_b.case_title}</p>
                     <div className="space-y-1 text-sm text-gray-600">
                       {comparison.judgment_b.court && (
                         <p className="flex items-center gap-2">
-                          <Building2 size={14} /> {comparison.judgment_b.court}
+                          <Building2 size={14} /> {comparison.judgment_b.display_court || comparison.judgment_b.court}
                         </p>
                       )}
                       {comparison.judgment_b.year && (
@@ -664,7 +694,7 @@ export default function JudgmentComparisonPage() {
                   </div>
                 </div>
                 <div className={`p-4 rounded-xl border ${
-                  comparison.comparison.reasoning.relationship.includes("Similar")
+                  sourceOutput.comparison.reasoning.relationship.includes("Similar")
                     ? "bg-emerald-50 border-emerald-200"
                     : comparison.comparison.reasoning.relationship.includes("Different")
                       ? "bg-amber-50 border-amber-200"

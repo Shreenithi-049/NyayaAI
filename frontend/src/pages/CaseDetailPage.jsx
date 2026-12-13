@@ -1,6 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import OutputLanguageControl from "../components/OutputLanguageControl";
+import { useLocalizedOutput } from "../hooks/useLocalizedOutput";
+import { CASE_DETAIL_PROSE } from "../config/outputProse";
+import MultilingualDocumentReader from "../components/MultilingualDocumentReader";
+import { searchDocumentType } from "../components/SearchTranslationControls";
 import { getCaseDetail, addCaseToRepository } from "../services/researchService";
 import api from "../api/axios";
 import {
@@ -43,14 +48,15 @@ function TextBlock({ text }) {
   return <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{text}</p>;
 }
 
-function ActsChips({ value }) {
-  if (!value?.trim()) return null;
-  const items = [...new Set(value.split(",").map((s) => s.trim()).filter(Boolean))];
+function ActsChips({ items, showOriginal, t }) {
+  if (!items?.length) return null;
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((item) => (
-        <span key={item} className="flex items-center gap-1 text-xs bg-navy-50 text-navy-700 border border-navy-100 px-2.5 py-1 rounded-lg font-medium">
-          <Tag size={10} /> {item}
+        <span key={item.reference} title={item.reference} className="flex items-center gap-1 text-xs bg-navy-50 text-navy-700 border border-navy-100 px-2.5 py-1 rounded-lg font-medium">
+          <Tag size={10} /> {item.kind && !showOriginal
+            ? t(`legalSearchOutput.referenceKinds.${item.kind}`, { number: item.number })
+            : item.reference_label || item.reference}
         </span>
       ))}
     </div>
@@ -65,12 +71,12 @@ function SimilarCard({ item, onOpen, t }) {
   return (
     <div className="card p-4 space-y-2 hover:border-gold-400 transition-colors">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-semibold text-navy-600 leading-snug line-clamp-2">{item.title}</p>
+        <p className="text-sm font-semibold text-navy-600 leading-snug line-clamp-2">{item.display_title || item.title}</p>
         <span className={`badge text-[10px] shrink-0 ${badge}`}>{pct}%</span>
       </div>
       {item.court && (
         <p className="text-xs text-gray-400 flex items-center gap-1">
-          <Building2 size={10} /> {item.court}
+          <Building2 size={10} /> {item.display_court || item.court}
         </p>
       )}
       <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -120,7 +126,18 @@ export default function CaseDetailPage() {
   const { id }   = useParams();
   const navigate = useNavigate();
 
-  const [caseData,   setCaseData]   = useState(null);
+  const [sourceOutput, setCaseData] = useState(null);
+  const presentation = useMemo(() => {
+    if (!sourceOutput) return null;
+    const { title, court, summary, description, legal_references, statutory_text, similar_cases, ...fields } = sourceOutput;
+    return {
+      title, court, display_title: title, display_court: court, summary, description, legal_references,
+      statutory_text, ...fields,
+      similar_cases: similar_cases?.map((item) => ({ ...item, display_title: item.title, display_court: item.court })),
+    };
+  }, [sourceOutput]);
+  const localizedOutput = useLocalizedOutput(presentation, CASE_DETAIL_PROSE);
+  const caseData = localizedOutput.data;
   const [loading,    setLoading]    = useState(true);
   const [loadError,  setLoadError]  = useState("");
   const [addStatus,  setAddStatus]  = useState("idle"); // idle | loading | done | error
@@ -133,17 +150,25 @@ export default function CaseDetailPage() {
     setLoading(true);
     setLoadError("");
     setPdfError("");
-    getCaseDetail(id)
-      .then((res) => setCaseData(res.data.data))
-      .catch(() => setLoadError("errors.loadFailed"))
-      .finally(() => setLoading(false));
+    const controller = new AbortController();
+    getCaseDetail(id, { signal: controller.signal })
+      .then((res) => {
+        if (!controller.signal.aborted) setCaseData(res.data.data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadError("errors.loadFailed");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [id]);
 
   const handleAddToRepo = async () => {
     setAddStatus("loading");
     setAddMsg("");
     try {
-      const res = await addCaseToRepository(id);
+      await addCaseToRepository(id);
       setAddStatus("done");
       setAddMsg("research.caseDetail.addSuccess");
     } catch (err) {
@@ -235,18 +260,19 @@ export default function CaseDetailPage() {
 
       {/* ── Hero card ──────────────────────────────────────────────────────── */}
       <div className="card p-7 space-y-5">
+        <OutputLanguageControl output={localizedOutput} />
         {caseData.source === "indian_kanoon" && (
           <span className="badge bg-blue-50 text-blue-600 border border-blue-100 text-[10px]">
             Indian Kanoon
           </span>
         )}
 
-        <h1 className="text-xl font-bold text-navy-600 leading-snug">{caseData.title}</h1>
+        <h1 className="text-xl font-bold text-navy-600 leading-snug">{caseData.display_title}</h1>
 
         <div className="flex flex-wrap gap-3">
           {has(caseData.court) && (
             <span className="flex items-center gap-1.5 text-xs text-gray-600 bg-gray-100 px-3 py-1.5 rounded-lg">
-              <Building2 size={12} className="text-navy-500" /> {caseData.court}
+              <Building2 size={12} className="text-navy-500" /> {caseData.display_court}
             </span>
           )}
           {has(caseData.year) && (
@@ -264,16 +290,16 @@ export default function CaseDetailPage() {
               <User size={12} className="text-navy-500" /> {caseData.judges}
             </span>
           )}
-          {has(caseData.category) && (
+          {has(caseData.display_document_type || caseData.category) && (
             <span className="badge bg-navy-50 text-navy-600 border border-navy-100 text-[10px]">
-              {caseData.category}
+              {searchDocumentType(caseData, t)}
             </span>
           )}
         </div>
 
-        {has(caseData.summary) && (
+        {has(caseData.summary || caseData.description) && (
           <p className="text-sm text-gray-600 leading-relaxed border-l-4 border-gold-400 pl-4 bg-gold-50/40 py-2 rounded-r-lg">
-            {caseData.summary}
+            {caseData.summary || caseData.description}
           </p>
         )}
 
@@ -344,11 +370,16 @@ export default function CaseDetailPage() {
       </div>
 
       {/* ── Acts & Sections ───────────────────────────────────────────────── */}
-      <Section icon={FileText} title={t("research.caseDetail.actsSectionsMentioned")} hasContent={has(caseData.acts_sections)}>
-        <ActsChips value={caseData.acts_sections} />
+      <Section icon={FileText} title={t("research.caseDetail.actsSectionsMentioned")} hasContent={Boolean(caseData.legal_references?.length)}>
+        <ActsChips items={caseData.legal_references} showOriginal={localizedOutput.showOriginal} t={t} />
       </Section>
 
       {/* ── Facts ─────────────────────────────────────────────────────────── */}
+      <Section icon={BookOpen} title={t("legalSearchOutput.statutoryText")} hasContent={has(caseData.statutory_text)}>
+        {caseData.text_kind === "excerpt" && <p className="text-xs text-gray-500">{t("documentReader.excerptOnly")}</p>}
+        <TextBlock text={caseData.statutory_text} />
+      </Section>
+
       <Section icon={BookOpen} title={t("research.caseDetail.factsOfCase")} hasContent={has(caseData.case_facts)}>
         <TextBlock text={caseData.case_facts} />
       </Section>
@@ -374,12 +405,9 @@ export default function CaseDetailPage() {
       </Section>
 
       {/* ── Full Judgment Text ────────────────────────────────────────────── */}
-      <Section icon={FileText} title={t("research.caseDetail.fullJudgmentText")} defaultOpen={false} hasContent={has(caseData.judgment_text)}>
-        <div className="max-h-96 overflow-y-auto pr-2 border border-gray-100 rounded-xl p-4 bg-slate-50">
-          <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-wrap font-mono">
-            {caseData.judgment_text}
-          </p>
-        </div>
+      <Section icon={FileText} title={t("documentReader.heading")} defaultOpen={false} hasContent={has(caseData.judgment_text)}>
+        <MultilingualDocumentReader key={caseData.id} id={caseData.id} fallbackText={caseData.judgment_text}
+          preferTranslated={!localizedOutput.showOriginal} />
       </Section>
 
       {/* ── AI Legal Analysis ─────────────────────────────────────────────── */}
@@ -389,7 +417,7 @@ export default function CaseDetailPage() {
             <div className="flex items-center gap-3">
               <TrendingUp size={14} className="text-gray-500" />
               <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{t("research.precedentStrength")}</span>
-              <span className={`badge border text-xs ${strengthCfg.cls}`}>{strength}</span>
+              <span className={`badge border text-xs ${strengthCfg.cls}`}>{t(`legalSearchOutput.strength.${strength}`, { defaultValue: strength })}</span>
               <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                 <div className={`h-full rounded-full ${strengthCfg.bar} ${strengthCfg.w}`} />
               </div>

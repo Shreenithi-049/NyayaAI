@@ -18,7 +18,8 @@ Design decisions:
 
 from __future__ import annotations
 
-import math
+import sys
+from threading import Lock
 from typing import Optional
 
 import numpy as np
@@ -48,6 +49,7 @@ class MultilingualEmbeddingService:
     """
 
     def __init__(self) -> None:
+        self._model_lock = Lock()
         self._model = None          # loaded lazily
         self._model_name: str = get_settings().MULTILINGUAL_MODEL
 
@@ -73,6 +75,10 @@ class MultilingualEmbeddingService:
             return
         logger.info("Loading multilingual embedding model: {}", self._model_name)
         from sentence_transformers import SentenceTransformer
+        if sys.platform == "win32":
+            import torch
+
+            torch.set_num_threads(1)
         self._model = SentenceTransformer(self._model_name)
         logger.info(
             "Multilingual embedding model ready — expected output dim: {}",
@@ -94,23 +100,19 @@ class MultilingualEmbeddingService:
         if not text or not text.strip():
             return []
 
-        self._load_model()
-
         truncated = text.strip()[:MAX_CHARS]
 
         try:
-            raw: np.ndarray = self._model.encode(
-                truncated,
-                normalize_embeddings=True,   # L2-normalise inside sentence-transformers
-                show_progress_bar=False,
-            )
+            with self._model_lock:
+                self._load_model()
+                raw: np.ndarray = self._model.encode(
+                    truncated,
+                    normalize_embeddings=True,
+                    show_progress_bar=False,
+                )
         except Exception as exc:
-            logger.error(
-                "BGE-M3 inference failed for text (first 80 chars: '{}'): {}",
-                truncated[:80],
-                exc,
-            )
-            raise RuntimeError(f"Multilingual embedding inference failed: {exc}") from exc
+            logger.error("BGE-M3 inference failed ({})", type(exc).__name__)
+            raise RuntimeError("BGE-M3 inference failed.") from exc
 
         vector: list[float] = raw.tolist()
 
