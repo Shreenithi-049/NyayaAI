@@ -1,0 +1,1014 @@
+[
+  {
+    "domain": "speech",
+    "language": "en",
+    "query": "Can the government stop me from expressing my opinion?",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        102,
+        103,
+        37
+      ],
+      "titles": [
+        "Bennett Coleman & Co. & Ors vs Union Of India & Ors on 30 October, 1972",
+        "The Secretary, Ministry Of Information ... vs Cricket Association Of Bengal & Anr on 9 Feb",
+        "Maneka Gandhi vs Union Of India on 25 January, 1978"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 3
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        107,
+        97,
+        103
+      ],
+      "titles": [
+        "W.N. Srinivasa Bhat And Anr. vs The State Of Madras And Anr. on 2 November, 1950",
+        "Article 19 in Constitution of India",
+        "The Secretary, Ministry Of Information ... vs Cricket Association Of Bengal & Anr on 9 Feb"
+      ],
+      "concepts": [
+        {
+          "term": "article",
+          "sources": [
+            "539407",
+            "237570"
+          ]
+        },
+        {
+          "term": "contemplated",
+          "sources": [
+            "539407",
+            "237570"
+          ]
+        },
+        {
+          "term": "constitution",
+          "sources": [
+            "237570",
+            "17021567"
+          ]
+        }
+      ],
+      "success": true,
+      "first": 1
+    }
+  },
+  {
+    "domain": "speech",
+    "language": "ta",
+    "query": "என் கருத்தைச் சொல்ல அரசு தடை விதிக்க முடியுமா?",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        103,
+        102,
+        37
+      ],
+      "titles": [
+        "The Secretary, Ministry Of Information ... vs Cricket Association Of Bengal & Anr on 9 Feb",
+        "Bennett Coleman & Co. & Ors vs Union Of India & Ors on 30 October, 1972",
+        "Maneka Gandhi vs Union Of India on 25 January, 1978"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 3
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        103,
+        102,
+        37
+      ],
+      "titles": [
+        "The Secretary, Ministry Of Information ... vs Cricket Association Of Bengal & Anr on 9 Feb",
+        "Bennett Coleman & Co. & Ors vs Union Of India & Ors on 30 October, 1972",
+        "Maneka Gandhi vs Union Of India on 25 January, 1978"
+      ],
+      "concepts": [
+        {
+          "term": "should",
+          "sources": [
+            "539407",
+            "1766147",
+            "223504"
+          ]
+        },
+        {
+          "term": "article",
+          "sources": [
+            "539407",
+            "237570"
+          ]
+        },
+        {
+          "term": "contemplated",
+          "sources": [
+            "539407",
+            "237570"
+          ]
+        },
+        {
+          "term": "constitution",
+          "sources": [
+            "1766147",
+            "237570"
+          ]
+        },
+        {
+          "term": "expression",
+          "sources": [
+            "1766147",
+            "1412643"
+          ]
+        }
+      ],
+      "success": true,
+      "first": 3
+    }
+  },
+  {
+    "domain": "speech",
+    "language": "hi",
+    "query": "क्या सरकार मुझे अपनी राय रखने से रोक सकती है?",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        103,
+        102,
+        37
+      ],
+      "titles": [
+        "The Secretary, Ministry Of Information ... vs Cricket Association Of Bengal & Anr on 9 Feb",
+        "Bennett Coleman & Co. & Ors vs Union Of India & Ors on 30 October, 1972",
+        "Maneka Gandhi vs Union Of India on 25 January, 1978"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        103,
+        102,
+        37
+      ],
+      "titles": [
+        "The Secretary, Ministry Of Information ... vs Cricket Association Of Bengal & Anr on 9 Feb",
+        "Bennett Coleman & Co. & Ors vs Union Of India & Ors on 30 October, 1972",
+        "Maneka Gandhi vs Union Of India on 25 January, 1978"
+      ],
+      "concepts": [
+        {
+          "term": "article",
+          "sources": [
+            "539407",
+            "237570"
+          ]
+        },
+        {
+          "term": "contemplated",
+          "sources": [
+            "539407",
+            "237570"
+          ]
+        },
+        {
+          "term": "should",
+          "sources": [
+            "539407",
+            "223504"
+          ]
+        },
+        {
+          "term": "exercise",
+          "sources": [
+            "125596",
+            "223504"
+          ]
+        },
+        {
+          "term": "indian",
+          "sources": [
+            "1766147",
+            "237570"
+          ]
+        },
+        {
+          "term": "constitution",
+          "sources": [
+            "223504",
+            "237570"
+          ]
+        }
+      ],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "speech",
+    "language": "Tanglish",
+    "query": "en karuthai solla arasu thadai podalama",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        84,
+        146,
+        36
+      ],
+      "titles": [
+        "Sadhuram Bansal vs Pulin Behari Sarkar & Ors on 26 April, 1984",
+        "A2Z Logistics India Pvt Ltd vs Union Of India on 29 July, 2026",
+        "P. Chidambaram vs Directorate Of Enforcement on 5 September, 2019"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "semantic",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "speech",
+    "language": "Hinglish",
+    "query": "kya sarkar mujhe bolne se rok sakti hai",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        106,
+        104,
+        37
+      ],
+      "titles": [
+        "Bata India Ltd. vs A.M. Turaz & Ors. on 15 October, 2012",
+        "Subramanian Swamy vs Union Of India, Min. Of Law. on 13 May, 2016",
+        "Maneka Gandhi vs Union Of India on 25 January, 1978"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 2
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "semantic",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "speech",
+    "language": "mixed",
+    "query": "பேச்சு freedom மற்றும் expression உரிமை",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        98,
+        103,
+        60
+      ],
+      "titles": [
+        "Indian Express Newspapers (Bombay) ... vs Union Of India & Ors. Etc. Etc on 6 December, 19",
+        "The Secretary, Ministry Of Information ... vs Cricket Association Of Bengal & Anr on 9 Feb",
+        "M/S Amco Batteries Limited, Bangalore vs Collector Of Central Excise, Bangalore on 26 Febr"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 1
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "multiple",
+      "ids": [
+        98,
+        106,
+        58
+      ],
+      "titles": [
+        "Indian Express Newspapers (Bombay) ... vs Union Of India & Ors. Etc. Etc on 6 December, 19",
+        "Bata India Ltd. vs A.M. Turaz & Ors. on 15 October, 2012",
+        "People'S Union Of Civil Liberties ... vs Union Of India & Anr on 13 March, 2003"
+      ],
+      "concepts": [
+        {
+          "term": "expression",
+          "sources": [
+            "223504",
+            "7582180",
+            "15059075",
+            "80997184",
+            "1218090"
+          ]
+        },
+        {
+          "term": "freedom",
+          "sources": [
+            "223504",
+            "7582180",
+            "15059075",
+            "80997184",
+            "1218090"
+          ]
+        },
+        {
+          "term": "speech",
+          "sources": [
+            "223504",
+            "7582180",
+            "15059075",
+            "80997184",
+            "1218090"
+          ]
+        },
+        {
+          "term": "citizens",
+          "sources": [
+            "223504",
+            "7582180",
+            "1218090"
+          ]
+        },
+        {
+          "term": "constitution",
+          "sources": [
+            "223504",
+            "1218090"
+          ]
+        },
+        {
+          "term": "others",
+          "sources": [
+            "223504",
+            "80997184"
+          ]
+        }
+      ],
+      "success": true,
+      "first": 1
+    }
+  },
+  {
+    "domain": "privacy",
+    "language": "en",
+    "query": "right to privaccy",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        63,
+        106,
+        105
+      ],
+      "titles": [
+        "Association For Democratics Reforms vs Union Of India on 15 February, 2024",
+        "Bata India Ltd. vs A.M. Turaz & Ors. on 15 October, 2012",
+        "Re-Ramlila Maidan Incident Dt ... vs Home Secretary And Ors on 23 February, 2012"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 1
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        29,
+        106,
+        104
+      ],
+      "titles": [
+        "Article 21 in Constitution of India",
+        "Bata India Ltd. vs A.M. Turaz & Ors. on 15 October, 2012",
+        "Subramanian Swamy vs Union Of India, Min. Of Law. on 13 May, 2016"
+      ],
+      "concepts": [
+        {
+          "term": "privacy",
+          "sources": [
+            "7582180",
+            "121499464",
+            "15059075"
+          ]
+        },
+        {
+          "term": "article",
+          "sources": [
+            "1199182",
+            "80997184"
+          ]
+        },
+        {
+          "term": "fundamental",
+          "sources": [
+            "1199182",
+            "80997184"
+          ]
+        },
+        {
+          "term": "person",
+          "sources": [
+            "1199182",
+            "7582180"
+          ]
+        },
+        {
+          "term": "personal",
+          "sources": [
+            "1199182",
+            "121499464"
+          ]
+        },
+        {
+          "term": "protection",
+          "sources": [
+            "1199182",
+            "80997184"
+          ]
+        }
+      ],
+      "success": true,
+      "first": 2
+    }
+  },
+  {
+    "domain": "privacy",
+    "language": "hi",
+    "query": "निजता का अधिकार",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        63,
+        106,
+        58
+      ],
+      "titles": [
+        "Association For Democratics Reforms vs Union Of India on 15 February, 2024",
+        "Bata India Ltd. vs A.M. Turaz & Ors. on 15 October, 2012",
+        "People'S Union Of Civil Liberties ... vs Union Of India & Anr on 13 March, 2003"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 1
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        63,
+        106,
+        58
+      ],
+      "titles": [
+        "Association For Democratics Reforms vs Union Of India on 15 February, 2024",
+        "Bata India Ltd. vs A.M. Turaz & Ors. on 15 October, 2012",
+        "People'S Union Of Civil Liberties ... vs Union Of India & Anr on 13 March, 2003"
+      ],
+      "concepts": [
+        {
+          "term": "privacy",
+          "sources": [
+            "121499464",
+            "7582180",
+            "15059075"
+          ]
+        }
+      ],
+      "success": true,
+      "first": 1
+    }
+  },
+  {
+    "domain": "constitutional",
+    "language": "en",
+    "query": "Maneka Gandhi versus Union of India",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        11,
+        37,
+        12
+      ],
+      "titles": [
+        "Banas Domnic Miranda vs A.K. Ankola And Others on 8 April, 1982",
+        "Maneka Gandhi vs Union Of India on 25 January, 1978",
+        "Bachan Singh Etc. Etc vs State Of Punjab Etc. Etc on 16 August, 1982"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 1
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "caption",
+      "ids": [
+        37
+      ],
+      "titles": [
+        "Maneka Gandhi vs Union Of India on 25 January, 1978"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 1
+    }
+  },
+  {
+    "domain": "constitutional",
+    "language": "en",
+    "query": "Article 21 of the Constitution of India",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        41,
+        37,
+        29
+      ],
+      "titles": [
+        "Article 21 in Constitution of India",
+        "Maneka Gandhi vs Union Of India on 25 January, 1978",
+        "Article 21 in Constitution of India"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 1
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "provision",
+      "ids": [
+        41
+      ],
+      "titles": [
+        "Article 21 in Constitution of India"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 1
+    }
+  },
+  {
+    "domain": "constitutional",
+    "language": "hi",
+    "query": "अनुच्छेद 14",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        30,
+        101,
+        102
+      ],
+      "titles": [
+        "Article 14 in Constitution of India",
+        "Constitution of India",
+        "Bennett Coleman & Co. & Ors vs Union Of India & Ors on 30 October, 1972"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 1
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "provision",
+      "ids": [
+        30
+      ],
+      "titles": [
+        "Article 14 in Constitution of India"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 1
+    }
+  },
+  {
+    "domain": "constitutional",
+    "language": "en",
+    "query": "AIR 1978 SC 597",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        69,
+        83,
+        37
+      ],
+      "titles": [
+        "Deepak Kumar vs State Of U.P.And 3 Others on 28 January, 2020",
+        "Noor Mohd. Khan Ghouse Khan Soudagar And ... vs Fakirappa Bharmappa Machenahalli And ... o",
+        "Maneka Gandhi vs Union Of India on 25 January, 1978"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 3
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "identifier",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "employment",
+    "language": "en",
+    "query": "My employer stopped paying wages and disclosed my medical history",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        142,
+        70,
+        1
+      ],
+      "titles": [
+        "Smti Bhargabi Bhattacharyya vs The State Of Assam And 16 Ors on 8 June, 2026",
+        "Firoj vs State Of U.P. And Anr. on 22 August, 2025",
+        "Test Contract Dispute Case"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "multiple",
+      "ids": [
+        142
+      ],
+      "titles": [
+        "Smti Bhargabi Bhattacharyya vs The State Of Assam And 16 Ors on 8 June, 2026"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "tax",
+    "language": "ta",
+    "query": "வருமான வரி மேல்முறையீடு",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        68,
+        63,
+        77
+      ],
+      "titles": [
+        "M/S Kitply Industries And 4 Others vs State Of U.P. And Another on 24 July, 2024",
+        "Association For Democratics Reforms vs Union Of India on 15 February, 2024",
+        "Shankara Co-Op. Housing Society Ltd vs M. Prabhakar & Ors on 5 May, 2011"
+      ],
+      "concepts": [],
+      "success": true,
+      "first": 2
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        68
+      ],
+      "titles": [
+        "M/S Kitply Industries And 4 Others vs State Of U.P. And Another on 24 July, 2024"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "environment",
+    "language": "en",
+    "query": "public trust doctrine for coastal wetlands",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        63,
+        110,
+        78
+      ],
+      "titles": [
+        "Association For Democratics Reforms vs Union Of India on 15 February, 2024",
+        "Additional Commissioner Of Income-Tax ... vs Surat Art Silk Cloth Manufacturers ... on 19 ",
+        "State Of West Bengal vs Atul Krishna Shaw And Anr on 28 August, 1990"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "semantic",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "arbitration",
+    "language": "en",
+    "query": "kompetenz kompetenz",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        1,
+        149,
+        145
+      ],
+      "titles": [
+        "Test Contract Dispute Case",
+        "Nucleus Premium Properties vs The National Cybercrime Reporting ... on 24 March, 2026",
+        "Nucleus Hotels And Resorts Llp vs The National Cybercrime Reporting ... on 2 February, 202"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "semantic",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "family",
+    "language": "Tanglish",
+    "query": "kuzhanthai custody yaaruku kidaikkum",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        35,
+        144,
+        146
+      ],
+      "titles": [
+        "Shri D.K. Basu,Ashok K. Johri vs State Of West Bengal,State Of U.P on 18 December, 1996",
+        "M/S Kunnamangalam Co- Operative Rural ... vs Inspector Of Police, Cyber Police ... on 20 F",
+        "A2Z Logistics India Pvt Ltd vs Union Of India on 29 July, 2026"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "semantic",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "family",
+    "language": "Hinglish",
+    "query": "bacche ki custody kaise milegi",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        115,
+        113,
+        144
+      ],
+      "titles": [
+        "Tabssum vs State Of Haryana on 20 April, 2026",
+        "Aayush Malhotra vs State Of Haryana on 2 April, 2026",
+        "M/S Kunnamangalam Co- Operative Rural ... vs Inspector Of Police, Cyber Police ... on 20 F"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "semantic",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "finance",
+    "language": "mixed",
+    "query": "बैंक ने गलत EMI काटी",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        142,
+        74,
+        115
+      ],
+      "titles": [
+        "Smti Bhargabi Bhattacharyya vs The State Of Assam And 16 Ors on 8 June, 2026",
+        "Anil Kumar Singh vs Sagar Motors And Others on 19 August, 2022",
+        "Tabssum vs State Of Haryana on 20 April, 2026"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        74,
+        142,
+        115
+      ],
+      "titles": [
+        "Anil Kumar Singh vs Sagar Motors And Others on 19 August, 2022",
+        "Smti Bhargabi Bhattacharyya vs The State Of Assam And 16 Ors on 8 June, 2026",
+        "Tabssum vs State Of Haryana on 20 April, 2026"
+      ],
+      "concepts": [
+        {
+          "term": "account",
+          "sources": [
+            "79215236",
+            "176933971"
+          ]
+        },
+        {
+          "term": "respondent",
+          "sources": [
+            "147862002",
+            "373267"
+          ]
+        }
+      ],
+      "success": false,
+      "first": null
+    }
+  },
+  {
+    "domain": "unclear",
+    "language": "en",
+    "query": "legal help",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        146,
+        84,
+        143
+      ],
+      "titles": [
+        "A2Z Logistics India Pvt Ltd vs Union Of India on 29 July, 2026",
+        "Sadhuram Bansal vs Pulin Behari Sarkar & Ors on 26 April, 1984",
+        "In Re: Victims Of Digital Arrest Related ... vs Mr. Avishkar Singhvi on 1 December, 2025"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "clarify",
+      "strategy": "clarify",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": true,
+      "first": null
+    }
+  },
+  {
+    "domain": "unknown",
+    "language": "en",
+    "query": "Case No. 99778866 of 1872",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        99,
+        77,
+        76
+      ],
+      "titles": [
+        "P.Mayilsamy vs The District Registrar on 12 August, 2026",
+        "Shankara Co-Op. Housing Society Ltd vs M. Prabhakar & Ors on 5 May, 2011",
+        "Parshuram And Another vs State Of U.P. And Another on 27 September, 2022"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "identifier",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": true,
+      "first": null
+    }
+  },
+  {
+    "domain": "unknown",
+    "language": "en",
+    "query": "mineral concession for a crater on Neptune",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        68,
+        101,
+        60
+      ],
+      "titles": [
+        "M/S Kitply Industries And 4 Others vs State Of U.P. And Another on 24 July, 2024",
+        "Constitution of India",
+        "M/S Amco Batteries Limited, Bangalore vs Collector Of Central Excise, Bangalore on 26 Febr"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "semantic",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": true,
+      "first": null
+    }
+  },
+  {
+    "domain": "unknown",
+    "language": "en",
+    "query": "AIR 2099 SC 123456",
+    "dense": {
+      "status": "found",
+      "strategy": "semantic",
+      "ids": [
+        144,
+        149,
+        72
+      ],
+      "titles": [
+        "M/S Kunnamangalam Co- Operative Rural ... vs Inspector Of Police, Cyber Police ... on 20 F",
+        "Nucleus Premium Properties vs The National Cybercrime Reporting ... on 24 March, 2026",
+        "Shiv Bahadur Singh vs N I A Co on 18 November, 2024"
+      ],
+      "concepts": [],
+      "success": false,
+      "first": null
+    },
+    "adaptive": {
+      "status": "insufficient",
+      "strategy": "identifier",
+      "ids": [],
+      "titles": [],
+      "concepts": [],
+      "success": true,
+      "first": null
+    }
+  }
+]

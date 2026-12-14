@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 import os
 
 from app.core.database import get_db
+from app.api.document_reader import _can_read
+from app.repositories import document_repository
 
 from app.middleware.auth import get_current_user
 
@@ -100,7 +102,9 @@ def download_pdf(
     Download the PDF for a document.
     Checks pdf_path first (Indian Kanoon), then file_path (uploaded docs).
     """
-    doc = document_service.get_by_id(db, doc_id)
+    doc = document_repository.get_by_id(db, doc_id)
+    if not doc or not _can_read(doc, current_user):
+        return JSONResponse(status_code=404, content={"success": False, "message": "Document unavailable"})
 
     path = doc.pdf_path or doc.file_path
 

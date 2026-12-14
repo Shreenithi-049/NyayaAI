@@ -1,6 +1,7 @@
+import RepositorySearch from "../../components/RepositorySearch";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import RepositoryDescription from "../../components/RepositoryDescription";
+import RepositoryDescription, { useRepositoryCard } from "../../components/RepositoryDescription";
 import { searchDocumentType } from "../../components/SearchTranslationControls";
 import { Link } from "react-router-dom";
 import { getAllDocuments } from "../../services/documentService";
@@ -25,10 +26,11 @@ const BADGE_STYLE = {
 };
 
 function DocumentCard({ doc, t }) {
+  const { ref, output } = useRepositoryCard(doc);
   const meta = CATEGORY_META[doc.category] || CATEGORY_META.JUDGMENT;
   const Icon = meta.icon;
   return (
-    <div className="card p-5 flex flex-col gap-3 hover:border-emerald-400 transition-colors">
+    <div ref={ref} className="card p-5 flex flex-col gap-3 hover:border-emerald-400 transition-colors">
       <div className="flex items-start justify-between gap-2">
         <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${meta.bg}`}>
           <Icon size={16} className={meta.color} strokeWidth={2} />
@@ -38,12 +40,12 @@ function DocumentCard({ doc, t }) {
         </span>
       </div>
       <div>
-        <h3 className="font-semibold text-navy-600 text-sm leading-snug line-clamp-2">{doc.title}</h3>
+        <h3 className="font-semibold text-navy-600 text-sm leading-snug line-clamp-2">{output.data.display_title}</h3>
         {doc.citation && (
           <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1"><Hash size={10} />{doc.citation}</p>
         )}
       </div>
-      <RepositoryDescription document={doc} className="text-xs text-gray-500 leading-relaxed line-clamp-2" />
+      <RepositoryDescription output={output} className="text-xs text-gray-500 leading-relaxed line-clamp-2" />
       <div className="flex flex-wrap gap-1.5 mt-auto">
         {doc.year && (
           <span className="flex items-center gap-1 text-[10px] bg-gray-100 text-gray-600 px-2 py-1 rounded-lg">
@@ -52,14 +54,14 @@ function DocumentCard({ doc, t }) {
         )}
         {doc.court && (
           <span className="flex items-center gap-1 text-[10px] bg-gray-100 text-gray-600 px-2 py-1 rounded-lg max-w-[160px] truncate">
-            <Building2 size={9} />{doc.court}
+            <Building2 size={9} />{output.data.display_court}
           </span>
         )}
       </div>
       <Link to={`/documents/${doc.id}/read`} className="text-sm font-semibold text-navy-600 underline">{t("documentReader.open")}</Link>
       {doc.tags && (
         <div className="flex flex-wrap gap-1">
-          {doc.tags.split(",").slice(0, 3).map((tag) => (
+          {output.data.tags.slice(0, 3).map((tag) => (
             <span key={tag} className="flex items-center gap-0.5 text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded-md">
               <Tag size={8} />{tag.trim()}
             </span>
@@ -83,6 +85,7 @@ function SkeletonCard() {
 
 export default function CitizenLegalRepositoryPage() {
   const { t } = useTranslation();
+  const [matches, setMatches] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [activeTab, setActiveTab] = useState("ALL");
   const [loading, setLoading] = useState(true);
@@ -95,8 +98,10 @@ export default function CitizenLegalRepositoryPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const filtered = activeTab === "ALL" ? documents : documents.filter((d) => d.category === activeTab);
-  const countFor = (cat) => cat === "ALL" ? documents.length : documents.filter((d) => d.category === cat).length;
+  const byId = new Map(documents.map(doc => [doc.id, doc]));
+  const listed = matches ? matches.map(id => byId.get(id)).filter(Boolean) : documents;
+  const filtered = activeTab === "ALL" ? listed : listed.filter((d) => d.category === activeTab);
+  const countFor = (cat) => cat === "ALL" ? listed.length : listed.filter((d) => d.category === cat).length;
 
   return (
     <div className="space-y-6">
@@ -114,6 +119,7 @@ export default function CitizenLegalRepositoryPage() {
         </div>
       </div>
 
+      <RepositorySearch onResults={setMatches} />
       <div className="flex flex-wrap gap-2 border-b border-[#ded9ce] pb-5">
         {CATEGORIES.map((cat) => {
           const meta = CATEGORY_META[cat];
@@ -151,7 +157,7 @@ export default function CitizenLegalRepositoryPage() {
         </div>
       )}
 
-      {!loading && !error && filtered.length === 0 && (
+      {!loading && !error && matches?.length !== 0 && filtered.length === 0 && (
         <div className="text-center py-20 card">
           <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <FolderOpen size={28} className="text-emerald-400" />

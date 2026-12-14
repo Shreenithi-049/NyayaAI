@@ -5,8 +5,10 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.repositories.document_repository import official_documents
 from app.models.legal_document import LegalDocument
 from app.services.case_processing_service import process_judgment
+from app.services.query_intelligence import words, references
 from app.services.legal_research_service import legal_research_service
 from app.services.semantic_search_service import semantic_search_service
 
@@ -25,7 +27,7 @@ class CaseBriefService:
         start_year = self._year(payload.get("start_year"))
         end_year = self._year(payload.get("end_year"))
         extracted = self._extract_input(facts, issue, law)
-        query = "\n".join(filter(None, [issue, facts, law, extracted["procedural_stage"]]))
+        query = "\n".join(filter(None, [issue, facts, law]))
 
         from app.services.indian_kanoon_service import search_judgments
         for item in search_judgments(query):
@@ -35,7 +37,9 @@ class CaseBriefService:
             except Exception:
                 db.rollback()
 
-        candidates = semantic_search_service.search(db, query, top_k=30)
+        candidates = semantic_search_service.search(db, query, top_k=30, decisions=True,
+            court=preferred_court if preferred_court and preferred_court != "All Courts" else "",
+            start=start_year or 0, end=end_year or 9999)
         cases = []
         query_terms = self._terms(" ".join([facts, issue, law]))
         for candidate in candidates:
@@ -59,7 +63,7 @@ class CaseBriefService:
         text = self._clean(doc.judgment_text or doc.extracted_text or "")
         reasoning = self._clean(doc.court_reasoning or "") or self._extract_sentences(text, r"reason|therefore|held|conclude")
         outcome = self._outcome(doc.final_decision or text)
-        paragraph = self._paragraph(text, issue, law)
+        paragraph = self._paragraph(doc.judgment_text or doc.extracted_text or "", issue, law)
         similar, different = self._fact_comparison(facts, self._clean(doc.case_facts or ""))
         favorability = self._favorability(outcome, facts)
         source = legal_research_service._source(doc, paragraph["number"])
@@ -76,7 +80,10 @@ class CaseBriefService:
         stage = cls._extract_phrase(facts, r"(?:at the stage of|during|after|before)\s+([^.;,]+)")
         relief = cls._extract_phrase(facts, r"(?:seeking|seeks|prays for|relief sought)\s+([^.;]+)")
         roles = re.findall(r"\b(accused|appellant|respondent|petitioner|plaintiff|defendant|complainant|prosecution)\b", facts, re.I)
-        statutes = list(dict.fromkeys(re.findall(r"(?:Section|Article)\s+\d+[A-Za-z]*(?:\s+of\s+[A-Za-z][\w\s,]+)?|\b(?:IPC|CrPC|CPC|NDPS|POCSO)\b", f"{facts} {issue} {law}", re.I)))
+        statutes = [f"{kind.title()} {number.upper()}" for kind, number in
+                    sorted(references(f"{facts} {issue} {law}"))]
+        if law and law not in statutes:
+            statutes.append(law)
         return {"parties_or_roles": list(dict.fromkeys(role.lower() for role in roles)), "material_facts": facts,
                 "procedural_stage": stage or cls.INSUFFICIENT, "legal_issue": issue, "relevant_statutes": statutes,
                 "important_factual_circumstances": sorted(cls._terms(facts))[:12], "relief_sought": relief or cls.INSUFFICIENT,
@@ -85,7 +92,7 @@ class CaseBriefService:
     @staticmethod
     def _score(doc: LegalDocument, semantic: float, terms: set[str], law: str, case_type: str) -> float:
         text = " ".join(filter(None, [doc.case_facts, doc.legal_issues, doc.acts_sections, doc.court_reasoning, doc.summary])).lower()
-        overlap = len(terms & set(re.findall(r"[a-z]{4,}", text))) / max(1, len(terms)) * 100
+        overlap = len(terms & words(text)) / max(1, len(terms)) * 100
         statutory = 100 if law and any(part.lower() in text for part in re.findall(r"[\w]+", law) if len(part) > 3) else (50 if not law else 0)
         authority = 100 if "supreme court" in (doc.court or "").lower() else 75 if "high court" in (doc.court or "").lower() else 50
         type_match = 100 if case_type and case_type.lower() in text else 50
@@ -150,7 +157,7 @@ class CaseBriefService:
         return "High similarity based on combined semantic retrieval, factual/legal term overlap, statutory fit, court authority, and case type." if score >= 70 else "Similarity is based on combined retrieval and available document metadata; verify the full judgment."
 
     @staticmethod
-    def _terms(text: str) -> set[str]: return set(re.findall(r"[a-z]{4,}", (text or "").lower()))
+    def _terms(text: str) -> set[str]: return words(text)
     @staticmethod
     def _clean(text: Any) -> str: return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", str(text or "")))).strip()
     @staticmethod
@@ -168,7 +175,7 @@ class CaseBriefService:
         return " ".join(sentence.strip() for sentence in re.split(r"(?<=[.!?])\s+", text) if re.search(pattern, sentence, re.I))[:1500]
 
     def generate(self, db: Session, case_id: str) -> dict:
-        doc = db.query(LegalDocument).filter((LegalDocument.external_id == case_id) | (LegalDocument.id == case_id)).first()
+        doc = official_documents(db).filter((LegalDocument.external_id == case_id) | (LegalDocument.id == case_id)).first()
         if not doc:
             return {"error": "Judgment not found in the repository."}
         parts = process_judgment(doc.judgment_text or doc.extracted_text or "")

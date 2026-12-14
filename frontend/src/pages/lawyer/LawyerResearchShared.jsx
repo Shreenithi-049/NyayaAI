@@ -22,7 +22,7 @@ const CASE_TYPE_KEYS = {
 
 const Source = ({ source, t }) => source && (
   <p className="mt-3 text-xs text-navy-500">
-    {t("lawyer.tools.sourceLabel")}: {source.case_name} · {source.display_court || source.court || t("lawyer.tools.courtUnavailable")} · {source.year || t("lawyer.tools.yearUnavailable")} · ¶{source.paragraph_number || 1}{source.indian_kanoon_id ? ` · Indian Kanoon ${source.indian_kanoon_id}` : ""}
+    {t("lawyer.tools.sourceLabel")}: {source.display_title || source.case_name} · {source.display_court || source.court || t("lawyer.tools.courtUnavailable")} · {source.year || t("lawyer.tools.yearUnavailable")}{source.paragraph_number ? ` · ¶${source.paragraph_number}` : ""}{source.indian_kanoon_id ? ` · Indian Kanoon ${source.indian_kanoon_id}` : ""}
   </p>
 );
 
@@ -165,7 +165,7 @@ function Results({ type, result, t }) {
   return (
     <div className="space-y-4">
       <Panel title={t("lawyer.tools.results.caseInformation")} t={t}>
-        {result.case_information.case_name} · {result.case_information.display_court || result.case_information.court} · {result.case_information.year}
+        {result.case_information.display_title || result.case_information.case_name} · {result.case_information.display_court || result.case_information.court} · {result.case_information.year}
       </Panel>
       {sections.map(([key, content]) => <Panel key={key} title={t(`lawyer.tools.results.${key}`)} t={t}>{content}</Panel>)}
       <Source source={result.source_citation} t={t} />
@@ -292,7 +292,7 @@ function SimilarityCard({ item, t }) {
   return (
     <article className="card p-5">
       <div className="flex flex-wrap justify-between gap-3">
-        <div><h3 className="font-bold text-navy-700">{item.case_name}</h3><p className="text-sm text-gray-500">{item.display_court || item.court} · {item.year || t("lawyer.tools.yearUnavailable")}{item.judges ? ` · ${r("bench")}: ${item.judges}` : ""}</p></div>
+        <div><h3 className="font-bold text-navy-700">{item.display_title || item.case_name}</h3><p className="text-sm text-gray-500">{item.display_court || item.court} · {item.year || t("lawyer.tools.yearUnavailable")}{item.judges ? ` · ${r("bench")}: ${item.judges}` : ""}</p></div>
         <span className="badge bg-gold-50 text-gold-700">{item.similarity_score}% {r("similarityScore")}</span>
       </div>
       <p className="mt-3 text-sm"><b>{r("caseOutcome")}:</b> {item.outcome}</p>
@@ -315,7 +315,7 @@ function SimilarityCard({ item, t }) {
 }
 
 function SimilaritySource({ item, t }) {
-  return <p className="mt-3 text-xs text-navy-500">{t("lawyer.tools.sourceLabel")}: {item.case_name} · {item.display_court || item.court || t("lawyer.tools.courtUnavailable")} · {item.year || t("lawyer.tools.yearUnavailable")}{item.indian_kanoon_id ? ` · Indian Kanoon ${item.indian_kanoon_id}` : ""}</p>;
+  return <p className="mt-3 text-xs text-navy-500">{t("lawyer.tools.sourceLabel")}: {item.display_title || item.case_name} · {item.display_court || item.court || t("lawyer.tools.courtUnavailable")} · {item.year || t("lawyer.tools.yearUnavailable")}{item.indian_kanoon_id ? ` · Indian Kanoon ${item.indian_kanoon_id}` : ""}</p>;
 }
 
 function CitationBuilder({ form, setForm, t }) {
@@ -350,6 +350,11 @@ function CitationBuilder({ form, setForm, t }) {
   );
 }
 
+function RetrievalNotice({ result, t }) {
+  const status = result.warnings?.[0] || result.status;
+  return status && status !== "found" ? <p role="status">{t("legalSearchOutput." + status)}</p> : null;
+}
+
 function CitationReport({ result, t }) {
   const extraction = result.legal_principle_extraction || {};
   const primary = result.primary_authority;
@@ -357,6 +362,7 @@ function CitationReport({ result, t }) {
 
   return (
     <div className="space-y-4">
+      <RetrievalNotice result={result} t={t} />
       <Panel title={r("citationPreparationReport")} t={t}><p><b>{r("proposition")}:</b> {result.proposition}</p></Panel>
       <Panel title={r("legalPrincipleExtraction")} t={t}>
         <p><b>{r("legalIssue")}:</b> {extraction.legal_issue}</p>
@@ -365,12 +371,12 @@ function CitationReport({ result, t }) {
       </Panel>
       <Panel title={r("primaryAuthority")} t={t}>{primary ? <CitationAuthority item={primary} primary t={t} /> : r("noPrimaryAuthority")}</Panel>
       <Panel title={r("relevantParagraphExtraction")} t={t}>
-        {primary ? <><p><b>{r("paragraph")}:</b> ¶{primary.relevant_paragraph}</p><p className="mt-2 whitespace-pre-line">{primary.paragraph_text}</p><p className="mt-2 text-sm text-gray-600">{primary.paragraph_explanation}</p></> : r("noRelevantParagraph")}
+        {primary ? <>{primary.relevant_paragraph && <p><b>{r("paragraph")}:</b> ¶{primary.relevant_paragraph}</p>}<p className="mt-2 whitespace-pre-line">{primary.paragraph_text}</p><p className="mt-2 text-sm text-gray-600">{primary.paragraph_explanation}</p></> : r("noRelevantParagraph")}
       </Panel>
       <Panel title={r("supportingCitations")} t={t}>{(result.supporting_citations || []).map((item, index) => <CitationAuthority key={`${item.case_name}-${index}`} item={item} t={t} />)}</Panel>
       <Panel title={r("citationRelationship")} t={t}>{(result.citation_relationship || []).map((item) => <p key={item.case_name} className="border-t pt-2 mt-2"><b>{item.case_name}</b> · {item.year}: {item.description}</p>)}</Panel>
-      <Panel title={r("citationStrength")} t={t}>
-        {primary ? <><p><b>{r("overall")}:</b> {primary.citation_relevance}%</p><p className="mt-2">{r("courtHierarchy")}: {primary.strength_analysis.court_hierarchy}% · {r("directRelevance")}: {primary.strength_analysis.direct_relevance}% · {r("citationFrequency")}: {primary.strength_analysis.citation_frequency}% · {r("recentApplicability")}: {primary.strength_analysis.recent_applicability}%</p></> : r("noStrengthAnalysis")}
+      <Panel title={r("directRelevance")} t={t}>
+        {primary ? <p>{primary.citation_relevance}%</p> : r("noStrengthAnalysis")}
       </Panel>
       <Panel title={r("limitingAuthorities")} t={t}>{(result.limiting_authorities || []).length ? result.limiting_authorities.map((item, index) => <CitationAuthority key={`${item.case_name}-${index}`} item={item} t={t} />) : r("noLimitingAuthorities")}</Panel>
     </div>
@@ -382,7 +388,7 @@ function CitationAuthority({ item, primary, t }) {
   return (
     <article className={primary ? "" : "border-t pt-3 mt-3"}>
       <b>{item.case_name || item.citation}</b>
-      <p className="text-sm">{item.display_court || item.court} · {item.year}{item.bench ? ` · ${r("bench")}: ${item.bench}` : ""} · {item.citation_relevance}% {r("strength")}</p>
+      <p className="text-sm">{item.display_court || item.court} · {item.year}{item.bench ? ` · ${r("bench")}: ${item.bench}` : ""} · {item.citation_relevance}% {r("directRelevance")}</p>
       {primary && <p className="mt-2 text-sm">{r("bestAuthorityReason")}</p>}
       {!primary && <p className="mt-2 text-sm">{item.legal_principle}</p>}
       <Source source={item.source_citation} t={t} />
@@ -439,9 +445,16 @@ function ResearchFilters({ filters, setFilters, t }) {
       {options.map(([key, labelKey, values, group]) => (
         <label key={key} className="text-xs font-semibold text-navy-600">
           {t(`lawyer.tools.researchFilters.${labelKey}`)}
-          <select className="input-field mt-1 w-full" value={filters[key]} onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))}>
-            {values.map(([value, optionKey]) => <option key={value || optionKey} value={value}>{t(`lawyer.tools.${group}.${optionKey}`)}</option>)}
-          </select>
+          {key === "year" ? (
+            <select className="input-field mt-1 w-full" value={filters[key]} onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))}>
+              {values.map(([value, optionKey]) => <option key={value || optionKey} value={value}>{t(`lawyer.tools.${group}.${optionKey}`)}</option>)}
+            </select>
+          ) : <>
+            <input className="input-field mt-1 w-full" list={"research-" + key} value={filters[key]}
+              onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))} />
+            <datalist id={"research-" + key}>{values.slice(1).map(([value, optionKey]) =>
+              <option key={value} value={value}>{t(`lawyer.tools.${group}.${optionKey}`)}</option>)}</datalist>
+          </>}
         </label>
       ))}
     </div>
@@ -453,6 +466,7 @@ function AdvancedResults({ result, t }) {
   const r = (key) => t(`lawyer.tools.results.${key}`);
   return (
     <div className="space-y-5">
+      <RetrievalNotice result={result} t={t} />
       <Panel title={r("aiLegalSummary")} t={t}>
         <p><b>{r("legalIssue")}:</b> {summary.legal_issue}</p>
         <p className="mt-2"><b>{r("legalPosition")}:</b> {summary.legal_position}</p>
@@ -462,12 +476,12 @@ function AdvancedResults({ result, t }) {
       <section className="space-y-4">{(result.relevant_judgments || []).map((item) => (
         <article className="card p-5" key={item.id}>
           <div className="flex justify-between gap-4">
-            <div><h3 className="font-bold text-navy-700">{item.case_name}</h3><p className="text-sm text-gray-500">{item.display_court || item.court} · {item.year}</p></div>
+            <div><h3 className="font-bold text-navy-700">{item.display_title || item.case_name}</h3><p className="text-sm text-gray-500">{item.display_court || item.court} · {item.year}</p></div>
             <span className="badge bg-gold-50 text-gold-700">{item.similarity_score}% {r("match")}</span>
           </div>
           <p className="mt-3 text-sm"><b>{r("legalPrinciple")}:</b> {item.legal_principle}</p>
           <p className="mt-2 text-sm"><b>{r("whyRelevant")}:</b> {item.why_relevant || item.why_this_result?.join(" · ")}</p>
-          <p className="mt-2 text-sm text-gray-700 whitespace-pre-line"><b>{r("importantParagraph")}:</b> ¶{item.important_paragraph.number}: {item.important_paragraph.text}</p>
+          <p className="mt-2 text-sm text-gray-700 whitespace-pre-line"><b>{r("importantParagraph")}:</b> {item.important_paragraph.number ? "¶" + item.important_paragraph.number + ": " : ""}{item.important_paragraph.text}</p>
           <Source source={item.source_citation} t={t} />
         </article>
       ))}</section>
@@ -487,7 +501,7 @@ function AuthoritySection({ title, items = [], supporting, citations, t }) {
           <b>{item.case_name}</b>
           <p className="text-sm">{item.display_court || item.court} · {item.year}{item.relevance_score ? ` · ${item.relevance_score}% ${r("relevance")}` : ""}</p>
           <p className="mt-2 text-sm">{supporting ? item.legal_principle : citations ? `${item.citation_strength}: ${item.reason}` : item.different_legal_position}</p>
-          <p className="mt-2 text-sm text-gray-600">{supporting ? <>{r("importantParagraph")} {r("paragraph")} ¶{item.important_paragraph.number}: {item.important_paragraph.text}</> : !citations ? <>{r("reasonForDifference")}: {item.reason_for_difference}</> : <>{r("legalPrinciple")}: {item.legal_principle}</>}</p>
+          <p className="mt-2 text-sm text-gray-600">{supporting ? <>{r("importantParagraph")} {r("paragraph")} {item.important_paragraph.number ? "¶" + item.important_paragraph.number + ": " : ""}{item.important_paragraph.text}</> : !citations ? <>{r("reasonForDifference")}: {item.reason_for_difference}</> : <>{r("legalPrinciple")}: {item.legal_principle}</>}</p>
           <Source source={item.source_citation} t={t} />
         </article>
       )) : r("noAuthorities")}

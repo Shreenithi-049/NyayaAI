@@ -4,8 +4,14 @@ import { sendCitizenChat } from "../../services/citizenChatService";
 import TransliterationBar from "../../components/TransliterationBar";
 import { Scale, Send, AlertCircle, User, Bot, Building2 } from "lucide-react";
 
+import { useLocalizedOutput } from "../../hooks/useLocalizedOutput";
+import OutputLanguageControl from "../../components/OutputLanguageControl";
+
+const SOURCE_FIELDS = ["display_title", "display_court", "excerpt"];
+
 function AiMessage({ msg }) {
   const { t } = useTranslation();
+  const output = useLocalizedOutput(msg.sources, SOURCE_FIELDS);
   const sourcePrefix = useId();
   const statusMessage = !msg.paragraphs?.length && msg.status
     ? t(`citizen.questionPage.chat${msg.status}`, { lng: msg.language })
@@ -33,15 +39,16 @@ function AiMessage({ msg }) {
         {msg.sources?.length > 0 && (
           <div className="space-y-2">
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-1">{t("citizen.questionPage.relevantSources")}</p>
-            {msg.sources.map((s) => (
+            <OutputLanguageControl output={output} />
+            {output.data.map((s) => (
               <div key={s.id} id={`${sourcePrefix}-${s.id}`} className="bg-navy-50 border border-navy-100 rounded-xl px-3 py-2.5 text-xs space-y-1">
                 <p className="font-semibold text-navy-700 leading-snug">
                   [{s.id}] {s.url ? (
-                    <a href={s.url} target="_blank" rel="noreferrer" className="underline">{s.title}</a>
-                  ) : s.title}
+                    <a href={s.url} target="_blank" rel="noreferrer" className="underline">{s.display_title || s.title}</a>
+                  ) : s.display_title || s.title}
                 </p>
                 <div className="flex flex-wrap gap-2 text-gray-500">
-                  {s.court && <span className="flex items-center gap-1"><Building2 size={10} />{s.court}</span>}
+                  {s.court && <span className="flex items-center gap-1"><Building2 size={10} />{s.display_court || s.court}</span>}
                   {s.citation && <span>{s.citation}</span>}
                 </div>
                 {s.excerpt && (

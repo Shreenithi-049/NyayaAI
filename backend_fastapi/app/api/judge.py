@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.middleware.auth import require_judge
 from app.models.analysis_result import AnalysisResult, AnalysisType
+from app.repositories.document_repository import official_documents
+from app.services.semantic_search_service import semantic_search_service
 from app.models.legal_document import LegalDocument
 from app.services.judgment_comparison_service import judgment_comparison_service
 from app.services.precedent_analysis_service import precedent_analysis_service
@@ -26,7 +28,7 @@ def _save(db: Session, user_id: int, analysis_type: AnalysisType, case_ids: list
 
 
 def _document(db: Session, case_id: str):
-    doc = db.query(LegalDocument).filter((LegalDocument.external_id == case_id) | (LegalDocument.id == case_id)).first()
+    doc = official_documents(db).filter((LegalDocument.external_id == case_id) | (LegalDocument.id == case_id)).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Judgment not found in the repository.")
     return doc
@@ -47,14 +49,19 @@ def _ingest_indian_kanoon_matches(db: Session, query: str) -> None:
 def list_judgments(query: str = "", court: str = "", year: int | None = None, db: Session = Depends(get_db), current_user=Depends(require_judge)):
     if query:
         _ingest_indian_kanoon_matches(db, query)
-    statement = db.query(LegalDocument).filter(LegalDocument.judgment_text.isnot(None))
+    statement = official_documents(db).filter(LegalDocument.judgment_text.isnot(None))
     if query:
-        statement = statement.filter(LegalDocument.title.ilike(f"%{query}%"))
+        hits = semantic_search_service.search(db, query, top_k=50, decisions=True, court=court,
+                                              start=year or 0, end=year or 9999)
+        order = {row["id"]: i for i, row in enumerate(hits)}
+        statement = statement.filter(LegalDocument.id.in_(order.keys()))
     if court:
         statement = statement.filter(LegalDocument.court.ilike(f"%{court}%"))
     if year:
         statement = statement.filter(LegalDocument.year == year)
     docs = statement.order_by(LegalDocument.year.desc()).limit(100).all()
+    if query:
+        docs.sort(key=lambda doc: order[doc.id])
     return {"success": True, "data": [{"id": doc.external_id or str(doc.id), "title": doc.title, "court": doc.court, "year": doc.year, "citation": doc.citation, "bench": doc.judges, "acts_sections": doc.acts_sections} for doc in docs]}
 
 

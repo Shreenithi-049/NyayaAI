@@ -4,12 +4,15 @@ import { useLanguage } from "../context/LanguageContext";
 import { getReaderDocument, downloadOriginalDocument } from "../services/documentReaderService";
 import { queueTextTranslation, translateResultText } from "../services/researchService";
 import { resultLanguage } from "../utils/resultLanguage";
+import { useLocalizedOutput } from "../hooks/useLocalizedOutput";
+import { displayLegalTitle, SearchTranslationStatus } from "./SearchTranslationControls";
 import { documentParagraphs, translatedParagraph, translatedPrintHtml, READER_FONTS } from "../utils/documentReader";
 
 const ROWS_PER_VIEW = 6;
 const PARTS_PER_REQUEST = 3;
 const MODES = ["original", "translated", "sideBySide"];
 const NONE = {};
+const HEADER_FIELDS = ["display_title", "display_court"];
 
 function Reader({ source, withOriginalDownload, preferTranslated }) {
   const { t } = useTranslation();
@@ -25,21 +28,39 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
   const activeJob = useRef(null);
   const lastAutomaticView = useRef(null);
   const target = override || language;
-  const mode = selectedMode || (preferTranslated && target !== "en" ? "translated" : "original");
+  const protectedTerms = useMemo(() => {
+    // Older reader responses include the entire display title and court.
+    // Keep party names and identifiers without freezing the heading.
+    const terms = (source.protected_terms || []).filter((term) => term !== source.title && term !== source.court);
+    const parties = source.title?.replace(/\s+on\s+\d.*$/i, "").split(/\s+(?:vs?\.?|versus)\s+/i);
+    if (parties?.length > 1) terms.push(...parties.filter((name) => name && name.length <= 300 && source.text.includes(name)));
+    return [...new Set(terms)].slice(0, 40);
+  }, [source]);
+  const needsTranslation = useMemo(() => source.text.split(/\r?\n/).some((line) =>
+    /\p{L}/u.test(line) && resultLanguage(line) !== target), [source.text, target]);
+  const mode = selectedMode || (preferTranslated && needsTranslation ? "translated" : "original");
+  const metadata = useMemo(() => ({ title: source.title, court: source.court, citation: source.citation }), [source]);
+  const header = useLocalizedOutput(metadata, HEADER_FIELDS, withOriginalDownload && preferTranslated && mode !== "original", target);
   const rows = useMemo(() => documentParagraphs(source.text,
-    [...(source.reference_terms || []), ...(source.protected_terms || [])]), [source]);
+    [...(source.reference_terms || []), ...protectedTerms]), [source, protectedTerms]);
   const segments = useMemo(() => rows.flatMap((row) => row.parts), [rows]);
-  const protectedValues = useMemo(() => new Set([...(source.reference_terms || []), ...(source.protected_terms || [])]), [source]);
+  const protectedValues = useMemo(() => new Set([...(source.reference_terms || []), ...protectedTerms]), [source, protectedTerms]);
   const visible = useMemo(() => rows.slice(page * ROWS_PER_VIEW, (page + 1) * ROWS_PER_VIEW), [page, rows]);
   const pageCount = Math.ceil(rows.length / ROWS_PER_VIEW);
   const translated = outputs[target] || NONE;
+  const firstTitle = rows[0]?.original === source.title ? translated[rows[0]?.parts[0]?.key] : null;
+  const displayTitle = displayLegalTitle(source.title,
+    mode === "original" ? source.title : firstTitle || header.data.display_title, t);
   const complete = segments.filter((part) => Object.hasOwn(translated, part.key)).length;
   const inProgress = running === target;
 
   useEffect(() => {
     setRunning(null);
     setError("");
-    return () => { activeJob.current = null; };
+    return () => {
+      activeJob.current = null;
+      lastAutomaticView.current = null;
+    };
   }, [target]);
 
   function stop() {
@@ -60,13 +81,15 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
     setError("");
     try {
       const pending = parts.filter((part) => !Object.hasOwn(translated, part.key));
-      for (let start = 0; start < pending.length; start += PARTS_PER_REQUEST) {
+      for (let start = 0; start < pending.length;) {
         if (activeJob.current !== job) break;
-        const batch = pending.slice(start, start + PARTS_PER_REQUEST);
+        const size = pending[start].value.trim() === source.title ? 1 : PARTS_PER_REQUEST;
+        const batch = pending.slice(start, start + size);
+        start += size;
         const texts = [...new Set(batch.map(({ value }) => value.trim()).filter((body) =>
           body && !protectedValues.has(body) && resultLanguage(body) !== target))];
         const values = texts.length ? await queueTextTranslation(() => activeJob.current === job
-          ? translateResultText(texts, target, source.protected_terms || [])
+          ? translateResultText(texts, target, protectedTerms)
           : null) : [];
         if (activeJob.current !== job || !values) break;
         const byText = new Map(texts.map((text, index) => [text, values[index]]));
@@ -89,7 +112,7 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
         setRunning(null);
       }
     }
-  }, [protectedValues, source, target, translated]);
+  }, [protectedTerms, protectedValues, source, target, translated]);
 
   useEffect(() => {
     if (mode === "original") {
@@ -113,7 +136,7 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
     popup.opener = null;
     popup.document.open();
     popup.document.write(translatedPrintHtml({
-      source, language: target, rows, translations: translated,
+      source: { ...source, title: displayTitle, court: header.data.display_court }, language: target, rows, translations: translated,
       notice: label("unofficial", { lng: target }),
       pageLabel: (number) => label("sourcePage", { number, lng: target }),
     }));
@@ -136,6 +159,14 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
 
   return (
     <div className="space-y-4">
+      {withOriginalDownload && <header className="space-y-2">
+        <h1 className="text-xl font-bold" title={source.title}>{displayTitle}</h1>
+        <p className="text-sm text-gray-600">{[header.data.display_court, source.year, source.citation].filter(Boolean).join(" · ")}</p>
+        <SearchTranslationStatus status={header.status} t={t} />
+        {header.status === "unavailable" && <button type="button" onClick={header.retry}>{t("legalSearchOutput.retry")}</button>}
+        {/^https?:\/\//i.test(source.source_url || "") &&
+          <a className="text-sm underline" href={source.source_url} target="_blank" rel="noreferrer">{label("source")}</a>}
+      </header>}
       {source.text_kind === "excerpt" && <p className="text-sm text-gray-600">{label("excerptOnly")}</p>}
       <div className="flex flex-wrap gap-2" role="group" aria-label={label("view")}>
         {MODES.map((value) => (
@@ -153,7 +184,11 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
           <p className="font-semibold text-sm text-amber-800">{label("unofficial")}</p>
           <label className="flex flex-wrap items-center gap-2 text-sm">
             {label("language")}
-            <select value={override} onChange={(event) => { stop(); setOverride(event.target.value); }} className="rounded border p-1">
+            <select value={override} onChange={(event) => {
+              const next = event.target.value;
+              if ((next || language) !== target) stop();
+              setOverride(next);
+            }} className="rounded border p-1">
               <option value="">{label("siteLanguage")}</option>
               <option value="en" lang="en">English</option>
               <option value="ta" lang="ta">தமிழ்</option>
@@ -177,7 +212,13 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
           )}
         </div>
       )}
-      {error && <p className="text-sm text-red-700" role="alert">{label(error)}</p>}
+      {error && (mode !== "original" || error === "downloadFailed") &&
+        <p className="text-sm text-red-700" role="alert">{label(error)}</p>}
+      {error === "translationFailed" && mode !== "original" && (
+        <button type="button" className="btn-outline text-sm" onClick={() => translate(visible.flatMap((row) => row.parts))}>
+          {t("legalSearchOutput.retry")}
+        </button>
+      )}
       {!rows.length && <p className="text-sm text-gray-600">{label("noText")}</p>}
       {mode === "sideBySide" && visible.length > 0 && (
         <div className="hidden gap-4 text-sm font-semibold sm:grid sm:grid-cols-2">
@@ -186,6 +227,7 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
       )}
       {visible.map((row, index) => {
         const ready = row.parts.every((part) => Object.hasOwn(translated, part.key));
+        const partial = row.parts.some((part) => Object.hasOwn(translated, part.key));
         return (
           <div key={row.index} className="space-y-2">
             {row.page && row.page !== visible[index - 1]?.page && <h3 className="text-sm font-semibold">{label("sourcePage", { number: row.page })}</h3>}
@@ -194,9 +236,13 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
               {mode !== "original" && (
                 <div className="border-l border-gray-200 pl-3">
                   {ready ? <p lang={target} style={{ fontFamily: READER_FONTS[target] }}
-                    className="whitespace-pre-wrap break-words text-sm leading-relaxed">{translatedParagraph(row, translated)}</p>
-                    : <><p className="text-xs text-gray-500">{label("notTranslated")}</p>
-                      {mode === "translated" && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{row.original}</p>}
+                    className="whitespace-pre-wrap break-words text-sm leading-relaxed">{row.original === source.title
+                      ? displayLegalTitle(source.title, translatedParagraph(row, translated), t)
+                      : translatedParagraph(row, translated)}</p>
+                    : <><p className="text-xs text-gray-500">{inProgress ? t("legalSearchOutput.loading") : label("notTranslated")}</p>
+                      {(mode === "translated" || partial) && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                        {translatedParagraph(row, translated)}
+                      </p>}
                     </>}
                 </div>
               )}
@@ -236,12 +282,6 @@ export default function MultilingualDocumentReader({ id, fallbackText, standalon
   if (!source) return <p role="status" className="text-sm text-gray-600">{t("common.loading")}</p>;
   return (
     <div className="space-y-4">
-      {standalone && <header className="space-y-2">
-        <h1 className="text-xl font-bold">{source.title}</h1>
-        <p className="text-sm text-gray-600">{[source.court, source.year, source.citation].filter(Boolean).join(" · ")}</p>
-        {/^https?:\/\//i.test(source.source_url || "") &&
-          <a className="text-sm underline" href={source.source_url} target="_blank" rel="noreferrer">{t("documentReader.source")}</a>}
-      </header>}
       <Reader key={source.id} source={source} withOriginalDownload={standalone} preferTranslated={preferTranslated} />
     </div>
   );

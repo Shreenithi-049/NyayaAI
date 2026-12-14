@@ -41,6 +41,20 @@
     "source": "View source"
   },
   "legalSearchOutput": {
+    "courtRecords": "Related court records",
+    "identityLimit": "The court lists these names for individual cases. Identity and registration are unverified. These are not lawyer recommendations.",
+    "recordNames": "Names listed by the court",
+    "alsoSearched": "Also searched for",
+    "checkedCases": "No verified profiles were found among the {{count}} cases checked. Try a more specific issue or adjust the filters.",
+    "issueField": "Legal issue",
+    "clarify": "Add a few details about the issue, case or provision.",
+    "insufficient": "No sufficiently close match was found. Try another phrase or broaden your filters.",
+    "sourceUnavailable": "An external source is unavailable. Results may be incomplete. Please retry.",
+    "modelUnavailable": "The search model is unavailable. Results may be incomplete. Please retry.",
+    "noAdvocates": "No verified advocate with matching case evidence was found. Try another issue or adjust the filters.",
+    "advocateName": "Advocate name (optional)",
+    "evidence": "Matching case",
+    "analysisExcerpt": "Extracted passages may be incomplete. Check the full document before relying on them.",
     "retry": "Retry translation",
     "statutoryText": "Statutory text",
     "referenceKinds": {
@@ -1024,7 +1038,7 @@
   },
   "upload": {
     "uploadDocument": "Upload Document",
-    "uploadDesc": "Add legal documents to the repository",
+    "uploadDesc": "Upload for analysis",
     "selectFile": "Select File",
     "dragDrop": "Drag and drop a PDF file here, or click to select",
     "uploading": "Uploading...",
@@ -1033,9 +1047,9 @@
     "maxSize": "Maximum file size: {{size}}MB",
     "pdfOnly": "PDF files only",
     "page": {
-      "adminRepository": "Admin · Repository",
+      "adminRepository": "Admin · Document analysis",
       "title": "Upload Legal Document",
-      "description": "PDF files are stored in the dataset repository. Metadata is saved to the database.",
+      "description": "Uploaded PDFs are stored for processing and excluded from the shared Legal Repository.",
       "redirecting": "Redirecting...",
       "clickToChange": "Click to change",
       "clickToBrowse": "Click to browse",
@@ -1063,7 +1077,7 @@
       "selectPdfError": "Please select a PDF file.",
       "titleRequiredError": "Title is required.",
       "successWithTitle": "\"{{title}}\" uploaded successfully!",
-      "submit": "Upload to Repository",
+      "submit": "Upload for analysis",
       "submitting": "Uploading..."
     },
     "caseResearch": {

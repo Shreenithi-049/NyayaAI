@@ -29,7 +29,8 @@ test("Citizen analysis displays and translates the upload response summary", asy
     uploaded_document: { title: "Source document", summary: "Source summary.", category: "ACT" },
     similar_cases: [],
   } } });
-  translateResultText.mockResolvedValue(["மூலச் சுருக்கம்."]);
+  translateResultText.mockImplementation(async (texts) =>
+    texts.map((text) => text === "Source document" ? "மூல ஆவணம்" : "மூலச் சுருக்கம்."));
   const { container } = render(<CitizenCaseAnalysisPage />);
   fireEvent.change(container.querySelector('input[type="file"]'), {
     target: { files: [new File(["document"], "record.pdf", { type: "application/pdf" })] },
@@ -37,6 +38,8 @@ test("Citizen analysis displays and translates the upload response summary", asy
   fireEvent.click(screen.getByRole("button", { name: "citizen.caseAnalysisPage.caseTypes.civil" }));
   fireEvent.click(screen.getByRole("button", { name: "citizen.caseAnalysisPage.analyseDocument" }));
   await screen.findByText("மூலச் சுருக்கம்.");
+  expect(screen.getByText("மூல ஆவணம்")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "legalSearchOutput.original" }));
   expect(screen.getByText("Source document")).toBeTruthy();
 });
 

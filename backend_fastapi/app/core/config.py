@@ -33,7 +33,7 @@ class Settings(BaseSettings):
 
     # Local IndicTrans2 translation
     TRANSLATION_GLOSSARY_PATH: str = ""
-    TRANSLATION_TIMEOUT_SECONDS: float = Field(default=75.0, gt=0, le=100)
+    TRANSLATION_TIMEOUT_SECONDS: float = Field(default=100.0, gt=0, le=100)
     TRANSLATION_MAX_PENDING: int = Field(default=4, ge=1, le=8)
     TRANSLATION_DEVICE: Literal["auto", "cpu", "cuda"] = "auto"
     TRANSLATION_EN_INDIC_DIR: str = ""

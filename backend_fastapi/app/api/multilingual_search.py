@@ -30,6 +30,7 @@ def _execute_search(
 ) -> MultilingualSearchResponse:
     try:
         payload = multilingual_search_service.search(
+            official_only=True,
             db=db,
             query=query,
             query_language=query_language,

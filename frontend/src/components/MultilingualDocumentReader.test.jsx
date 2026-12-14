@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import MultilingualDocumentReader from "./MultilingualDocumentReader";
 import { getReaderDocument, downloadOriginalDocument } from "../services/documentReaderService";
@@ -24,6 +25,26 @@ const source = {
 beforeEach(() => {
   jest.resetAllMocks();
   getReaderDocument.mockResolvedValue(source);
+});
+
+test("StrictMode starts the embedded reader and reselecting the site language keeps the job alive", async () => {
+  const title = "Section 19 in Test Act";
+  getReaderDocument.mockResolvedValue({ ...source, title, text: title + "\n\n19. Residence orders",
+    protected_terms: [title, "2024 INSC 12"] });
+  let finish;
+  translateResultText.mockImplementationOnce(() => new Promise((resolve) => {
+    finish = () => resolve(["சோதனைச் சட்டம்"]);
+  })).mockResolvedValueOnce(["குடியிருப்பு ஆணைகள்"]);
+  render(<StrictMode><MultilingualDocumentReader id={7} preferTranslated /></StrictMode>);
+  await waitFor(() => expect(finish).toBeDefined());
+  expect(translateResultText).toHaveBeenCalledWith([title], "ta", ["2024 INSC 12"]);
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "ta" } });
+  await act(async () => finish());
+  await screen.findByText("19. குடியிருப்பு ஆணைகள்");
+  expect(screen.getByText("சோதனைச் சட்டம்")).toBeTruthy();
+  expect(screen.getByRole("progressbar").value).toBe(2);
+  expect(screen.getByRole("button", { name: "documentReader.savePdf" }).disabled).toBe(false);
+  expect(translateResultText).toHaveBeenCalledTimes(2);
 });
 
 test("reads originals first, translates on demand, and keeps original PDF access", async () => {

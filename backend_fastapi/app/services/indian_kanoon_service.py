@@ -25,10 +25,16 @@ def _headers() -> dict:
 
 # ── Search ────────────────────────────────────────────────────────────────────
 
-def search_judgments(query: str, page_num: int = 0) -> list[dict]:
+class SourceUnavailable(RuntimeError):
+    pass
+
+
+def search_judgments(query: str, page_num: int = 0, *, report_failure=False) -> list[dict]:
     """POST /search/ — returns list of result dicts."""
     if not settings.INDIAN_KANOON_API_TOKEN:
         logger.warning("INDIAN_KANOON_API_TOKEN not set — skipping IK search")
+        if report_failure:
+            raise SourceUnavailable
         return []
     try:
         with httpx.Client(timeout=_TIMEOUT_DOC) as client:
@@ -57,9 +63,13 @@ def search_judgments(query: str, page_num: int = 0) -> list[dict]:
 
     except httpx.HTTPStatusError as e:
         logger.error("IK search HTTP {}: {}", e.response.status_code, e.response.text[:200])
+        if report_failure:
+            raise SourceUnavailable from e
         return []
     except Exception as e:
         logger.error("IK search failed: {}", e)
+        if report_failure:
+            raise SourceUnavailable from e
         return []
 
 

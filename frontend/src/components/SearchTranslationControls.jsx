@@ -1,3 +1,9 @@
+export function displayLegalTitle(original, translated, t) {
+  if (!translated || translated === original) return original;
+  return translated.replace(/^(section|article|rule|regulation|clause|schedule)\s+(\d+[A-Za-z]?(?:\(\w+\))*)(?=\s|$)/i,
+    (_, kind, number) => t('legalSearchOutput.referenceKinds.' + kind.toLowerCase(), { number }));
+}
+
 export function SearchTranslationControls({ showOriginal, setShowOriginal, t }) {
   return (
     <div className="flex flex-wrap gap-2 text-xs" role="group" aria-label={t("legalSearchOutput.contentLanguage")}>

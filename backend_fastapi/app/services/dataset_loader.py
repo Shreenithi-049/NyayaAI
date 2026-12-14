@@ -1,6 +1,6 @@
 """
 Dataset loader — fetches legal documents from Indian Kanoon API.
-Falls back to local JSON files if API token is not configured or API is unreachable.
+Only imports official API results. Existing records remain available offline.
 
 Updated:
 - Generates embeddings for loaded documents.
@@ -9,6 +9,7 @@ Updated:
 
 import json
 import threading
+import time
 from pathlib import Path
 
 from loguru import logger
@@ -153,24 +154,11 @@ def load_all(db: Session, background_ml_index: bool = False):
     token = settings.INDIAN_KANOON_API_TOKEN.strip()
     created_ids: list[int] | None = [] if background_ml_index else None
 
-    if token:
+    if not token:
+        logger.warning("Indian Kanoon sync skipped. Set INDIAN_KANOON_API_TOKEN to enable imports.")
+        return
 
-        total = _load_from_api(
-            db,
-            token,
-            created_ids=created_ids,
-        )
-
-    else:
-
-        logger.warning(
-            "INDIAN_KANOON_API_TOKEN not set — using local dataset"
-        )
-
-        total = _load_from_local(
-            db,
-            created_ids=created_ids,
-        )
+    total = _load_from_api(db, token, created_ids=created_ids)
 
     if created_ids:
         thread = threading.Thread(
@@ -204,91 +192,61 @@ def _load_from_api(
     created_ids: list[int] | None = None,
 ):
 
-    try:
-
-        import httpx
-
-    except ImportError:
-
-        logger.error(
-            "httpx missing"
-        )
-
-        return _load_from_local(db, created_ids=created_ids)
-
-
+    import httpx
 
     total = 0
-
-
-    headers = {
-        "Authorization": f"Token {token}"
-    }
-
-
-
+    headers = {"Authorization": f"Token {token}"}
     with httpx.Client(timeout=15) as client:
-
-
         for query, category in _API_QUERIES:
-
-
-            try:
-
-
-                response = client.post(
-
-                    "https://api.indiankanoon.org/search/",
-
-                    headers=headers,
-
-                    data={
-                        "formInput": query,
-                        "pagenum": 0
-                    }
-
-                )
-
-
-
-                if response.status_code != 200:
-
-                    logger.warning(
-                        "API failed {}",
-                        query
+            for attempt in range(2):
+                try:
+                    response = client.post(
+                        "https://api.indiankanoon.org/search/",
+                        headers=headers,
+                        data={"formInput": query, "pagenum": 0},
                     )
+                    response.raise_for_status()
+                    break
+                except httpx.HTTPStatusError as exc:
+                    code = exc.response.status_code
+                    if code in (400, 422):
+                        logger.warning("Indian Kanoon rejected a seed query (HTTP {}). Skipping it.", code)
+                        response = None
+                        break
+                    reason = f"HTTP {code}"
+                    retry = code >= 500 or code == 408
+                except httpx.RequestError as exc:
+                    reason = f"{type(exc).__name__}: {exc}"
+                    retry = True
 
+                if attempt == 0 and retry:
+                    time.sleep(1)
                     continue
-
-
-
-                results = response.json().get(
-                    "docs",
-                    []
+                logger.warning(
+                    "Indian Kanoon sync stopped ({}). Existing documents remain available. "
+                    "Check connectivity or API access before the next startup.", reason,
                 )
+                return total
 
+            if response is None:
+                continue
+            try:
+                payload = response.json()
+                results = payload.get("docs") if isinstance(payload, dict) else None
+                if not isinstance(results, list):
+                    raise ValueError
+            except ValueError:
+                logger.warning("Indian Kanoon returned an invalid search response. Stopping sync.")
+                return total
 
-
-                for item in results[:3]:
-
-                    total += _upsert_api_doc(
-
-                        db,
-                        item,
-                        category,
-                        created_ids=created_ids,
-
-                    )
-
-
-            except Exception as e:
-
-                logger.error(
-                    "API error {}",
-                    e
-                )
-
-
+            for item in results[:3]:
+                if not isinstance(item, dict) or not str(item.get("tid", "")).isdigit():
+                    continue
+                try:
+                    total += _upsert_api_doc(db, item, category, created_ids=created_ids)
+                except Exception:
+                    db.rollback()
+                    logger.exception("Failed to store Indian Kanoon document {}", item["tid"])
 
     return total
 

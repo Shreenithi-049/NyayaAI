@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 import { useLanguage } from "../../context/LanguageContext";
 import { searchResearchCases } from "../../services/researchService";
 import { useSearchResultTranslation } from "../../hooks/useSearchResultTranslation";
-import { SearchTranslationControls, SearchTranslationStatus, searchDocumentType } from "../../components/SearchTranslationControls";
+import { SearchTranslationControls, SearchTranslationStatus, displayLegalTitle, searchDocumentType } from "../../components/SearchTranslationControls";
 import TransliterationBar from "../../components/TransliterationBar";
 import { Search, Scale, Building2, Calendar, Tag, AlertCircle, FileSearch, Download } from "lucide-react";
 
 function ResultCard({ item, display, onOpen, t }) {
-  const title = display.title || item.title;
+  const title = displayLegalTitle(item.title, display.title, t);
   const description = display.description || item.description || item.matched_snippet;
   const summary = display.summary || (item.summary !== (item.description || item.matched_snippet) ? item.summary : null);
   const docId = item.doc_id || item.external_id;
@@ -85,6 +85,7 @@ export default function CitizenLegalResearchPage() {
   const [results, setResults]                     = useState([]);
   const [loading, setLoading]                     = useState(false);
   const [error, setError]                         = useState("");
+  const [notice, setNotice] = useState("");
   const [searched, setSearched]                   = useState(false);
   const [submittedOriginal, setSubmittedOriginal] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
@@ -107,6 +108,8 @@ export default function CitizenLegalResearchPage() {
     e?.preventDefault();
     if (!query.trim() || loading || transliterationPending) return;
     setError("");
+    setNotice("");
+    setResults([]);
     setLoading(true);
     setSearched(true);
     setSubmittedOriginal(originalQuery);
@@ -114,8 +117,10 @@ export default function CitizenLegalResearchPage() {
     try {
       const res = await searchResearchCases(query.trim(), { originalQuery });
       setResults(res.data.results || []);
-    } catch {
-      setError(t("errors.searchFailed"));
+      const status = res.data.status === "found" ? res.data.warnings?.[0] : res.data.status;
+      if (status) setNotice("legalSearchOutput." + status);
+    } catch (err) {
+      setError(err.response?.status === 503 ? "legalSearchOutput.modelUnavailable" : "errors.searchFailed");
     } finally {
       setLoading(false);
     }
@@ -174,7 +179,7 @@ export default function CitizenLegalResearchPage() {
 
       {error && (
         <div className="flex items-center gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
-          <AlertCircle size={16} className="shrink-0" />{error}
+          <AlertCircle size={16} className="shrink-0" />{t(error)}
         </div>
       )}
 
@@ -191,6 +196,8 @@ export default function CitizenLegalResearchPage() {
       {!loading && results.length > 0 && (
         <div className="space-y-4">
           {canTranslate && <SearchTranslationControls showOriginal={showOriginal} setShowOriginal={setShowOriginal} t={t} />}
+          {rows.some((row) => Object.keys(row).some((field) => field !== "status")) &&
+            <p className="text-xs text-gray-500">{t("documentReader.unofficial")}</p>}
           {rows.some((row) => row.status === "unavailable") && (
             <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={retry}>
               {t("legalSearchOutput.retry")}
@@ -202,7 +209,8 @@ export default function CitizenLegalResearchPage() {
         </div>
       )}
 
-      {!loading && results.length === 0 && (
+      {!loading && notice && <p className="card p-4 text-sm" role="status">{t(notice)}</p>}
+      {!loading && !notice && !error && results.length === 0 && (
         <div className="text-center py-20 card">
           <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <FileSearch size={28} className="text-emerald-400" />

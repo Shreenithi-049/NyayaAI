@@ -1,12 +1,13 @@
+import RepositorySearch from "../components/RepositorySearch";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import RepositoryDescription from "../components/RepositoryDescription";
+import RepositoryDescription, { useRepositoryCard } from "../components/RepositoryDescription";
 import { searchDocumentType } from "../components/SearchTranslationControls";
 import { getAllDocuments, deleteDocument } from "../services/documentService";
 import { useAuth } from "../hooks/useAuth";
 import {
-  BookOpen, FileText, Scale, Gavel, Upload, Trash2,
+  BookOpen, FileText, Scale, Gavel, Trash2,
   Calendar, Building2, Tag, AlertCircle, FolderOpen, Hash
 } from "lucide-react";
 
@@ -27,6 +28,7 @@ const BADGE_STYLE = {
 
 function DocumentCard({ doc, isAdmin, onDelete, t }) {
   const [deleting, setDeleting] = useState(false);
+  const { ref, output } = useRepositoryCard(doc);
   const meta = CATEGORY_META[doc.category] || CATEGORY_META.JUDGMENT;
   const Icon = meta.icon;
 
@@ -38,7 +40,7 @@ function DocumentCard({ doc, isAdmin, onDelete, t }) {
   };
 
   return (
-    <div className="card p-5 group flex flex-col gap-3 hover:border-gold-400">
+    <div ref={ref} className="card p-5 flex flex-col group gap-3 hover:border-gold-400">
       {/* Top row */}
       <div className="flex items-start justify-between gap-2">
         <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${meta.bg}`}>
@@ -66,7 +68,7 @@ function DocumentCard({ doc, isAdmin, onDelete, t }) {
       {/* Title */}
       <div>
         <h3 className="font-semibold text-navy-600 text-sm leading-snug group-hover:text-gold-500 transition-colors line-clamp-2">
-          {doc.title}
+          {output.data.display_title}
         </h3>
         {doc.citation && (
           <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1">
@@ -76,7 +78,7 @@ function DocumentCard({ doc, isAdmin, onDelete, t }) {
       </div>
 
       {/* Description */}
-      <RepositoryDescription document={doc} className="text-xs text-gray-500 leading-relaxed line-clamp-2" />
+      <RepositoryDescription output={output} className="text-xs text-gray-500 leading-relaxed line-clamp-2" />
 
       {/* Meta chips */}
       <div className="flex flex-wrap gap-1.5 mt-auto">
@@ -87,7 +89,7 @@ function DocumentCard({ doc, isAdmin, onDelete, t }) {
         )}
         {doc.court && (
           <span className="flex items-center gap-1 text-[10px] bg-gray-100 text-gray-600 px-2 py-1 rounded-lg max-w-[160px] truncate">
-            <Building2 size={9} /> {doc.court}
+            <Building2 size={9} /> {output.data.display_court}
           </span>
         )}
         {doc.fileType && (
@@ -112,7 +114,7 @@ function DocumentCard({ doc, isAdmin, onDelete, t }) {
       {/* Tags */}
       {doc.tags && (
         <div className="flex flex-wrap gap-1">
-          {doc.tags.split(",").slice(0, 4).map((tag) => (
+          {output.data.tags.slice(0, 4).map((tag) => (
             <span key={tag} className="flex items-center gap-0.5 text-[10px] bg-navy-50 text-navy-600 px-1.5 py-0.5 rounded-md">
               <Tag size={8} /> {tag.trim()}
             </span>
@@ -146,6 +148,7 @@ export default function RepositoryPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
 
+  const [matches, setMatches] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [activeTab, setActiveTab] = useState("ALL");
   const [loading, setLoading]     = useState(true);
@@ -175,8 +178,10 @@ export default function RepositoryPage() {
     }
   };
 
-  const filtered  = activeTab === "ALL" ? documents : documents.filter((d) => d.category === activeTab);
-  const countFor  = (cat) => cat === "ALL" ? documents.length : documents.filter((d) => d.category === cat).length;
+  const byId = new Map(documents.map(doc => [doc.id, doc]));
+  const listed = matches ? matches.map(id => byId.get(id)).filter(Boolean) : documents;
+  const filtered  = activeTab === "ALL" ? listed : listed.filter((d) => d.category === activeTab);
+  const countFor  = (cat) => cat === "ALL" ? listed.length : listed.filter((d) => d.category === cat).length;
 
   return (
     <div className="space-y-6">
@@ -190,14 +195,10 @@ export default function RepositoryPage() {
             {loading ? t("common.loading") : t("repository.documentsCount", { count: documents.length })}
           </p>
         </div>
-        {isAdmin && (
-          <Link to="/upload" className="btn-primary shrink-0">
-            <Upload size={15} /> {t("repository.uploadDocument")}
-          </Link>
-        )}
       </div>
 
       {/* Category tabs */}
+      <RepositorySearch onResults={setMatches} />
       <div className="flex flex-wrap gap-2">
         {CATEGORIES.map((cat) => {
           const meta = CATEGORY_META[cat];
@@ -241,18 +242,13 @@ export default function RepositoryPage() {
       )}
 
       {/* Empty state */}
-      {!loading && !error && filtered.length === 0 && (
+      {!loading && !error && matches?.length !== 0 && filtered.length === 0 && (
         <div className="text-center py-20 card">
           <div className="w-16 h-16 bg-navy-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <FolderOpen size={28} className="text-navy-400" />
           </div>
           <p className="font-semibold text-navy-600 mb-1">{t("repository.noDocumentsFound")}</p>
           <p className="text-sm text-gray-400 mb-4">{t("repository.noDocumentsInCategory")}</p>
-          {isAdmin && (
-            <Link to="/upload" className="btn-primary inline-flex">
-              <Upload size={14} /> {t("repository.uploadDocument")}
-            </Link>
-          )}
         </div>
       )}
 

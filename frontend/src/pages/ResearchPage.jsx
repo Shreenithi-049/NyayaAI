@@ -5,7 +5,7 @@ import { useMode } from "../context/ModeContext";
 import { useLanguage } from "../context/LanguageContext";
 import { searchResearchCases } from "../services/researchService";
 import { useSearchResultTranslation } from "../hooks/useSearchResultTranslation";
-import { SearchTranslationControls, SearchTranslationStatus, searchDocumentType } from "../components/SearchTranslationControls";
+import { SearchTranslationControls, SearchTranslationStatus, displayLegalTitle, searchDocumentType } from "../components/SearchTranslationControls";
 import TransliterationBar from "../components/TransliterationBar";
 import {
   Search, Scale, Building2, Calendar, Tag,
@@ -26,7 +26,7 @@ const MODE_NAME_KEYS = {
 };
 
 function ResultCard({ caseItem, display, onOpen, t }) {
-  const title = display.title || caseItem.title;
+  const title = displayLegalTitle(caseItem.title, display.title, t);
   const description = display.description || caseItem.description || caseItem.matched_snippet;
   const summary = display.summary || (caseItem.summary !== (caseItem.description || caseItem.matched_snippet) ? caseItem.summary : null);
   const strength = caseItem.decision_support?.precedent_strength?.toUpperCase();
@@ -162,6 +162,7 @@ export default function ResearchPage() {
   const [results, setResults]         = useState([]);
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState("");
+  const [notice, setNotice] = useState("");
   const [searched, setSearched]       = useState(false);
   const [submittedOriginal, setSubmittedOriginal] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
@@ -183,6 +184,8 @@ export default function ResearchPage() {
     e?.preventDefault();
     if (!query.trim() || loading || transliterationPending) return;
     setError("");
+    setNotice("");
+    setResults([]);
     setLoading(true);
     setSearched(true);
     setSubmittedOriginal(originalQuery);
@@ -190,8 +193,10 @@ export default function ResearchPage() {
     try {
       const res = await searchResearchCases(query.trim(), { originalQuery });
       setResults(res.data.results || []);
+      const status = res.data.status === "found" ? res.data.warnings?.[0] : res.data.status;
+      if (status) setNotice("legalSearchOutput." + status);
     } catch (err) {
-      setError("errors.searchFailed");
+      setError(err.response?.status === 503 ? "legalSearchOutput.modelUnavailable" : "errors.searchFailed");
       console.error(err);
     } finally {
       setLoading(false);
@@ -293,6 +298,8 @@ export default function ResearchPage() {
       {!loading && results.length > 0 && (
         <div className="space-y-4">
           {canTranslate && <SearchTranslationControls showOriginal={showOriginal} setShowOriginal={setShowOriginal} t={t} />}
+          {rows.some((row) => Object.keys(row).some((field) => field !== "status")) &&
+            <p className="text-xs text-gray-500">{t("documentReader.unofficial")}</p>}
           {rows.some((row) => row.status === "unavailable") && (
             <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={retry}>
               {t("legalSearchOutput.retry")}
@@ -305,7 +312,8 @@ export default function ResearchPage() {
       )}
 
       {/* Empty state */}
-      {!loading && results.length === 0 && (
+      {!loading && notice && <p className="card p-4 text-sm" role="status">{t(notice)}</p>}
+      {!loading && !notice && !error && results.length === 0 && (
         <EmptyState searched={searched} mode={mode} t={t} />
       )}
 

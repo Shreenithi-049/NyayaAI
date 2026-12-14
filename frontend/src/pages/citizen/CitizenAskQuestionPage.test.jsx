@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import CitizenAskQuestionPage from "./CitizenAskQuestionPage";
 import { sendCitizenChat } from "../../services/citizenChatService";
 
+jest.mock("../../context/LanguageContext", () => ({ useLanguage: () => ({ language: "en" }) }));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key) => key, i18n: { resolvedLanguage: "en" } }),
 }));

@@ -5,7 +5,7 @@ import OutputLanguageControl from "../components/OutputLanguageControl";
 import { useLocalizedOutput } from "../hooks/useLocalizedOutput";
 import { CASE_DETAIL_PROSE } from "../config/outputProse";
 import MultilingualDocumentReader from "../components/MultilingualDocumentReader";
-import { searchDocumentType } from "../components/SearchTranslationControls";
+import { displayLegalTitle, searchDocumentType, SearchTranslationStatus } from "../components/SearchTranslationControls";
 import { getCaseDetail, addCaseToRepository } from "../services/researchService";
 import api from "../api/axios";
 import {
@@ -132,7 +132,7 @@ export default function CaseDetailPage() {
     const { title, court, summary, description, legal_references, statutory_text, similar_cases, ...fields } = sourceOutput;
     return {
       title, court, display_title: title, display_court: court, summary, description, legal_references,
-      statutory_text, ...fields,
+      statutory_text: statutory_text?.length > 12000 ? null : statutory_text, ...fields,
       similar_cases: similar_cases?.map((item) => ({ ...item, display_title: item.title, display_court: item.court })),
     };
   }, [sourceOutput]);
@@ -267,7 +267,9 @@ export default function CaseDetailPage() {
           </span>
         )}
 
-        <h1 className="text-xl font-bold text-navy-600 leading-snug">{caseData.display_title}</h1>
+        <h1 className="text-xl font-bold text-navy-600 leading-snug" title={caseData.title}>
+          {displayLegalTitle(caseData.title, caseData.display_title, t)}
+        </h1>
 
         <div className="flex flex-wrap gap-3">
           {has(caseData.court) && (
@@ -297,11 +299,13 @@ export default function CaseDetailPage() {
           )}
         </div>
 
-        {has(caseData.summary || caseData.description) && (
+        {has(caseData.summary) && (
           <p className="text-sm text-gray-600 leading-relaxed border-l-4 border-gold-400 pl-4 bg-gold-50/40 py-2 rounded-r-lg">
-            {caseData.summary || caseData.description}
+            <strong className="block">{t("legalSearchOutput.summary")}</strong>
+            {caseData.summary}
           </p>
         )}
+        <TextBlock text={caseData.description} />
 
         {/* Action buttons */}
         <div className="flex flex-wrap gap-3 pt-1">
@@ -376,10 +380,13 @@ export default function CaseDetailPage() {
 
       {/* ── Facts ─────────────────────────────────────────────────────────── */}
       <Section icon={BookOpen} title={t("legalSearchOutput.statutoryText")} hasContent={has(caseData.statutory_text)}>
+        <SearchTranslationStatus status={localizedOutput.fieldStatus(presentation.statutory_text)} t={t} />
         {caseData.text_kind === "excerpt" && <p className="text-xs text-gray-500">{t("documentReader.excerptOnly")}</p>}
         <TextBlock text={caseData.statutory_text} />
       </Section>
 
+      {[caseData.case_facts, caseData.legal_issues, caseData.arguments, caseData.court_reasoning, caseData.final_decision]
+        .some(has) && <p className="text-xs text-gray-500">{t("legalSearchOutput.analysisExcerpt")}</p>}
       <Section icon={BookOpen} title={t("research.caseDetail.factsOfCase")} hasContent={has(caseData.case_facts)}>
         <TextBlock text={caseData.case_facts} />
       </Section>
@@ -405,7 +412,9 @@ export default function CaseDetailPage() {
       </Section>
 
       {/* ── Full Judgment Text ────────────────────────────────────────────── */}
-      <Section icon={FileText} title={t("documentReader.heading")} defaultOpen={false} hasContent={has(caseData.judgment_text)}>
+      <Section icon={FileText} title={t(sourceOutput.statutory_text && !caseData.statutory_text
+        ? "legalSearchOutput.statutoryText" : "documentReader.heading")}
+        defaultOpen={Boolean(sourceOutput.statutory_text && !caseData.statutory_text)} hasContent={has(caseData.judgment_text)}>
         <MultilingualDocumentReader key={caseData.id} id={caseData.id} fallbackText={caseData.judgment_text}
           preferTranslated={!localizedOutput.showOriginal} />
       </Section>
@@ -414,14 +423,14 @@ export default function CaseDetailPage() {
       {caseData.ai_analysis && (
         <Section icon={Brain} title={t("research.caseDetail.aiLegalAnalysis")} accent hasContent>
           <div className="space-y-4">
-            <div className="flex items-center gap-3">
+            {strength && <div className="flex items-center gap-3">
               <TrendingUp size={14} className="text-gray-500" />
               <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{t("research.precedentStrength")}</span>
               <span className={`badge border text-xs ${strengthCfg.cls}`}>{t(`legalSearchOutput.strength.${strength}`, { defaultValue: strength })}</span>
               <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
                 <div className={`h-full rounded-full ${strengthCfg.bar} ${strengthCfg.w}`} />
               </div>
-            </div>
+            </div>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {has(caseData.ai_analysis.legal_issue) && (
                 <div className="bg-slate-50 rounded-xl p-4">

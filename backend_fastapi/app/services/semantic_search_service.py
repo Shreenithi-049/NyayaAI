@@ -4,6 +4,10 @@ import numpy as np
 from sqlalchemy.orm import Session
 
 from app.models.legal_document import LegalDocument
+from app.repositories.document_repository import official_source
+from app.services.query_intelligence import understand, rank
+from app.services.multilingual_search_service import multilingual_search_service
+from app.services.legal_document_presentation import clean_overview
 from app.services.document_display_type import display_document_type
 
 from app.services.embedding_service import EmbeddingService
@@ -66,156 +70,67 @@ class SemanticSearchService:
     # Used by ResearchPage
     # ==========================================
 
-    def search(
-        self,
-        db: Session,
-        query: str,
-        top_k: int = 5
-    ):
+    def search(self, db: Session, query: str, top_k: int = 5, **filters):
+        return self.retrieve(db, query, top_k, **filters)["results"]
 
-
-        query_embedding = self.embedding_service.embed(
-            query
-        )
-
-
-        documents = db.query(
-            LegalDocument
-        ).filter(
-
-            LegalDocument.embedding.isnot(None)
-
-        ).all()
-
-
-
-        results = []
-
-
-
-        for doc in documents:
-
-
+    def retrieve(self, db, query, top_k=10, **filters):
+        courts = [c for c, in db.query(LegalDocument.court).filter(official_source()).distinct()]
+        plan = understand(query, courts, **filters)
+        if plan.ambiguous:
+            return {"results": [], "status": "clarify", "strategy": plan.strategy}
+        mini = {}
+        if plan.query.isascii():
             try:
-
-                stored_embedding = json.loads(
-                    doc.embedding
-                )
-
-
-                similarity = self.cosine_similarity(
-
-                    query_embedding,
-
-                    stored_embedding
-
-                )
-
-
-            except Exception:
-
-                continue
-
-
-
-
-            decision = decision_support_service.analyze(
-
-                doc,
-
-                query
-
-            )
-
-
-
-            results.append(
-
-                {
-
-                    "id": doc.id,
-
-                    # Search results can originate from an uploaded/local document
-                    # which has no Indian Kanoon external ID.  Give those documents a
-                    # stable route key so the UI can still open and download them.
-                    "doc_id": doc.external_id or f"local-{doc.id}",
-                    "external_id": doc.external_id,
-
-                    "title": doc.title,
-
-                    "category":
-                        doc.category.value
-                        if doc.category
-                        else None,
-
-
-                    "year": doc.year,
-
-                    "court": doc.court,
-
-                    "citation": doc.citation,
-
-                    "document_type": doc.document_type,
-                    "description": doc.description,
-
-                    "summary": doc.summary,
-                    "display_document_type": display_document_type(
-                        doc.title, doc.category.value if doc.category else None, doc.document_type, doc.court,
-                    ),
-
-                    "similarity":
-
-                        round(
-                            similarity * 100,
-                            2
-                        ),
-
-
-
-                    "match_reason":
-
-                        self.generate_reason(
-
-                            similarity,
-
-                            doc
-
-                        ),
-
-
-
-                    "decision_support":
-
-                        decision
-
-                }
-
-            )
-
-
-
-        results.sort(
-
-            key=lambda x:x["similarity"],
-
-            reverse=True
-
-        )
-
-
-
-        return results[:top_k]
-
-
-
-
-
-
-
-    # ==========================================
-    # UPLOAD DOCUMENT SIMILARITY SEARCH
-    # Used after PDF upload
-    # ==========================================
+                vector = self.embedding_service.embed(plan.query)
+            except (RuntimeError, ValueError, OSError):
+                vector = []
+            if vector:
+                for doc_id, embedding in db.query(LegalDocument.id, LegalDocument.embedding).filter(
+                    official_source(), LegalDocument.embedding.isnot(None)
+                ).yield_per(128):
+                    try:
+                        value = self.cosine_similarity(vector, json.loads(embedding))
+                        if np.isfinite(value):
+                            mini[doc_id] = float(value)
+                    except (ValueError, TypeError):
+                        continue
+        try:
+            payload = multilingual_search_service.search(db, query, top_k=top_k, official_only=True,
+                                                         plan=plan, mini=mini)
+        except (RuntimeError, OSError):
+            if not mini:
+                raise
+            payload = {"results": [], "strategy": plan.strategy, "status": "modelUnavailable"}
+        rows = payload["results"]
+        # Legacy API documents may have no Phase 3 chunk yet. Keep exact
+        # identifiers searchable even when the dense index is incomplete.
+        if not rows:
+            candidates = list(rows)
+            seen = {r["document_id"] for r in rows}
+            for doc in db.query(LegalDocument).filter(official_source()).yield_per(64):
+                if doc.id in seen:
+                    continue
+                cat = doc.category.value if doc.category else None
+                candidates.append({
+                    "document_id": doc.id, "doc_id": doc.external_id or f"local-{doc.id}",
+                    "external_id": doc.external_id, "title": doc.title, "category": cat,
+                    "court": doc.court, "year": doc.year, "citation": doc.citation,
+                    "source_url": doc.document_url or doc.source, "source": doc.source,
+                    "header": (doc.judgment_text or doc.extracted_text or "")[:1400],
+                    "display_document_type": display_document_type(doc.title, cat, doc.document_type, doc.court),
+                    "description": clean_overview(doc.description, doc.title),
+                    "summary": clean_overview(doc.summary, doc.title),
+                })
+            rows = rank(plan, candidates, top_k, mini)
+        for row in rows:
+            row.pop("header", None)
+            row["id"] = row["document_id"]
+            row["similarity"] = row.get("similarity_percent", round(mini.get(row["id"], 0) * 100, 2))
+            row["description"] = row.get("matched_snippet") or row.get("description")
+        payload["results"] = rows
+        if payload["status"] != "modelUnavailable":
+            payload["status"] = "found" if rows else "insufficient"
+        return payload
 
     def search_similar_documents(
         self,
@@ -233,6 +148,7 @@ class SemanticSearchService:
 
         ).filter(
 
+            official_source(),
             LegalDocument.embedding.isnot(None),
 
             LegalDocument.id != current_document_id
@@ -275,6 +191,8 @@ class SemanticSearchService:
 
 
 
+            if not np.isfinite(similarity) or similarity < .40:
+                continue
             decision = decision_support_service.analyze(
 
                 doc,

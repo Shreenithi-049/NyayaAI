@@ -17,12 +17,15 @@ _DEFAULT_GLOSSARY = (
 )
 
 _REFERENCES = re.compile(
-    r"https?://[^\s<>]+?(?=[.,;:!?)}\]]*(?:\s|$)|[<>])"
+    r"(?:₹|Rs\.?|INR|USD|\$)\s*\d[\d,]*(?:\.\d+)?(?:/-)?"
+    r"|(?m:^[ \t]*\d+(?:\.\d+)*[.)](?=\s))"
+    r"|\((?:[a-z]|[ivxlcdm]+|\d{1,3}[A-Za-z]?)\)"
+    r"|https?://[^\s<>]+?(?=[.,;:!?)}\]]*(?:\s|$)|[<>])"
     r"|\b(?:AIR\s+\d{4}\s+[A-Z]{2,8}\s+\d+|\d{4}\s+SCC\s+OnLine\s+[A-Z]{2,8}\s+\d+"
     r"|\(?\d{4}\)?\s+\d+\s+SCC\s+\d+|\d{4}\s+INSC\s+\d+)\b"
     r"|(?<!\w)(?i:sub[- ]?sections?|sections?|articles?|rules?|clauses?|orders?|sec\.?|art\.?|"
     r"பிரிவு|பிரிவுகள்|உட்பிரிவு|உறுப்புரை|धारा|उपधारा|अनुच्छेद|नियम)\s+"
-    r"\d+[A-Za-z]?(?:\s*\([\w]+\))*"
+    r"\d+[A-Za-z]*(?:\s*\([\w]+\))*"
     r"|(?<!\w)(?i:(?:W\.?\s*P\.?|S\.?\s*L\.?\s*P\.?|C\.?\s*A\.?|F\.?\s*I\.?\s*R\.?|"
     r"Civil Appeal|Criminal Appeal|Writ Petition|Case|Document)(?:\s*\(C(?:rl)?\))?"
     r"\s*(?:No\.?|Number|ID)\s*[:#]?\s*)[A-Z0-9][A-Z0-9./-]*(?:\s+(?i:of)\s+\d{4})?"

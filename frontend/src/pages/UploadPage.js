@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useNavigate, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../hooks/useAuth";
 import { uploadDocument } from "../services/documentService";
@@ -17,7 +17,6 @@ const CATEGORIES = [
 export default function UploadPage() {
   const { t } = useTranslation();
   const { user }   = useAuth();
-  const navigate   = useNavigate();
   const fileInputRef = useRef();
 
   const [file, setFile]       = useState(null);
@@ -72,7 +71,6 @@ export default function UploadPage() {
       setSuccess("upload.page.successWithTitle");
       setFile(null);
       setForm({ title: "", category: "ACT", description: "", citation: "", year: "", court: "", tags: "" });
-      setTimeout(() => navigate("/repository"), 1800);
     } catch {
       setError("upload.uploadFailed");
     } finally {
@@ -103,7 +101,7 @@ export default function UploadPage() {
       {success && (
         <div className="flex items-start gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl px-4 py-3 text-sm">
           <CheckCircle size={16} className="shrink-0 mt-0.5" />
-          {t(success, { title: successTitle })} {t("upload.page.redirecting")}
+          {t(success, { title: successTitle })}
         </div>
       )}
 

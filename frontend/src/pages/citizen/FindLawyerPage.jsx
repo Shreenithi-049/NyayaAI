@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import OutputLanguageControl from "../../components/OutputLanguageControl";
@@ -47,29 +47,78 @@ const Avatar = ({ name }) => <div className="w-11 h-11 rounded-xl bg-gold-100 te
 const Loading = () => <div className="space-y-3">{[1, 2, 3].map((item) => <div className="card p-4 animate-pulse flex gap-3" key={item}><div className="w-11 h-11 bg-gray-200 rounded-xl" /><div className="flex-1"><div className="h-4 bg-gray-200 rounded w-2/3 mb-2" /><div className="h-3 bg-gray-100 rounded w-1/2" /></div></div>)}</div>;
 function Header({ t }) { return <section className="nyaya-hero p-7 sm:p-9 text-white"><p className="text-gold-300 text-[10px] font-bold uppercase tracking-[.18em] flex gap-2"><BriefcaseBusiness size={15} /> {t("citizen.lawyerSearchPage.eyebrow")}</p><h1 className="text-3xl font-normal mt-3">{t("citizen.lawyerSearchPage.title")}</h1><p className="text-navy-100 text-sm mt-2">{t("citizen.lawyerSearchPage.description")}</p></section>; }
 function Filters({ filters, onChange, t }) { const set = (key, value) => onChange({ ...filters, [key]: value }); return <aside className="card p-4 space-y-3"><div className="font-semibold text-navy-700 flex gap-2"><Filter size={16} />{t("citizen.lawyerSearchPage.filters")}</div><label className="text-xs font-semibold text-gray-600 block">{t("citizen.lawyerSearchPage.state")}<select className="input-field mt-1 w-full text-sm" value={filters.state} onChange={(e) => set("state", e.target.value)}>{STATES.map((item) => <option key={item} value={item}>{item ? t(`citizen.lawyerSearchPage.states.${STATE_TRANSLATION_KEYS[item]}`) : t("citizen.lawyerSearchPage.allStates")}</option>)}</select></label><label className="text-xs font-semibold text-gray-600 block">{t("citizen.lawyerSearchPage.court")}<input className="input-field mt-1 w-full text-sm" value={filters.court} onChange={(e) => set("court", e.target.value)} placeholder={t("citizen.lawyerSearchPage.anyCourt")} /></label><label className="text-xs font-semibold text-gray-600 block">{t("citizen.lawyerSearchPage.caseType")}<select className="input-field mt-1 w-full text-sm" value={filters.case_type} onChange={(e) => set("case_type", e.target.value)}>{TYPES.map((item) => <option key={item} value={item}>{item ? t(`citizen.lawyerSearchPage.caseTypes.${OPTION_TRANSLATION_KEYS[item]}`) : t("citizen.lawyerSearchPage.allCaseTypes")}</option>)}</select></label><label className="text-xs font-semibold text-gray-600 block">{t("citizen.lawyerSearchPage.caseStatus")}<select className="input-field mt-1 w-full text-sm" value={filters.case_status} onChange={(e) => set("case_status", e.target.value)}>{STATUSES.map((item) => <option key={item} value={item}>{item ? t(`citizen.lawyerSearchPage.statuses.${OPTION_TRANSLATION_KEYS[item]}`) : t("citizen.lawyerSearchPage.allStatuses")}</option>)}</select></label><label className="text-xs font-semibold text-gray-600 block">{t("citizen.lawyerSearchPage.sort")}<select className="input-field mt-1 w-full text-sm" value={filters.sort} onChange={(e) => set("sort", e.target.value)}><option value="relevant">{t("citizen.lawyerSearchPage.sortOptions.relevant")}</option><option value="related">{t("citizen.lawyerSearchPage.sortOptions.related")}</option><option value="recent">{t("citizen.lawyerSearchPage.sortOptions.recent")}</option><option value="name">{t("citizen.lawyerSearchPage.sortOptions.name")}</option></select></label></aside>; }
-function Card({ lawyer, returnTo, t }) { const go = useNavigate(); return <article className="card p-4 flex flex-col sm:flex-row sm:items-center gap-3"><Avatar name={lawyer.name} /><div className="flex-1 min-w-0"><h3 className="font-bold text-navy-700 truncate">{lawyer.name}</h3>{lawyer.about && <p className="text-xs text-gray-600 line-clamp-2">{lawyer.about}</p>}<p className="text-sm text-gray-500 mt-1">{lawyer.courts?.[0] || t("citizen.lawyerSearchPage.courtUnavailable")}</p><p className="text-xs text-gray-400 mt-1 flex gap-1"><MapPin size={12} />{lawyer.locations?.join(", ") || t("citizen.lawyerSearchPage.locationUnavailable")}</p></div><p className="text-sm text-gray-600 shrink-0"><b>{lawyer.relatedCaseCount || 0}</b> {t("citizen.lawyerSearchPage.relatedCases")}</p><button type="button" className="btn-outline px-4 py-2 rounded-xl text-sm" onClick={() => go(`/find-lawyer/${encodeURIComponent(lawyer.id)}`, { state: { returnTo } })}>{t("citizen.lawyerSearchPage.viewProfile")} <ArrowRight size={14} /></button></article>; }
+function Card({ lawyer, returnTo, t }) { const go = useNavigate(); return <article className="card p-4 flex flex-col sm:flex-row sm:items-center gap-3"><Avatar name={lawyer.name} /><div className="flex-1 min-w-0"><h3 className="font-bold text-navy-700 truncate">{lawyer.name}</h3>{lawyer.cases?.[0]?.evidence && <p className="text-xs mt-1 text-navy-700">{t("legalSearchOutput.evidence")} - {lawyer.cases[0].cnr} - {lawyer.cases[0].evidence}</p>}{lawyer.about && <p className="text-xs text-gray-600 line-clamp-2">{lawyer.about}</p>}<p className="text-sm text-gray-500 mt-1">{lawyer.courts?.[0] || t("citizen.lawyerSearchPage.courtUnavailable")}</p><p className="text-xs text-gray-400 mt-1 flex gap-1"><MapPin size={12} />{lawyer.locations?.join(", ") || t("citizen.lawyerSearchPage.locationUnavailable")}</p></div><p className="text-sm text-gray-600 shrink-0"><b>{lawyer.relatedCaseCount || 0}</b> {t("citizen.lawyerSearchPage.relatedCases")}</p><button type="button" className="btn-outline px-4 py-2 rounded-xl text-sm" onClick={() => go(`/find-lawyer/${encodeURIComponent(lawyer.id)}`, { state: { returnTo } })}>{t("citizen.lawyerSearchPage.viewProfile")} <ArrowRight size={14} /></button></article>; }
 function Pages({ meta, load, t }) { const last = Math.max(1, Math.ceil((meta.total || 0) / (meta.pageSize || 10))); if (last < 2) return null; const pages = [...new Set([1, meta.page - 1, meta.page, meta.page + 1, last].filter((item) => item > 0 && item <= last))].sort((a, b) => a - b); return <nav className="flex flex-wrap justify-center gap-1" aria-label={t("citizen.lawyerSearchPage.pagination")}><button className="btn-outline px-3 py-2 rounded-lg text-sm disabled:opacity-40" disabled={meta.page <= 1} onClick={() => load(meta.page - 1)}>{t("citizen.lawyerSearchPage.previous")}</button>{pages.map((page, index) => <span key={page}>{index > 0 && page - pages[index - 1] > 1 ? <span className="px-2 text-gray-400">...</span> : null}<button className={`px-3 py-2 rounded-lg text-sm ${page === meta.page ? "bg-navy-600 text-white" : "btn-outline"}`} onClick={() => load(page)} aria-current={page === meta.page ? "page" : undefined}>{page}</button></span>)}<button className="btn-outline px-3 py-2 rounded-lg text-sm disabled:opacity-40" disabled={!meta.hasNextPage && meta.page >= last} onClick={() => load(meta.page + 1)}>{t("citizen.lawyerSearchPage.next")}</button></nav>; }
 
 export default function FindLawyerPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [form, setForm] = useState({ legal_issue: "", advocate_name: "", state: "", district: "", practice_area: "" });
   const [filters, setFilters] = useState({ state: "", court: "", case_type: "", case_status: "", sort: "relevant" });
   const [results, setResults] = useState([]); const [meta, setMeta] = useState({ page: 1, pageSize: 10, total: 0, hasNextPage: false }); const [searched, setSearched] = useState(false); const [loading, setLoading] = useState(false); const [error, setError] = useState("");
   const location = useLocation();
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
-  const search = async (page = 1) => { setLoading(true); setError(""); setResults([]); try { const response = await searchCitizenLawyers({ ...form, page, page_size: 10 }); setResults(response.data.results || []); setMeta(response.data); setSearched(true); } catch { setError(t("citizen.lawyerSearchPage.loadFailed")); setSearched(true); } finally { setLoading(false); } };
-  const shown = useMemo(() => results.filter((lawyer) => (!filters.state || lawyer.state === filters.state) && (!filters.court || lawyer.courts?.some((court) => court.toLowerCase().includes(filters.court.toLowerCase()))) && (!filters.case_type || lawyer.cases?.some((item) => item.caseType?.toLowerCase().includes(filters.case_type.toLowerCase()))) && (!filters.case_status || lawyer.cases?.some((item) => item.status?.toLowerCase().includes(filters.case_status.toLowerCase())))), [results, filters]);
-  const localizedOutput = useLocalizedOutput(shown, DISCOVERY_PROSE);
+  const request = useRef(0);
+  const search = async (page = 1, selected = filters) => {
+    const id = ++request.current;
+    setError("");
+    setSearched(true);
+    setResults([]);
+    if (!form.legal_issue.trim() && !form.advocate_name.trim()) {
+      setError("legalSearchOutput.clarify");
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await searchCitizenLawyers({ ...form, ...selected, locale: i18n.language.slice(0, 2), page, page_size: 10 });
+      if (id !== request.current) return;
+      if (response.data.status === "clarify") setError("legalSearchOutput.clarify");
+      setResults(response.data.results || []);
+      setMeta(response.data);
+    } catch (err) {
+      if (id === request.current) setError(err.response?.data?.detail === "modelUnavailable"
+        ? "legalSearchOutput.modelUnavailable" : "legalSearchOutput.sourceUnavailable");
+    } finally {
+      if (id === request.current) setLoading(false);
+    }
+  };
+  const shown = results;
+  const records = !shown.length && meta.relatedCases?.length ? meta.relatedCases : null;
+  const localizedOutput = useLocalizedOutput(records || shown, DISCOVERY_PROSE);
   const returnTo = `${location.pathname}${location.search}`;
-  return <Shell t={t}><Header t={t} /><div className="text-xs text-gray-500"><Link to="/dashboard">{t("citizen.lawyerSearchPage.home")}</Link> / {t("citizen.lawyerSearchPage.title")}</div><form className="card p-4" onSubmit={(e) => { e.preventDefault(); search(1); }}><div className="flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" /><input className="input-field pl-11 py-3 text-base" value={form.legal_issue} onChange={(e) => update("legal_issue", e.target.value)} placeholder={t("citizen.lawyerSearchPage.searchPlaceholder")} /></div><button className="btn-primary px-6 py-3 rounded-xl" disabled={loading}>{loading ? t("citizen.lawyerSearchPage.searching") : t("citizen.lawyerSearchPage.search")}</button></div><p className="text-xs text-gray-400 mt-2">{t("citizen.lawyerSearchPage.searchHint")}</p></form><ErrorBox text={error} />{loading && <Loading />}{!loading && !searched && <div className="card p-10 text-center"><ShieldCheck size={32} className="mx-auto text-emerald-500 mb-3" /><h2 className="font-bold text-navy-700">{t("citizen.lawyerSearchPage.initialTitle")}</h2><p className="text-sm text-gray-500">{t("citizen.lawyerSearchPage.initialDescription")}</p></div>}{!loading && searched && !error && <div className="grid gap-5 lg:grid-cols-[220px_1fr]"><div><Filters filters={filters} t={t} onChange={(next) => { setFilters(next); search(1); }} /></div><section className="space-y-3"><div><h2 className="text-lg font-bold text-navy-700">{t("citizen.lawyerSearchPage.matchingTitle")}</h2><p className="text-sm text-gray-500">{t("citizen.lawyerSearchPage.resultCount", { shown: shown.length, total: meta.total || shown.length })}</p></div><OutputLanguageControl output={localizedOutput} />{shown.length ? localizedOutput.data.map((lawyer) => <Card key={lawyer.id} lawyer={lawyer} t={t} returnTo={returnTo} />) : <div className="card p-8 text-center"><FileText size={30} className="mx-auto text-gray-400 mb-3" /><h2 className="font-bold text-navy-700">{t("citizen.lawyerSearchPage.emptyResults")}</h2></div>}<Pages meta={meta} load={search} t={t} /></section></div>}</Shell>;
+  return <Shell t={t}><Header t={t} /><div className="text-xs text-gray-500"><Link to="/dashboard">{t("citizen.lawyerSearchPage.home")}</Link> / {t("citizen.lawyerSearchPage.title")}</div><form className="card p-4" onSubmit={(e) => { e.preventDefault(); search(1); }}><div className="flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" /><input className="input-field pl-11 py-3 text-base" value={form.legal_issue} onChange={(e) => update("legal_issue", e.target.value)} maxLength={300} placeholder={t("legalSearchOutput.issueField")} aria-label={t("legalSearchOutput.issueField")} /></div><input className="input-field sm:max-w-xs" value={form.advocate_name} maxLength={160} onChange={(e) => update("advocate_name", e.target.value)} placeholder={t("legalSearchOutput.advocateName")} aria-label={t("legalSearchOutput.advocateName")} /><button className="btn-primary px-6 py-3 rounded-xl" disabled={loading}>{loading ? t("citizen.lawyerSearchPage.searching") : t("citizen.lawyerSearchPage.search")}</button></div><p className="text-xs text-gray-400 mt-2">{t("citizen.lawyerSearchPage.searchHint")}</p></form><ErrorBox text={error && t(error)} />{loading && <Loading />}{!loading && !searched && <div className="card p-10 text-center"><ShieldCheck size={32} className="mx-auto text-emerald-500 mb-3" /><h2 className="font-bold text-navy-700">{t("citizen.lawyerSearchPage.initialTitle")}</h2><p className="text-sm text-gray-500">{t("citizen.lawyerSearchPage.initialDescription")}</p></div>}{!loading && searched && !error && <div className="grid gap-5 lg:grid-cols-[220px_1fr]"><div><Filters filters={filters} t={t} onChange={(next) => { setFilters(next); search(1, next); }} /></div><section className="space-y-3">
+    {meta.searchTranslation && <p className="text-sm">{t("legalSearchOutput.alsoSearched")} <strong lang="en">{meta.searchTranslation}</strong></p>}
+    {meta.warning && <p role="status">{t("legalSearchOutput." + meta.warning)}</p>}
+    <h2 className="text-lg font-bold text-navy-700">
+      {t(records ? "legalSearchOutput.courtRecords" : "citizen.lawyerSearchPage.matchingTitle")}
+    </h2>
+    <OutputLanguageControl output={localizedOutput} />
+    {records ? <>
+      <p className="text-sm text-amber-900 bg-amber-50 rounded-lg p-3">{t("legalSearchOutput.identityLimit")}</p>
+      {localizedOutput.data.map(item => <article key={item.cnr} className="card p-4">
+        <h3 className="font-bold">{item.display_court || item.court || item.cnr}</h3>
+        <p className="text-xs text-gray-600">{[item.cnr, item.caseType, item.status].filter(Boolean).join(" / ")}</p>
+        <p className="text-sm my-2">{item.evidence}</p>
+        <p className="text-sm"><b>{t("legalSearchOutput.recordNames")}</b> {item.advocates.join(", ")}</p>
+        <Link className="text-sm underline" to={"/find-lawyer/case/" + encodeURIComponent(item.cnr)}>{t("citizen.lawyerSearchPage.viewCase")}</Link>
+      </article>)}
+    </> : shown.length ? <>
+      <p className="text-sm text-gray-500">{t("citizen.lawyerSearchPage.resultCount", { shown: shown.length, total: meta.total || shown.length })}</p>
+      {localizedOutput.data.map(lawyer => <Card key={lawyer.id} lawyer={lawyer} t={t} returnTo={returnTo} />)}
+      <Pages meta={meta} load={search} t={t} />
+    </> : !meta.warning && <div className="card p-8 text-center">
+      <FileText size={30} className="mx-auto text-gray-400 mb-3" />
+      <p>{meta.checkedCases ? t("legalSearchOutput.checkedCases", { count: meta.checkedCases }) : t("legalSearchOutput.noAdvocates")}</p>
+    </div>}
+  </section></div>}</Shell>;
 }
 
 function CaseCard({ item, onOpen, t }) {
-  const caseTitle = item.title || [item.petitioners, item.respondents].filter(Boolean).join(` ${t(`citizen.lawyerSearchPage.caseVersus`)} `) || t(`citizen.lawyerSearchPage.caseTitleUnavailable`);
+  const caseTitle = item.display_title || item.title || [item.petitioners, item.respondents].filter(Boolean).join(` ${t(`citizen.lawyerSearchPage.caseVersus`)} `) || t(`citizen.lawyerSearchPage.caseTitleUnavailable`);
   return (
     <button type="button" onClick={onOpen} className="card p-4 text-left w-full hover:border-gold-400">
       <h3 className="font-semibold text-navy-700">{caseTitle}</h3>
-      <p className="text-xs text-gray-500 mt-1">{item.court || t(`citizen.lawyerSearchPage.courtUnavailable`)} · {item.caseType || t(`citizen.lawyerSearchPage.caseTypeUnavailable`)}</p>
+      <p className="text-xs text-gray-500 mt-1">{item.display_court || item.court || t(`citizen.lawyerSearchPage.courtUnavailable`)} · {item.caseType || t(`citizen.lawyerSearchPage.caseTypeUnavailable`)}</p>
       <p className="text-xs text-gray-500 mt-3">{t(`citizen.lawyerSearchPage.cnr`)}: {item.cnr || t(`citizen.lawyerSearchPage.notAvailable`)} · {item.status || t(`citizen.lawyerSearchPage.statusUnavailable`)}</p>
       <span className="text-xs text-navy-600 mt-2 inline-block">{t(`citizen.lawyerSearchPage.viewCase`)} <ArrowRight size={13} className="inline" /></span>
     </button>
@@ -159,7 +208,7 @@ export function LawyerCaseDetailPage() {
   if (error) return <Shell t={t}><ErrorBox text={t(error)} /></Shell>;
   if (!item) return <Shell t={t}><Loading /></Shell>;
 
-  const caseTitle = item.title || [item.petitioners, item.respondents].filter(Boolean).join(` ${t(`citizen.lawyerSearchPage.caseVersus`)} `) || t(`citizen.lawyerSearchPage.caseDetails`);
+  const caseTitle = item.display_title || item.title || [item.petitioners, item.respondents].filter(Boolean).join(` ${t(`citizen.lawyerSearchPage.caseVersus`)} `) || t(`citizen.lawyerSearchPage.caseDetails`);
   const fields = [
     [`courtLabel`, item.court], [`caseTypeLabel`, item.caseType], [`caseNumber`, item.caseNumber],
     [`filingNumber`, item.filingNumber], [`cnr`, item.cnr], [`status`, item.status],
@@ -169,7 +218,7 @@ export function LawyerCaseDetailPage() {
 
   return (
     <Shell t={t}>
-      <button className="btn-outline px-3 py-2 rounded-lg text-sm" onClick={back}><ArrowLeft size={14} className="inline" /> {t(`citizen.lawyerSearchPage.backToProfile`, { name: location.state?.lawyerName || t(`citizen.lawyerSearchPage.lawyerProfile`) })}</button>
+      <button className="btn-outline px-3 py-2 rounded-lg text-sm" onClick={back}><ArrowLeft size={14} className="inline" /> {!location.state?.lawyerName ? t("citizen.lawyerSearchPage.title") : t(`citizen.lawyerSearchPage.backToProfile`, { name: location.state?.lawyerName || t(`citizen.lawyerSearchPage.lawyerProfile`) })}</button>
       <div className="text-xs text-gray-500"><Link to={`/dashboard`}>{t(`citizen.lawyerSearchPage.home`)}</Link> / <Link to={location.state?.returnTo || `/find-lawyer`}>{t(`citizen.lawyerSearchPage.title`)}</Link> / {location.state?.lawyerName ? <><Link to={location.state.profilePath}>{location.state.lawyerName}</Link> / </> : null}{t(`citizen.lawyerSearchPage.caseDetails`)}</div>
       <OutputLanguageControl output={localizedOutput} />
       <section className="card p-5">

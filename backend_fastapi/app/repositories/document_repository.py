@@ -5,8 +5,28 @@ from app.models.multilingual_index import MultilingualIndex
 from app.models.processing_job import ProcessingJob
 
 
+def official_source():
+    """Shared collection includes API ingestion and legacy Indian Kanoon imports only."""
+    return (
+        ((LegalDocument.source == "indian_kanoon") & LegalDocument.external_id.isnot(None)
+         & (LegalDocument.external_id != ""))
+        | (LegalDocument.uploaded_by.is_(None) & (
+            LegalDocument.source.startswith("https://indiankanoon.org/doc/")
+            | LegalDocument.source.startswith("https://www.indiankanoon.org/doc/")
+        ))
+    )
+
+
+def official_documents(db: Session):
+    return db.query(LegalDocument).filter(official_source())
+
+
+def get_official_by_id(db: Session, doc_id: int) -> LegalDocument | None:
+    return official_documents(db).filter(LegalDocument.id == doc_id).first()
+
+
 def get_all(db: Session) -> list[LegalDocument]:
-    return db.query(LegalDocument).all()
+    return official_documents(db).all()
 
 
 def get_by_id(db: Session, doc_id: int) -> LegalDocument | None:
@@ -14,11 +34,11 @@ def get_by_id(db: Session, doc_id: int) -> LegalDocument | None:
 
 
 def get_by_category(db: Session, category: DocumentCategory) -> list[LegalDocument]:
-    return db.query(LegalDocument).filter(LegalDocument.category == category).all()
+    return official_documents(db).filter(LegalDocument.category == category).all()
 
 
 def count(db: Session) -> int:
-    return db.query(LegalDocument).count()
+    return official_documents(db).count()
 
 
 def exists_by_source_and_category(db: Session, source_file: str, category: DocumentCategory) -> bool:

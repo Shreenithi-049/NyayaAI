@@ -14,6 +14,19 @@ from app.services.translation_service import TranslationUnavailable
 
 
 class LegalTranslationTests(unittest.TestCase):
+    def test_numbered_heading_clauses_and_currency_are_literals(self):
+        parts = legal_parts("18. Orders\n(a) Pay ₹1,25,000.50; (b) retain records.", "en", "hi", load_glossary(), ())
+        self.assertEqual([value for infer, value in parts if not infer], ["18.", "(a)", "₹1,25,000.50", "(b)"])
+        self.assertEqual(legal_parts("Section 80GGC", "en", "hi", load_glossary(), ()),
+                         [(False, "Section 80GGC")])
+
+    def test_incomplete_batch_is_never_cached_as_source_text(self):
+        with patch("app.services.cached_translation_service.translation_service.translate_batch", return_value=[]):
+            with self.assertRaises(TranslationUnavailable):
+                translate_cached(self.engine, 1, ["A source passage."], "ta")
+        with Session(self.engine) as session:
+            self.assertEqual(session.scalars(select(TranslationCache)).all(), [])
+
     def setUp(self):
         self.engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
         TranslationCache.__table__.create(self.engine)

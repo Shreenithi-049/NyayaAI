@@ -20,9 +20,12 @@ from loguru import logger
 from sqlalchemy.orm import Session
 
 from app.models.legal_document import LegalDocument
+from app.repositories.document_repository import official_source
 from app.models.multilingual_index import MultilingualIndex
 from app.services.multilingual_embedding_service import multilingual_embedding_service
 from app.services.document_display_type import display_document_type
+from app.services.query_intelligence import understand, rank, expansions, words, evidence_terms
+from app.services.legal_document_presentation import clean_overview
 from app.services.multilingual_indexing_service import detect_language
 
 SUPPORTED_QUERY_LANGUAGES = {"en", "ta", "hi", "auto"}
@@ -48,6 +51,7 @@ class MultilingualSearchService:
         query_language: Optional[str] = "auto",
         document_language: Optional[str] = None,
         top_k: int = DEFAULT_TOP_K,
+        *, official_only: bool = False, plan=None, mini=None,
     ) -> dict[str, Any]:
         """
         Execute multilingual semantic search and return ranked unique documents.
@@ -73,6 +77,15 @@ class MultilingualSearchService:
         active_model = multilingual_embedding_service.model_name
         expected_dim = multilingual_embedding_service.expected_dim
 
+        if official_only and plan is None:
+            courts = [c for c, in db.query(LegalDocument.court).filter(official_source()).distinct()]
+            plan = understand(cleaned_query, courts)
+        info = {"query": cleaned_query, "query_language": resolved_query_lang,
+                "document_language_filter": document_language, "model_name": active_model,
+                "embedding_dim": expected_dim, "top_k": top_k}
+        if plan and plan.ambiguous:
+            return {**info, "total_results": 0, "results": [], "status": "clarify", "strategy": plan.strategy}
+
         # Generate query embedding exclusively with the multilingual model
         query_vector = multilingual_embedding_service.embed(cleaned_query)
         if not query_vector or len(query_vector) != expected_dim:
@@ -86,6 +99,20 @@ class MultilingualSearchService:
         if q_norm == 0.0 or not np.all(np.isfinite(q_arr)):
             raise RuntimeError("Query embedding vector is invalid or zero-norm.")
 
+        # Score independent clauses against the same streamed vectors. The original
+        # question remains the anchor, so one generic clause cannot dominate.
+        variants = []
+        if plan:
+            vocabulary = set()
+            if plan.strategy in ("semantic", "multiple"):
+                for title, description in db.query(LegalDocument.title, LegalDocument.description).filter(
+                        official_source()).yield_per(128):
+                    vocabulary.update(words(title))
+                    vocabulary.update(words((description or "")[:500]))
+            parts = list(plan.parts) + expansions(plan, vocabulary)
+            if parts:
+                variants = list(multilingual_embedding_service.embed_batch(parts))
+
         # Query only compatible multilingual embeddings (same model_name and embedding_dim)
         stmt = (
             db.query(MultilingualIndex.id, MultilingualIndex.document_id, MultilingualIndex.embedding_vector)
@@ -96,6 +123,8 @@ class MultilingualSearchService:
                 MultilingualIndex.embedding_vector.isnot(None),
             )
         )
+        if official_only:
+            stmt = stmt.filter(official_source())
         if document_language is not None:
             stmt = stmt.filter(MultilingualIndex.document_language == document_language)
 
@@ -110,11 +139,16 @@ class MultilingualSearchService:
             if similarity is None:
                 continue
 
+            if variants:
+                strongest = max(float(np.dot(v, d_arr) / max(1e-9, np.linalg.norm(v) * np.linalg.norm(d_arr))) for v in variants)
+                similarity = max(similarity, .55 * similarity + .45 * strongest)
             existing = best_by_doc.get(document_id)
             if existing is None or similarity > existing[0] or (similarity == existing[0] and chunk_id < existing[1]):
                 best_by_doc[document_id] = (similarity, chunk_id)
 
-        ranked = sorted(best_by_doc.items(), key=lambda item: (-item[1][0], item[0]))[:top_k]
+        ranked = sorted(best_by_doc.items(), key=lambda item: (-item[1][0], item[0]))
+        if not plan:
+            ranked = ranked[:top_k]
         results = []
         if ranked:
             selected = (
@@ -122,13 +156,23 @@ class MultilingualSearchService:
                 .join(LegalDocument, MultilingualIndex.document_id == LegalDocument.id)
                 .filter(MultilingualIndex.id.in_([chunk_id for _, (_, chunk_id) in ranked]))
             )
-            by_chunk = {chunk.id: (doc, chunk) for chunk, doc in selected}
+            scores = {chunk_id: score for _, (score, chunk_id) in ranked}
+            by_chunk = {chunk.id: _format_result(doc, chunk, scores[chunk.id], active_model)
+                        for chunk, doc in selected.yield_per(32)}
             results = [
-                _format_result(*by_chunk[chunk_id], score, active_model)
+                by_chunk[chunk_id]
                 for _, (score, chunk_id) in ranked if chunk_id in by_chunk
             ]
 
+        if plan:
+            results = rank(plan, results, top_k, mini)
+        for item in results:
+            item.pop("header", None)
         return {
+            "status": "found" if results else "insufficient",
+            "strategy": plan.strategy if plan else "semantic",
+            "issues": list(plan.parts) if plan else [],
+            "concepts": evidence_terms(results) if plan else [],
             "query": cleaned_query,
             "query_language": resolved_query_lang,
             "document_language_filter": document_language,
@@ -238,11 +282,16 @@ def _format_result(
     raw_score: float,
     model_name: str,
 ) -> dict[str, Any]:
-    snippet = (idx_row.chunk_text or doc.summary or doc.description or "").strip()
+    summary = clean_overview(doc.summary, doc.title)
+    snippet = (clean_overview(idx_row.chunk_text, doc.title)
+               or clean_overview(doc.description, doc.title) or summary or "")
     if len(snippet) > _SNIPPET_MAX_CHARS:
-        snippet = snippet[:_SNIPPET_MAX_CHARS].rstrip() + "..."
+        prefix = snippet[:_SNIPPET_MAX_CHARS]
+        boundary = max(prefix.rfind(";"), prefix.rfind(". "), prefix.rfind("।"))
+        snippet = (prefix[:boundary + 1] if boundary > 160 else prefix.rsplit(None, 1)[0]).rstrip() + "..."
 
     return {
+        "header": (doc.judgment_text or doc.extracted_text or "")[:1400],
         "document_id": doc.id,
         "doc_id": doc.external_id or f"local-{doc.id}",
         "external_id": doc.external_id,
@@ -265,6 +314,7 @@ def _format_result(
         "source_url": _resolve_source_url(doc),
         "matched_chunk_index": idx_row.chunk_index,
         "matched_snippet": snippet or None,
+        "summary": summary if summary != snippet else None,
         "model_name": model_name,
     }
 

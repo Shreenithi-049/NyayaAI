@@ -22,7 +22,7 @@ export const LAWYER_REPORT_PROSE = [
   "different_legal_position", "distinguishing_facts", "similar_facts", "similarity_explanation",
   "why_relevant", "why_supports", "why_this_result", "favorability_reason", "strong_points",
   "weak_points", "risk_factors", "legal_principle_extraction", "factual_background",
-  "key_issues", "recommended_strategy", "explanation",
+  "related_concepts", "key_issues", "recommended_strategy", "explanation",
 ];
 
 export const JUDICIAL_REPORT_PROSE = [
@@ -36,4 +36,4 @@ export const JUDICIAL_REPORT_PROSE = [
 ];
 
 export const DRAFT_PROSE = ["heading", "content", "prayer", "verification", "signature_fields", "disclaimer", "summary"];
-export const DISCOVERY_PROSE = ["description", "about", "bio", "summary", "remarks", "practiceAreas", "caseType", "status", "category"];
+export const DISCOVERY_PROSE = ["display_title", "display_court", "courts", "evidence", "description", "about", "bio", "summary", "remarks", "practiceAreas", "caseType", "status", "category"];

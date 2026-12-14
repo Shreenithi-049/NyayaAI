@@ -41,7 +41,7 @@ function JudgmentSelector({
   const [showOriginal, setShowOriginal] = useState(false);
   const { language } = useLanguage();
   const displayed = useMemo(() => judgment ? [judgment] : searchResults, [judgment, searchResults]);
-  const { rows, canTranslate } = useSearchResultTranslation(displayed, language,
+  const { rows, canTranslate, retry } = useSearchResultTranslation(displayed, language,
     !showOriginal && (showResults || Boolean(judgment)), true);
 
   useEffect(() => {
@@ -92,6 +92,10 @@ function JudgmentSelector({
       {canTranslate && (showResults || judgment) && (
         <div className="mb-3">
           <SearchTranslationControls showOriginal={showOriginal} setShowOriginal={setShowOriginal} t={t} />
+          {rows.some((row) => row.status === "unavailable") &&
+            <button type="button" className="text-xs underline" onClick={retry}>{t("legalSearchOutput.retry")}</button>}
+          {rows.some((row) => row.title || row.court) &&
+            <p className="text-xs text-gray-500">{t("documentReader.unofficial")}</p>}
         </div>
       )}
       {!judgment ? (
@@ -123,7 +127,7 @@ function JudgmentSelector({
                   <div className="flex items-center gap-2 mt-1">
                     {result.court && (
                       <span className="flex items-center gap-1 text-xs text-gray-500">
-                        <Building2 size={10} /> {result.court}
+                        <Building2 size={10} /> {rows[idx].court || result.court}
                       </span>
                     )}
                     {result.year && (
@@ -151,7 +155,7 @@ function JudgmentSelector({
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 {judgment.court && (
                   <span className="flex items-center gap-1 text-xs text-gray-600 bg-white px-2 py-1 rounded-lg">
-                    <Building2 size={10} /> {judgment.court}
+                    <Building2 size={10} /> {rows[0].court || judgment.court}
                   </span>
                 )}
                 {judgment.year && (

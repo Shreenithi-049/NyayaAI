@@ -48,6 +48,8 @@ class MultilingualSearchResultItem(BaseModel):
     """Single result item in multilingual search response."""
     model_config = ConfigDict(protected_namespaces=())
 
+    match_kind: Optional[str] = None
+    retrieval_score: Optional[float] = None
     document_id: int = Field(..., description="Internal database ID of the legal document.")
     doc_id: str = Field(..., description="External reference ID (e.g., Indian Kanoon tid or 'local-N').")
     external_id: Optional[str] = Field(None, description="External system identifier if available.")
@@ -68,6 +70,7 @@ class MultilingualSearchResultItem(BaseModel):
     source_url: Optional[str] = Field(None, description="URL to view the document online.")
     matched_chunk_index: int = Field(..., description="Index of the best-matching chunk within the document.")
     matched_snippet: Optional[str] = Field(None, description="Text excerpt from the best-matching chunk.")
+    summary: Optional[str] = None
     model_name: str = Field(..., description="Embedding model used: 'BAAI/bge-m3'.")
 
 
@@ -75,6 +78,10 @@ class MultilingualSearchResponse(BaseModel):
     """Response schema for multilingual semantic search."""
     model_config = ConfigDict(protected_namespaces=())
 
+    status: str = "found"
+    strategy: str = "semantic"
+    concepts: list[dict] = Field(default_factory=list)
+    issues: list[str] = Field(default_factory=list)
     success: bool = Field(default=True, description="Indicates if the search completed successfully.")
     message: str = Field(..., description="Human-readable status message.")
     query: str = Field(..., description="The original search query.")

@@ -1,0 +1,140 @@
+[
+ [
+  "speech",
+  "en",
+  "Can the government stop me from expressing my opinion?",
+  "speech|expression"
+ ],
+ [
+  "speech",
+  "ta",
+  "என் கருத்தைச் சொல்ல அரசு தடை விதிக்க முடியுமா?",
+  "speech|expression"
+ ],
+ [
+  "speech",
+  "hi",
+  "क्या सरकार मुझे अपनी राय रखने से रोक सकती है?",
+  "speech|expression"
+ ],
+ [
+  "speech",
+  "Tanglish",
+  "en karuthai solla arasu thadai podalama",
+  "speech|expression"
+ ],
+ [
+  "speech",
+  "Hinglish",
+  "kya sarkar mujhe bolne se rok sakti hai",
+  "speech|expression"
+ ],
+ [
+  "speech",
+  "mixed",
+  "பேச்சு freedom மற்றும் expression உரிமை",
+  "speech|expression"
+ ],
+ [
+  "privacy",
+  "en",
+  "right to privaccy",
+  "privac"
+ ],
+ [
+  "privacy",
+  "hi",
+  "निजता का अधिकार",
+  "privac"
+ ],
+ [
+  "constitutional",
+  "en",
+  "Maneka Gandhi versus Union of India",
+  "maneka gandhi"
+ ],
+ [
+  "constitutional",
+  "en",
+  "Article 21 of the Constitution of India",
+  "article 21\\b"
+ ],
+ [
+  "constitutional",
+  "hi",
+  "अनुच्छेद 14",
+  "article 14\\b"
+ ],
+ [
+  "constitutional",
+  "en",
+  "AIR 1978 SC 597",
+  "maneka gandhi"
+ ],
+ [
+  "employment",
+  "en",
+  "My employer stopped paying wages and disclosed my medical history",
+  "wage|salary|medical history"
+ ],
+ [
+  "tax",
+  "ta",
+  "வருமான வரி மேல்முறையீடு",
+  "income.tax"
+ ],
+ [
+  "environment",
+  "en",
+  "public trust doctrine for coastal wetlands",
+  "wetland|public trust|coastal"
+ ],
+ [
+  "arbitration",
+  "en",
+  "kompetenz kompetenz",
+  "kompetenz|competence.competence"
+ ],
+ [
+  "family",
+  "Tanglish",
+  "kuzhanthai custody yaaruku kidaikkum",
+  "custody|guardianship"
+ ],
+ [
+  "family",
+  "Hinglish",
+  "bacche ki custody kaise milegi",
+  "custody|guardianship"
+ ],
+ [
+  "finance",
+  "mixed",
+  "बैंक ने गलत EMI काटी",
+  "instalment|\\bemi\\b|deduct"
+ ],
+ [
+  "unclear",
+  "en",
+  "legal help",
+  "clarify"
+ ],
+ [
+  "unknown",
+  "en",
+  "Case No. 99778866 of 1872",
+  "insufficient"
+ ],
+ [
+  "unknown",
+  "en",
+  "mineral concession for a crater on Neptune",
+  "insufficient"
+ ],
+ [
+  "unknown",
+  "en",
+  "AIR 2099 SC 123456",
+  "insufficient"
+ ]
+]

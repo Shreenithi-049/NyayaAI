@@ -290,7 +290,7 @@ class JudgmentComparisonService:
 
     @staticmethod
     def _source_citation(judgment) -> Dict[str, Any]:
-        return {"case_name": judgment.case_name or judgment.title, "paragraph_number": 1, "indian_kanoon_id": judgment.external_id, "link": judgment.document_url}
+        return {"case_name": judgment.case_name or judgment.title, "paragraph_number": None, "indian_kanoon_id": judgment.external_id, "link": judgment.document_url}
     
     def _generate_chunk_embeddings(self, chunks: List[Dict]) -> List[List[float]]:
         """Generate embeddings for chunks."""
@@ -308,8 +308,9 @@ class JudgmentComparisonService:
         if judgment:
             return judgment
         try:
+            from app.repositories.document_repository import official_documents
             from app.models.legal_document import LegalDocument
-            return db.query(LegalDocument).filter(LegalDocument.id == int(judgment_id)).first()
+            return official_documents(db).filter(LegalDocument.id == int(judgment_id)).first()
         except (TypeError, ValueError):
             return None
     

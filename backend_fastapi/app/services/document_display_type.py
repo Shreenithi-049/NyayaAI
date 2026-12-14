@@ -8,6 +8,8 @@ _PROVISION = re.compile(
     re.IGNORECASE,
 )
 _HEADING_TYPES = (
+    (r"^(?:civil |criminal |regular |second )*appeal\b", "appeal"),
+    (r"^(?:interim |final |court )?order(?:$|\s+(?:dated|in|on)\b)", "order"),
     (r"^(?:first information report|f\.?i\.?r\.?)\b", "fir"),
     (r"^(?:writ |bail |review )?petition\b", "petition"),
     (r"^(?:contract|agreement|lease deed|sale deed|memorandum of understanding)\b", "contract"),
@@ -25,6 +27,8 @@ def display_document_type(title, category=None, document_type=None, court=None):
     refined = (document_type or "").casefold()
     if _PROVISION.match(title):
         return "statutory_provision"
+    if not _CAPTION.search(title) and _ACT.search(title):
+        return "act"
     if category == "act":
         return "act"
     # A title beginning with a pleading or FIR label can still be a court decision.
@@ -37,8 +41,6 @@ def display_document_type(title, category=None, document_type=None, court=None):
             return label
     if _CAPTION.search(title):
         return "judgment"
-    if _ACT.search(title):
-        return "act"
     if category == "landmark_case":
         return "judgment"
     if category == "judgment" and re.search(r"\bcourt\b|\btribunal\b", court or "", re.IGNORECASE):

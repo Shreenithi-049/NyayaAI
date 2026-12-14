@@ -1,19 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { queueTextTranslation, translateResultText } from "../services/researchService";
 import { resultLanguage } from "../utils/resultLanguage";
-
-function preview(value) {
-  if (value.length <= 500) return value;
-  const clipped = value.slice(0, 500);
-  const boundary = clipped.lastIndexOf(" ");
-  return `${clipped.slice(0, boundary > 350 ? boundary : 500)}…`;
-}
+import { splitReaderText } from "../utils/documentReader";
 
 function planFor(item, language, titleOnly) {
   const recommendation = ["unclassified", "judgment", "order", "appeal"].includes(item.display_document_type)
     || !item.display_document_type ? item.decision_support?.recommendation : null;
   const description = item.description || item.matched_snippet;
-  const candidates = titleOnly ? { title: item.title } : {
+  const candidates = titleOnly ? { title: item.title, court: item.court } : {
     title: item.title,
     court: item.court,
     description,
@@ -29,14 +23,14 @@ function planFor(item, language, titleOnly) {
   }
   const protectedTerms = [...new Set(metadata
     .filter((value) => typeof value === "string" && value.trim() && value.trim().length <= 300)
-    .map((value) => value.trim()))].sort();
+    .map((value) => value.trim()))].sort().slice(0, 40);
   const fields = Object.entries(candidates)
-    .filter(([, value]) => typeof value === "string" && value.trim()
-      && !protectedTerms.includes(value.trim()) && resultLanguage(value) !== language)
-    .map(([name, value]) => [name, name === "title" ? value.slice(0, 4000) : preview(value)]);
-  if (!fields.length) return null;
-  const texts = [...new Set(fields.map(([, value]) => value))];
-  return { fields, texts, protectedTerms, key: JSON.stringify([language, texts, protectedTerms]) };
+    .filter(([, value]) => typeof value === "string" && value.trim())
+    .map(([name, value]) => [name, splitReaderText(value, protectedTerms)]);
+  const texts = [...new Set(fields.flatMap(([, parts]) => parts.map((part) => part.trim()))
+    .filter((text) => /\p{L}/u.test(text) && !protectedTerms.includes(text) && resultLanguage(text) !== language))];
+  if (!texts.length) return null;
+  return { fields, texts, protectedTerms, key: JSON.stringify([language, fields, protectedTerms]) };
 }
 
 export function useSearchResultTranslation(items, language, enabled, titleOnly = false) {
@@ -55,15 +49,29 @@ export function useSearchResultTranslation(items, language, enabled, titleOnly =
       .filter((key) => Array.isArray(cache.current.get(key)))
       .map((key) => [key, cache.current.get(key)])));
 
+    async function translatePlan(plan) {
+      const values = [];
+      for (let i = 0; i < plan.texts.length; i += 3) {
+        const batch = await queueTextTranslation(() => wanted.current.has(plan.key)
+          ? translateResultText(plan.texts.slice(i, i + 3), language, plan.protectedTerms)
+          : null);
+        if (!batch) return null;
+        values.push(...batch);
+        if (current && values.length < plan.texts.length) {
+          const partial = values.slice();
+          setOutcomes((previous) => ({ ...previous, [plan.key]: partial }));
+        }
+      }
+      return values;
+    }
+
     async function run() {
       for (const plan of plans) {
         if (!current) break;
         if (!plan) continue;
         let entry = cache.current.get(plan.key);
         if (!entry) {
-          entry = queueTextTranslation(() => wanted.current.has(plan.key)
-            ? translateResultText(plan.texts, language, plan.protectedTerms)
-            : null);
+          entry = translatePlan(plan);
           cache.current.set(plan.key, entry);
         }
         try {
@@ -97,7 +105,12 @@ export function useSearchResultTranslation(items, language, enabled, titleOnly =
     const values = outcomes[plan.key];
     if (values === false) return { status: "unavailable" };
     if (!values) return { status: "loading" };
-    return Object.fromEntries(plan.fields.map(([key, text]) => [key, values[plan.texts.indexOf(text)]]));
+    const translated = new Map(values.map((value, index) => [plan.texts[index], value]));
+    const row = Object.fromEntries(plan.fields.map(([key, parts]) => [key, parts.map((part) =>
+      translated.has(part.trim()) ? part.replace(part.trim(), () => translated.get(part.trim())) : part
+    ).join("")]));
+    if (values.length < plan.texts.length) row.status = "loading";
+    return row;
   });
   return { rows, canTranslate: plans.some(Boolean), retry: () => setAttempt((value) => value + 1) };
 }

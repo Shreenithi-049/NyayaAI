@@ -27,6 +27,7 @@ function Loader({ loading, t }) {
 function JudgmentPicker({ label, value, onChange, t }) {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState([]);
+  const output = useLocalizedOutput(items, JUDICIAL_REPORT_PROSE);
 
   useEffect(() => {
     const timeoutId = setTimeout(() => {
@@ -44,8 +45,9 @@ function JudgmentPicker({ label, value, onChange, t }) {
       </div>
       <select className="input-field mt-3" value={value || ""} onChange={(event) => onChange(event.target.value)}>
         <option value="">{t("judge.ui.comparison.selectPlaceholder")}</option>
-        {items.map((item) => <option key={item.id} value={item.id}>{item.title} · {item.court || t("judge.ui.courtUnavailable")} · {item.year || ""}</option>)}
+        {output.data.map((item) => <option key={item.id} value={item.id}>{item.display_title || item.title} · {item.display_court || item.court || t("judge.ui.courtUnavailable")} · {item.year || ""}</option>)}
       </select>
+      <OutputLanguageControl output={output} />
     </div>
   );
 }
@@ -178,7 +180,7 @@ export function JudgePrecedentAnalysisPage() {
                 <span className="badge bg-gold-50 text-gold-700">{precedent.relevance_score}% {t("judge.ui.precedents.relevance")}</span>
               </div>
               <p className="text-sm text-navy-600 mt-3">{precedent.ratio}</p>
-              <div className="mt-3 text-xs font-semibold text-purple-700">{precedentLabel(t, precedent.binding_strength)} · {precedentLabel(t, precedent.citation_relationship)}</div>
+              <div className="mt-3 text-xs font-semibold text-purple-700">{precedentLabel(t, precedent.citation_relationship)}</div>
             </div>
           ))}</div> : <div className="card p-5 text-sm text-gray-500">{t("judge.ui.precedents.noPrecedents")}</div>}
           <div className="card p-5">

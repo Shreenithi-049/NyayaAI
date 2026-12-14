@@ -26,7 +26,7 @@ from app.services.windows_translation_worker import windows_translation_worker
 
 translation_service = windows_translation_worker if sys.platform == "win32" else local_translation_service
 
-_CACHE_FORMAT = "legal-spans-v3"
+_CACHE_FORMAT = "legal-spans-v6"
 _WORKER = ThreadPoolExecutor(max_workers=1, thread_name_prefix="translation")
 _INFLIGHT = {}
 _INFLIGHT_LOCK = Lock()
@@ -79,6 +79,8 @@ def _translate_misses(pending, texts, sources, target, glossary, protected_terms
             check_deadline(deadline)
             batch = bodies[start:start + 3]
             translated = translation_service.translate_batch(batch, target, source, deadline=deadline)
+            if len(translated) != len(batch) or any(not item.strip() for item in translated):
+                raise TranslationUnavailable("Incomplete translation batch.")
             for body, output in zip(batch, translated):
                 for plan, position, leading, trailing in locations[body]:
                     plan[position] = leading + output + trailing

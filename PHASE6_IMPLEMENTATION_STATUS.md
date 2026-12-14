@@ -1,6 +1,6 @@
 # Phase 6 — Multilingual output integration
 
-**Progress: 7/8 stages complete.** Stage 6.8 evaluation has run. Concurrent search and translation passed the Windows smoke test after the incident fix. Live dashboard acceptance remains open.
+**Acceptance remains open.** See the [December 13 correction report](PHASE6_CORRECTION_REPORT.md) for the latest implementation, browser checks, repository policy and limitations. Earlier stage labels below describe the previous implementation.
 
 | Stage | State | Exit criterion |
 |---|---|---|

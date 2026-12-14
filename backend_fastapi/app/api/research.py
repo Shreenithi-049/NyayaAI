@@ -2,6 +2,7 @@ import json
 import os
 import sys
 import logging
+import re
 
 from fastapi import APIRouter, Depends, BackgroundTasks, HTTPException, status
 from fastapi.responses import FileResponse, JSONResponse
@@ -12,8 +13,10 @@ from app.middleware.auth import get_current_user
 from app.models.legal_document import LegalDocument, DocumentCategory
 from app.repositories import document_repository
 from app.services.document_display_type import display_document_type
+from app.services.query_intelligence import understand, score, normalize, evidence_terms
+from app.services.multilingual_embedding_service import multilingual_embedding_service
 from app.services.legal_document_presentation import (
-    COURT_TYPES, STATUTORY_TYPES, document_text, is_generated_copy, legal_references,
+    COURT_TYPES, STATUTORY_TYPES, clean_overview, document_text, fact_excerpt, legal_references,
 )
 from app.services.semantic_search_service import semantic_search_service
 from app.services.decision_support_service import decision_support_service
@@ -63,20 +66,64 @@ def search_cases(
       original_query  — the raw user input before transliteration (preserved for display).
       query_language  — detected language code ("en", "ta", "hi") for downstream use.
     """
-    local_results = semantic_search_service.search(db, query, top_k=10)
-    ik_raw        = indian_kanoon_service.search_judgments(query)
-
+    if not query.strip() or len(query) > 4000:
+        raise HTTPException(status_code=422, detail="Provide a query of 1 to 4000 characters.")
+    try:
+        local = semantic_search_service.retrieve(db, query, top_k=10)
+    except (RuntimeError, OSError, MemoryError):
+        local = {"results": [], "status": "modelUnavailable"}
+    if local["status"] == "clarify":
+        return {"success": True, "query": query, **local}
+    plan = understand(query, [c for c, in document_repository.official_documents(db)
+                              .with_entities(LegalDocument.court).distinct()])
+    warnings = ["modelUnavailable"] if local["status"] == "modelUnavailable" else []
+    try:
+        ik_raw = indian_kanoon_service.search_judgments(query, report_failure=True)
+    except indian_kanoon_service.SourceUnavailable:
+        ik_raw = []
+        warnings.append("sourceUnavailable")
+    accepted = []
+    remote = []
     if ik_raw:
-        background_tasks.add_task(_ingest_ik_results, ik_raw)
-
-    ik_results = [_ik_to_result(r) for r in ik_raw]
-    combined   = _merge_and_deduplicate(local_results, ik_results)
+        hits = [_ik_to_result(row) for row in ik_raw[:15]]
+        similarities = [0.] * len(hits)
+        try:
+            vectors = multilingual_embedding_service.embed_batch(
+                [query] + [normalize(f"{r['title']} {r['description']}")[:650] for r in hits])
+            similarities = vectors[1:] @ vectors[0]
+        except (RuntimeError, ValueError, MemoryError, OSError):
+            warnings.append("modelUnavailable")
+        for raw, row, similarity in zip(ik_raw, hits, similarities):
+            row["display_document_type"] = display_document_type(row["title"], row["category"], court=row["court"])
+            match = score(plan, row, float(similarity))
+            if match and row["doc_id"].isdigit():
+                accepted.append(raw)
+                remote.append({**row, "match_kind": match[1], "retrieval_score": match[0],
+                               "similarity": round(float(similarity) * 100, 2)})
+    if accepted:
+        background_tasks.add_task(_ingest_ik_results, accepted)
+    combined = []
+    seen = set()
+    candidates = sorted(local["results"] + remote, key=lambda r: -r["retrieval_score"])
+    for row in candidates:
+        key = normalize(row["title"])
+        url = row.get("source_url") or row.get("document_url")
+        if key in seen or (url and url in seen):
+            continue
+        seen.update((key, url))
+        combined.append(row)
+        if len(combined) == 15:
+            break
 
     for result in combined:
+        for field in ("description", "summary"):
+            result[field] = clean_overview(result.get(field), result.get("title"))
         result["display_document_type"] = display_document_type(
             result.get("title"), result.get("category"), result.get("document_type"), result.get("court"),
         )
-    response = {"success": True, "query": query, "results": combined}
+    response = {"success": True, "query": query, "results": combined, "warnings": sorted(set(warnings)),
+                "status": "found" if combined else (warnings[0] if warnings else "insufficient"),
+                "strategy": plan.strategy, "issues": list(plan.parts), "concepts": evidence_terms(combined)}
     if original_query and original_query != query:
         response["original_query"] = original_query
     if query_language:
@@ -336,6 +383,8 @@ def add_to_repository(
       4. Generate summary + embedding.
       5. Save / update in legal_documents.
     """
+    if not external_id.isascii() or not external_id.isdigit():
+        raise HTTPException(status_code=400, detail="An Indian Kanoon document ID is required.")
     # Already fully ingested with text and embedding?
     existing = document_repository.get_by_external_id(db, external_id)
     if existing and existing.embedding and existing.case_facts:
@@ -432,7 +481,7 @@ def add_to_repository(
             arguments=processed["arguments"],
             court_reasoning=processed["court_reasoning"],
             final_decision=processed["final_decision"],
-            uploaded_by=current_user.email,
+            uploaded_by="indian_kanoon",
         )
         saved = document_repository.create_document(db, doc)
         # Multilingual index for newly created document
@@ -475,7 +524,7 @@ def _ingest_ik_results(ik_raw: list[dict]) -> None:
 def _ik_to_result(r: dict) -> dict:
     return {
         "id":           None,
-        "title":        r.get("title", ""),
+        "title":        re.sub(r"<[^>]+>", "", r.get("title", "")),
         "category":     "JUDGMENT",
         "year":         r.get("year"),
         "court":        r.get("court", ""),
@@ -487,21 +536,11 @@ def _ik_to_result(r: dict) -> dict:
         "source":       "indian_kanoon",
         "document_url": r.get("document_url", ""),
         "doc_id":       r.get("doc_id", ""),
-        "decision_support": {
-            "recommendation":    "Refer to the full judgment on Indian Kanoon.",
-            "precedent_strength": "MEDIUM",
-        },
+        "decision_support": None,
     }
 
 
-def _merge_and_deduplicate(local, ik, max_results=15):
-    seen = {_norm(r["title"]) for r in local}
-    unique_ik = [r for r in ik if _norm(r["title"]) not in seen]
-    return (local + unique_ik)[:max_results]
-
-
 def _norm(title: str) -> str:
-    import re
     return re.sub(r"[^a-z0-9 ]", "", title.lower()).strip()
 
 
@@ -512,8 +551,8 @@ def _is_local_case_key(case_key: str) -> bool:
 def _get_document_by_case_key(db: Session, case_key: str) -> LegalDocument | None:
     """Resolve either an Indian Kanoon external ID or a local-document route key."""
     if _is_local_case_key(case_key):
-        return document_repository.get_by_id(db, int(case_key[6:]))
-    return document_repository.get_by_external_id(db, case_key)
+        return document_repository.get_official_by_id(db, int(case_key[6:]))
+    return document_repository.official_documents(db).filter(LegalDocument.external_id == case_key).first()
 
 
 def _doc_to_detail(doc: LegalDocument) -> dict:
@@ -522,9 +561,19 @@ def _doc_to_detail(doc: LegalDocument) -> dict:
     text, text_kind = document_text(doc)
     references = legal_references(doc.title, text, doc.acts_sections)
     court_document = document_type in COURT_TYPES
-    summary = doc.summary if not is_generated_copy(doc.summary) else None
-    description = doc.description if not is_generated_copy(doc.description) else None
-    if document_type in STATUTORY_TYPES and description and text.startswith(description.strip()):
+    summary = clean_overview(doc.summary, doc.title)
+    description = clean_overview(doc.description, doc.title)
+    statutory_text = None
+    if document_type in STATUTORY_TYPES:
+        statutory_text = clean_overview(text, doc.title) or text
+        if description and statutory_text.startswith(description):
+            description = None
+        if summary and statutory_text.startswith(summary):
+            summary = None
+        # IK often concatenates lettered clauses. Preserve each literal label.
+        statutory_text = re.sub(r"(?<=;)[ \t]*(?=\([a-z]\))", "\n", statutory_text)
+        statutory_text = re.sub(r"(?m)^(\([a-z]\))(?=\w)", r"\1 ", statutory_text)
+    if summary == description:
         description = None
     return {
         "id":             doc.id,
@@ -540,10 +589,10 @@ def _doc_to_detail(doc: LegalDocument) -> dict:
         "summary":        summary,
         "judgment_text":  text,
         "text_kind":      text_kind,
-        "statutory_text": text if document_type in STATUTORY_TYPES else None,
+        "statutory_text": statutory_text,
         "legal_references": references,
         "acts_sections":  ", ".join(item["reference"] for item in references),
-        "case_facts":     doc.case_facts if court_document else None,
+        "case_facts":     fact_excerpt(doc.case_facts, text) if court_document else None,
         "legal_issues":   doc.legal_issues if court_document else None,
         "arguments":      doc.arguments if court_document else None,
         "court_reasoning":doc.court_reasoning if court_document else None,

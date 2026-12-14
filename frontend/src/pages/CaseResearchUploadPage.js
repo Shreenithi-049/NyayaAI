@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { searchDocumentType } from "../components/SearchTranslationControls";
 import OutputLanguageControl from "../components/OutputLanguageControl";
 import { useLocalizedOutput } from "../hooks/useLocalizedOutput";
-import { DOCUMENT_PROSE } from "../config/outputProse";
+import { DOCUMENT_DISPLAY_PROSE } from "../config/outputProse";
 import { uploadDocument } from "../services/documentService";
 import {
   Gavel, Upload, FileText, CheckCircle, AlertCircle,
@@ -32,7 +32,7 @@ function SimilarCaseCard({ item, t }) {
   return (
     <div className="card p-5 space-y-3">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold text-navy-600 text-sm leading-snug">{item.title}</h3>
+        <h3 className="font-semibold text-navy-600 text-sm leading-snug">{item.display_title || item.title}</h3>
         <span className={`badge text-xs shrink-0 ${badge}`}>{t("upload.caseResearch.match", { count: pct })}</span>
       </div>
       {item.category && (
@@ -61,7 +61,7 @@ export default function CaseResearchUploadPage() {
   const [error,   setError]   = useState("");
   const [success, setSuccess] = useState("");
   const [sourceOutput, setResult] = useState(null);
-  const localizedOutput = useLocalizedOutput(sourceOutput?.similar_cases, DOCUMENT_PROSE);
+  const localizedOutput = useLocalizedOutput(sourceOutput?.similar_cases, DOCUMENT_DISPLAY_PROSE);
   const similarCases = localizedOutput.data;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });

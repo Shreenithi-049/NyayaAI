@@ -18,8 +18,8 @@ function identifiers(source) {
       value.forEach((item) => visit(item, key));
     } else if (value && typeof value === "object") {
       Object.entries(value).forEach(([name, child]) => {
-        if (((name === "title" || name === "case_title") && value.display_title === child) || (name === "court" && value.display_court === child)) {
-          if ((name === "title" || name === "case_title") && typeof child === "string" && /\s+(?:vs?\.?|versus)\s+/i.test(child)) {
+        if (((name === "title" || name === "case_title" || name === "case_name") && value.display_title === child) || (name === "court" && value.display_court === child)) {
+          if ((name === "title" || name === "case_title" || name === "case_name") && typeof child === "string" && /\s+(?:vs?\.?|versus)\s+/i.test(child)) {
             child.replace(/\s+on\s+\d.*$/i, "").split(/\s+(?:vs?\.?|versus)\s+/i)
               .filter((part) => part && part.length <= 300).forEach((part) => terms.add(part));
           }
@@ -54,7 +54,7 @@ function withDisplayNames(value) {
   if (Array.isArray(value)) return value.map(withDisplayNames);
   if (!value || typeof value !== "object") return value;
   const object = Object.fromEntries(Object.entries(value).map(([key, child]) => [key, withDisplayNames(child)]));
-  const title = object.title || object.case_title;
+  const title = object.title || object.case_title || object.case_name;
   if (typeof title === "string" && object.display_title === undefined) object.display_title = title;
   if (typeof object.court === "string" && object.display_court === undefined) object.display_court = object.court;
   return object;
@@ -67,7 +67,7 @@ function planOutput(data, fields, language) {
   const candidates = new Set();
   const protectedSet = new Set(terms);
   mapProse(data, allowed, (text) => {
-    if (!/\p{L}/u.test(text) || protectedSet.has(text.trim()) || resultLanguage(text) === language) return text;
+    if (!/\p{L}/u.test(text) || protectedSet.has(text.trim())) return text;
     const chunks = splitReaderText(text, terms);
     plans.set(text, chunks);
     for (const chunk of chunks) {
@@ -76,11 +76,12 @@ function planOutput(data, fields, language) {
     }
     return text;
   });
-  return { allowed, plans, candidates: [...candidates], terms };
+  return { allowed, plans, candidates: [...candidates], pendingTexts: candidates, terms };
 }
 
-export function useLocalizedOutput(data, fields, enabled = true) {
-  const { language } = useLanguage();
+export function useLocalizedOutput(data, fields, enabled = true, target) {
+  const { language: locale } = useLanguage();
+  const language = target || locale;
   const displayData = useMemo(() => fields.includes("display_title") ? withDisplayNames(data) : data, [data, fields]);
   const plan = useMemo(() => planOutput(displayData, fields, language), [displayData, fields, language]);
   const [showOriginal, setShowOriginal] = useState(false);
@@ -103,8 +104,14 @@ export function useLocalizedOutput(data, fields, enabled = true) {
       publish();
       let failed = false;
       let consecutiveFailures = 0;
-      for (let index = 0; index < plan.candidates.length && runState.current; index += 3) {
-        const group = plan.candidates.slice(index, index + 3);
+      const groups = [];
+      for (let index = 0; index < plan.candidates.length;) {
+        const size = index === 0 && plan.allowed.has("statutory_text") ? 1 : 3;
+        groups.push(plan.candidates.slice(index, index + size));
+        index += size;
+      }
+      for (let index = 0; index < groups.length && runState.current; index += 1) {
+        const group = groups[index];
         try {
           await queueTextTranslation(async () => {
             if (!runState.current) return;
@@ -116,11 +123,17 @@ export function useLocalizedOutput(data, fields, enabled = true) {
           });
           consecutiveFailures = 0;
           publish(failed);
-        } catch {
+        } catch (error) {
+          // A single rejected segment must not discard its neighbours or
+          // prevent later sections from rendering. Bound retries on outages.
+          if (group.length > 1 && error.response?.status === 503 && !consecutiveFailures) {
+            groups.splice(index + 1, 0, ...group.map((text) => [text]));
+            continue;
+          }
           failed = true;
           publish(true);
           consecutiveFailures += 1;
-          if (consecutiveFailures >= 2) return;
+          if (consecutiveFailures >= 3 || !error.response || error.response.status === 504) return;
         }
       }
     }
@@ -140,9 +153,15 @@ export function useLocalizedOutput(data, fields, enabled = true) {
       return chunk.slice(0, chunk.length - chunk.trimStart().length)
         + values.get(body) + chunk.slice(chunk.trimEnd().length);
     }).join("");
-  }) : data;
+  }) : displayData;
 
   return {
+    fieldStatus(text) {
+      if (!active) return null;
+      const pending = plan.plans.get(text)?.some((chunk) =>
+        plan.pendingTexts.has(chunk.trim()) && !values?.has(chunk.trim()));
+      return pending ? (failed ? "unavailable" : "loading") : null;
+    },
     data: localized, canTranslate: enabled && plan.candidates.length > 0,
     showOriginal, setShowOriginal, hasTranslations: Boolean(values?.size),
     retry: () => { setSnapshot(null); setAttempt((value) => value + 1); },

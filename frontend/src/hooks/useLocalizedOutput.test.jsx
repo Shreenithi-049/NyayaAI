@@ -43,10 +43,16 @@ test.each([
   ["Discovery", DISCOVERY_PROSE, { about: "Read the evidence." }, (data) => data.about],
 ])("translates %s prose while retaining metadata and the original response", async (_role, fields, body, read) => {
   const source = { ...body, title: "A v B", citation: "2024 INSC 12", court: "Supreme Court of India", id: 19 };
-  translateResultText.mockResolvedValue(["ஆதாரத்தைப் படியுங்கள்."]);
+  translateResultText.mockImplementation(async (texts) => texts.map((text) => ({
+    "Read the evidence.": "ஆதாரத்தைப் படியுங்கள்.",
+    "A v B": "A எதிர் B",
+    "Supreme Court of India": "இந்திய உச்ச நீதிமன்றம்",
+  })[text]));
   render(<Report data={source} fields={fields} />);
   await waitFor(() => expect(read(value())).toBe("ஆதாரத்தைப் படியுங்கள்."));
-  expect(translateResultText).toHaveBeenCalledWith(["Read the evidence."], "ta", []);
+  expect(translateResultText).toHaveBeenCalledWith(expect.arrayContaining(["Read the evidence."]), "ta",
+    fields.includes("display_title") ? ["A", "B"] : []);
+  if (fields.includes("display_title")) expect(value().display_court).toBe("இந்திய உச்ச நீதிமன்றம்");
   expect(value()).toMatchObject({ title: source.title, citation: source.citation, court: source.court, id: source.id });
   expect(read(source)).toBe("Read the evidence.");
   fireEvent.click(screen.getByRole("button", { name: "legalSearchOutput.original" }));
@@ -89,4 +95,17 @@ test("shows original prose when local translation fails", async () => {
   await screen.findByRole("status", { name: "" });
   await screen.findByText("legalSearchOutput.unavailable");
   expect(value()).toEqual(source);
+});
+
+test("a rejected line keeps its original and retry only requests the missing passage", async () => {
+  const source = { summary: "First line.\nSecond line.\nThird line." };
+  const problem = { response: { status: 503 } };
+  translateResultText.mockRejectedValueOnce(problem).mockResolvedValueOnce(["முதல் வரி."])
+    .mockRejectedValueOnce(problem).mockResolvedValueOnce(["மூன்றாவது வரி."])
+    .mockResolvedValueOnce(["இரண்டாவது வரி."]);
+  render(<Report data={source} fields={DOCUMENT_PROSE} />);
+  await waitFor(() => expect(value().summary).toBe("முதல் வரி.\nSecond line.\nமூன்றாவது வரி."));
+  fireEvent.click(screen.getByRole("button", { name: "legalSearchOutput.retry" }));
+  await waitFor(() => expect(value().summary).toBe("முதல் வரி.\nஇரண்டாவது வரி.\nமூன்றாவது வரி."));
+  expect(translateResultText).toHaveBeenLastCalledWith(["Second line."], "ta", []);
 });

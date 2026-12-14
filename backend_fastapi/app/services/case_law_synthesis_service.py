@@ -10,7 +10,7 @@ from app.services.precedent_analysis_service import precedent_analysis_service
 
 class CaseLawSynthesisService:
     def synthesize(self, db: Session, topic: str, top_k: int = 12) -> dict:
-        matches = semantic_search_service.search(db, topic, top_k=top_k)
+        matches = semantic_search_service.search(db, topic, top_k=top_k, decisions=True)
         cases = []
         principle_sources = []
         for match in matches:
@@ -18,7 +18,7 @@ class CaseLawSynthesisService:
             if not doc:
                 continue
             contribution = (doc.court_reasoning or doc.final_decision or doc.summary or doc.description or "")[:500]
-            cases.append({"id": doc.external_id or str(doc.id), "title": doc.title, "court": doc.court, "year": doc.year, "citation": doc.citation, "relevance_score": match["similarity"], "contribution": contribution, "source_citation": {"case_name": doc.case_name or doc.title, "paragraph_number": 1, "indian_kanoon_id": doc.external_id, "link": doc.document_url}})
+            cases.append({"id": doc.external_id or str(doc.id), "title": doc.title, "court": doc.court, "year": doc.year, "citation": doc.citation, "relevance_score": match["similarity"], "contribution": contribution, "source_citation": {"case_name": doc.case_name or doc.title, "paragraph_number": None, "indian_kanoon_id": doc.external_id, "link": doc.document_url}})
             principle_sources.append(contribution)
         cases.sort(key=lambda c: (c["year"] or 0, c["title"]))
         principles = self.extract_principles(principle_sources)
@@ -30,7 +30,7 @@ class CaseLawSynthesisService:
             "common_legal_principles": principles,
             "conflicting_views": conflicts,
             "current_legal_position": self.generate_legal_summary(topic, cases, principles, conflicts),
-            "confidence_score": 0.78 if cases else 0.2,
+            "confidence_score": round(sum(max(0, c["relevance_score"]) for c in cases) / (100 * max(1, len(cases))), 3),
         }
 
     @staticmethod

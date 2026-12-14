@@ -1,12 +1,22 @@
 import unittest
 from types import SimpleNamespace
 
-from app.services.legal_document_presentation import document_text, legal_references
+from app.services.legal_document_presentation import clean_overview, document_text, fact_excerpt, legal_references
 
 from app.services.document_display_type import display_document_type
 
 
 class DocumentDisplayTypeTests(unittest.TestCase):
+    def test_repeated_title_and_table_of_contents_do_not_become_analysis(self):
+        self.assertIsNone(clean_overview("NyayaAI Legal Intelligence Platform\nCASE METADATA"))
+        self.assertEqual(clean_overview("Title\n\nText", "Title"), "Text")
+        toc = "A. Background ....... 2\nB. Review .......... 4"
+        self.assertIsNone(fact_excerpt(toc, toc))
+        self.assertEqual(fact_excerpt(toc, toc + "\nA. Background\n2. First paragraph.\n3. Second."),
+                         "2. First paragraph.")
+        refs = legal_references("Decision", "", "The Finance Act amended the RBI Act, Section 80GGC")
+        self.assertEqual(refs, [{"reference": "Section 80GGC", "kind": "section", "number": "80GGC"}])
+
     def test_legacy_statutory_results(self):
         for title in (
             "Article 21 in Constitution of India",
@@ -37,7 +47,12 @@ class DocumentDisplayTypeTests(unittest.TestCase):
         self.assertEqual(display_document_type("Rao vs Singh on The Test Act, 1955", "JUDGMENT"), "judgment")
 
     def test_other_headings_and_ambiguous_category(self):
+        self.assertEqual(display_document_type("The Test Act, 2004", "JUDGMENT", "judgment"), "act")
+        self.assertEqual(legal_references("Order", "", "Committing Any Other Act, 2005"), [])
         cases = {
+            "Civil Appeal No. 14": "appeal",
+            "Interim Order": "order",
+            "Legal Notice": "legal_notice",
             "FIR No. 12 in Rao vs Singh": "fir",
             "Writ Petition No. 123": "petition",
             "Contract for Sale": "contract",

@@ -48,7 +48,7 @@ def get_by_id(
     doc_id: int
 ):
 
-    doc = document_repository.get_by_id(
+    doc = document_repository.get_official_by_id(
         db,
         doc_id
     )
@@ -336,7 +336,7 @@ def delete(
 ):
 
 
-    doc = document_repository.get_by_id(
+    doc = document_repository.get_official_by_id(
         db,
         doc_id
     )

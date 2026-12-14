@@ -132,6 +132,18 @@ class MultilingualEmbeddingService:
 
         return vector
 
+    def embed_batch(self, texts: list[str]) -> np.ndarray:
+        """Bounded batches for comparison of public search evidence."""
+        if not texts:
+            return np.empty((0, self.expected_dim), dtype=np.float32)
+        with self._model_lock:
+            self._load_model()
+            vectors = self._model.encode([text[:MAX_CHARS] for text in texts], batch_size=4,
+                                         normalize_embeddings=True, show_progress_bar=False)
+        if vectors.shape != (len(texts), self.expected_dim) or not np.isfinite(vectors).all():
+            raise RuntimeError("Invalid search vectors")
+        return vectors
+
     def embed_with_meta(self, text: str) -> dict:
         """
         Embed *text* and return a dict with the vector and provenance metadata.

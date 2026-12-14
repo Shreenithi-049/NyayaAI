@@ -7,24 +7,34 @@ from sqlalchemy.orm import Session
 
 from app.models.legal_document import LegalDocument
 from app.services.ik_ingestion_service import ingest_ik_result
-from app.services.indian_kanoon_service import search_judgments
+from app.services.indian_kanoon_service import search_judgments, SourceUnavailable
 from app.services.precedent_analysis_service import precedent_analysis_service
 from app.services.semantic_search_service import semantic_search_service
+from app.services.query_intelligence import evidence_terms, understand, references, words
 
 
 class LegalResearchService:
     def research(self, db: Session, query: str, filters: dict[str, Any] | None = None) -> dict[str, Any]:
         filters = filters or {}
         # Always query the source first, then ingest results so subsequent vector retrieval has full metadata.
-        for item in search_judgments(query):
+        warnings = []
+        try:
+            hits = search_judgments(query, report_failure=True) if not understand(query).ambiguous else []
+        except SourceUnavailable:
+            hits = []
+            warnings.append("sourceUnavailable")
+        for item in hits:
             try:
                 ingest_ik_result(db, item)
             except Exception:
                 db.rollback()
 
         extracted = self.extract_query_metadata(query)
-        candidates = semantic_search_service.search(db, query, top_k=30)
-        candidates = self._apply_filters(db, candidates, filters)
+        low, high = self._year_bounds(filters)
+        retrieval = semantic_search_service.retrieve(db, query, top_k=50, decisions=True,
+            court=filters.get("court") or "", start=int(low or 0), end=int(high or 9999))
+        candidates = self._apply_filters(db, retrieval["results"], filters)
+        extracted["concepts"].extend(item["term"] for item in evidence_terms(candidates))
         authorities = []
         for candidate in candidates[:10]:
             doc = db.get(LegalDocument, candidate["id"])
@@ -45,6 +55,8 @@ class LegalResearchService:
         opposing = [item for item in authorities if self._is_opposing(item)]
 
         return {
+            "warnings": warnings,
+            "status": retrieval["status"] if authorities or retrieval["status"] != "found" else "insufficient",
             "research_summary": {
                 "legal_issue": extracted["legal_issue"],
                 "legal_position": self._legal_position(authorities),
@@ -62,9 +74,10 @@ class LegalResearchService:
 
     @staticmethod
     def extract_query_metadata(query: str) -> dict[str, Any]:
-        acts_sections = re.findall(r"(?:Article|Section)\s+\d+[A-Za-z]*(?:\s+of\s+[\w\s]+)?|\b(?:IPC|CrPC|CPC|NDPS|POCSO)\b", query, re.I)
-        concepts = [p.strip() for p in re.split(r"\s*(?:,| and | for | under )\s*", query, flags=re.I) if len(p.strip()) > 3]
-        return {"legal_issue": query.strip(), "acts_sections": list(dict.fromkeys(acts_sections)), "concepts": concepts[:8]}
+        plan = understand(query)
+        return {"legal_issue": query.strip(),
+                "acts_sections": [f"{kind.title()} {number.upper()}" for kind, number in sorted(references(query))],
+                "concepts": list(plan.parts)}
 
     def _apply_filters(self, db: Session, candidates: list[dict], filters: dict) -> list[dict]:
         min_year, max_year = self._year_bounds(filters)
@@ -100,11 +113,8 @@ class LegalResearchService:
 
     @classmethod
     def _matches_category(cls, doc: LegalDocument, category: str) -> bool:
-        tokens = {"Criminal Law": ("criminal", "ipc", "crpc", "ndps", "pocso"),
-                  "Civil Law": ("civil", "cpc"), "Constitutional Law": ("constitution", "article"),
-                  "Family Law": ("family", "marriage", "divorce"), "Property Law": ("property",)}
-        text = cls._document_text(doc).lower()
-        return any(token in text for token in tokens.get(category, (category.lower(),)))
+        terms = words(category)
+        return bool(terms) and terms.issubset(words(cls._document_text(doc)))
 
     @staticmethod
     def _document_text(doc: LegalDocument) -> str:
@@ -147,14 +157,14 @@ class LegalResearchService:
     @staticmethod
     def _important_paragraph(doc: LegalDocument, query: str) -> dict[str, Any]:
         text = doc.court_reasoning or doc.legal_issues or doc.summary or doc.judgment_text or ""
-        terms = set(re.findall(r"[a-zA-Z]{4,}", query.lower()))
+        terms = words(query)
         paragraphs = [p.strip() for p in re.split(r"\n\s*\n|\n(?=\d+[.)])", text) if p.strip()]
         best = max(paragraphs, key=lambda p: sum(t in p.lower() for t in terms), default=text)
         match = re.match(r"\s*(\d+)[.)]", best)
-        return {"number": int(match.group(1)) if match else 1, "text": best[:1000] or "No extracted paragraph is available."}
+        return {"number": int(match.group(1)) if match else None, "text": best[:1000] or "No extracted paragraph is available."}
 
     @staticmethod
-    def _source(doc: LegalDocument, paragraph_number: int) -> dict[str, Any]:
+    def _source(doc: LegalDocument, paragraph_number: int | None) -> dict[str, Any]:
         return {"case_name": doc.case_name or doc.title, "court": doc.court, "year": doc.year,
                 "paragraph_number": paragraph_number, "indian_kanoon_id": doc.external_id, "link": doc.document_url}
 

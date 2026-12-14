@@ -37,7 +37,7 @@ def semantic_search_judgments(
     to find judgments similar to the query.
     """
     try:
-        results = semantic_search_service.search(db, query, top_k=top_k)
+        results = semantic_search_service.search(db, query, top_k=top_k, decisions=True)
         
         # Format results for comparison
         formatted_results = []

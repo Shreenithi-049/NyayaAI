@@ -19,7 +19,7 @@ class ArgumentResearchService:
         cases = research["relevant_judgments"]
         support = [{"case": item["case_name"], "case_name": item["case_name"], "court": item["court"], "year": item["year"],
                     "relevant_paragraph": item["important_paragraph"],
-                    "why_supports": f"Addresses the pleaded issue and provides authority relevant to the advocate's position ({', '.join(item['why_this_result']).lower()}).",
+                    "why_supports": item["why_relevant"],
                     "argument_strength_score": round(item["similarity_score"], 2), "reason": item["important_paragraph"]["text"],
                     "source_citation": item["source_citation"]} for item in cases]
         weaknesses = ["No directly matching authority was retrieved."] if not cases else [
@@ -30,8 +30,9 @@ class ArgumentResearchService:
             "The opposing party may distinguish the cited authorities on facts, statute, or procedural posture.",
             "The opposing party may contend that the authorities do not establish the relief sought on the present record.",
         ]
-        strong_points = [f"{item['case_name']} supports the proposition with {item['argument_strength_score']}% retrieval relevance." for item in support[:3]]
+        strong_points = [f"{item['case_name']} was retrieved with {item['argument_strength_score']}% retrieval relevance." for item in support[:3]]
         return {
+            "warnings": research.get("warnings", []), "status": research.get("status"),
             "argument_summary": legal_argument or argument,
             "legal_classification": {"legal_principle": self._principle(support), "legal_area": case_type or "Indian legal proceedings", "applicable_provisions": relevant_law or legal_research_service.extract_query_metadata(query)["acts_sections"]},
             "supporting_authorities": support,
@@ -48,19 +49,20 @@ class ArgumentResearchService:
 
     @staticmethod
     def _principle(support: list[dict]) -> str:
-        return "The applicable legal principle is supported by the retrieved authorities and must be applied to the pleaded facts." if support else "No legal principle could be reliably classified from the retrieved authorities."
+        return support[0]["reason"] if support else "No legal principle could be reliably classified from the retrieved authorities."
 
     @staticmethod
     def _reasoning(support: list[dict], issue: str) -> str:
         if not support:
             return f"The retrieved record does not yet provide sufficient authority to strengthen the argument on: {issue}."
-        return f"The authorities strengthen the argument on '{issue}' because each supplies a judicial passage addressing the relevant legal issue. Their force depends on factual similarity, statutory fit, and precedential status."
+        return "\n".join(f"{item['case_name']} - {item['reason']}" for item in support[:3])
 
     @staticmethod
     def _submission(issue: str, argument: str, support: list[dict], law: str) -> str:
-        authority = support[0]["case_name"] if support else "the authorities placed on record"
-        provision = f" under {law}" if law else ""
-        return f"It is respectfully submitted that, on the issue of {issue or 'the matter before this Court'}, the applicant's position, namely that {argument or 'the relief sought is legally warranted'}, is supported{provision} by the principles discussed in {authority}. The Court is therefore invited to apply those principles to the established facts and grant the relief sought."
+        if not support:
+            return "Insufficient case evidence for a source-backed submission."
+        return "\n".join(filter(None, [issue, argument, law,
+            *(f"{item['case_name']} - {item['reason']}" for item in support[:3])]))
 
 
 argument_research_service = ArgumentResearchService()

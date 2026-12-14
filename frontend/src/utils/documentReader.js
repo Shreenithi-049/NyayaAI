@@ -1,4 +1,4 @@
-const SEGMENT_LENGTH = 300;
+const SEGMENT_LENGTH = 600;
 const PARAGRAPH_BREAK = /\r?\n[ \t]*\r?\n|\r?\n(?=[ \t]*\d+[.)][ \t])|\r?\n(?=[ \t]*(?:page|பக்கம்|पृष्ठ)\s+\d+)/i;
 const SOURCE_MARKER = /^([ \t]*)(?:(?:\[?\d+(?:\.\d+)*[.)\]]|(?:page|பக்கம்|पृष्ठ)\s+\d+(?:\s*(?:of|\/)\s*\d+)?)(?:[ \t]+|(?=\r?\n|$)))/iu;
 
@@ -15,8 +15,10 @@ function splitText(value, pattern) {
   let offset = 0;
   while (value.length > SEGMENT_LENGTH) {
     const remainder = value.slice(0, SEGMENT_LENGTH + 1);
-    const whitespace = Math.max(remainder.lastIndexOf(" "), remainder.lastIndexOf("\n"));
-    let cut = whitespace > SEGMENT_LENGTH / 2 ? whitespace + 1 : SEGMENT_LENGTH;
+    const boundary = [...remainder.matchAll(/(?:[?!।;]|\.(?=\s+[A-Z\u0900-\u097f\u0b80-\u0bff]))\s*|\n+/gu)].pop();
+    const whitespace = remainder.lastIndexOf(" ");
+    let cut = boundary && boundary.index > 80 ? boundary.index + boundary[0].length
+      : whitespace > SEGMENT_LENGTH / 2 ? whitespace + 1 : SEGMENT_LENGTH;
     const position = offset + cut;
     const overlap = ranges.find(([start, end]) => start < position && position < end);
     if (overlap) cut = (overlap[0] > offset ? overlap[0] : overlap[1]) - offset;
@@ -30,7 +32,9 @@ function splitText(value, pattern) {
 }
 
 export function splitReaderText(text, terms = []) {
-  return splitText(text, referencePattern(terms));
+  const references = text.match(/(?:Section|Article|Rule)\s+\d+[A-Za-z]?(?:\s*\(\w+\))*|(?:₹|Rs\.?|INR)\s*[\d,.]+|\b\d{1,4}([/.-])\d{1,2}\1\d{2,4}\b|\b\d{4}\s+(?:INSC|SCC OnLine \w+)\s+\d+\b/gi) || [];
+  const pattern = referencePattern([...terms, ...references]);
+  return text.split(/(\r?\n|\f)/).flatMap((part) => splitText(part, pattern));
 }
 
 export function documentParagraphs(source, terms = []) {

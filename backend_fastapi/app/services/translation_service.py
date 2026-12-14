@@ -58,7 +58,7 @@ def _has_target_prose(text, target):
 
 def _segments(line):
     return [piece for sentence in _SENTENCE_BREAK.split(line) for piece in wrap(
-        sentence, width=180, break_on_hyphens=False,
+        sentence, width=420 if sentence.isascii() else 180, break_on_hyphens=False,
     )]
 
 
@@ -256,8 +256,10 @@ class TranslationService:
             plans.append(plan)
 
         # Deduplicate identical sentences and group lengths to reduce padded decoder work.
-        order = sorted(dict.fromkeys(segments), key=len)
-        results = {}
+        # Sentence splitting can isolate a paragraph number (e.g. "18.").
+        # It is a literal, never model prose subject to script validation.
+        results = {part: part for part in segments if not any(c.isalpha() for c in part)}
+        order = sorted((part for part in dict.fromkeys(segments) if part not in results), key=len)
         for start in range(0, len(order), 4):
             check_deadline(deadline)
             sentences = order[start:start + 4]
