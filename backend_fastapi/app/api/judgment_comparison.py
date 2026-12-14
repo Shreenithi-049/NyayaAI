@@ -162,12 +162,6 @@ def get_judgment_chunks(
     """
     from app.services.judgment_comparison_service import JudgmentChunker
     
-    judgment = db.query(
-        type('LegalDocument', (), {'external_id': judgment_id})
-    ).filter(
-        type('LegalDocument', (), {'external_id': judgment_id})
-    ).first()
-    
     # Get judgment from repository
     from app.repositories import document_repository
     judgment = document_repository.get_by_external_id(db, judgment_id)

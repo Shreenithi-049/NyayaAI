@@ -104,3 +104,17 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(matches[0]["relatedCaseCount"], 1)
         self.assertEqual(matches[0]["cases"][0]["cnr"], self.record["cnr"])
         self.assertIsNone(matches[0]["phone"])
+
+class SearchMergeTests(unittest.TestCase):
+    def test_distinct_ids_with_same_title_and_duplicate_remote(self):
+        from app.services.query_intelligence import merge_research
+        indexed = dict(title="Shared caption", source_url="https://indiankanoon.org/doc/42/", retrieval_score=1)
+        duplicate = dict(title="Another spelling", doc_id="0042", retrieval_score=3)
+        distinct = dict(title="Shared caption", doc_id="43", retrieval_score=2)
+        self.assertEqual(merge_research([indexed], [duplicate, distinct], 5), [distinct, indexed])
+
+    def test_unready_leader_cannot_suppress_valid_result(self):
+        rows = [dict(doc_id="1", title="Interim relief"),
+                dict(doc_id="2", title="Relief in interim proceedings", similarity_score=.8)]
+        hits = rank(understand("interim relief"), rows, 1, eligible=lambda row: row["doc_id"] == "2")
+        self.assertEqual([hit["doc_id"] for hit in hits], ["2"])

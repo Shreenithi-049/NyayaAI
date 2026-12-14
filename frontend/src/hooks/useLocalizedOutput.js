@@ -79,7 +79,7 @@ function planOutput(data, fields, language) {
   return { allowed, plans, candidates: [...candidates], pendingTexts: candidates, terms };
 }
 
-export function useLocalizedOutput(data, fields, enabled = true, target) {
+export function useLocalizedOutput(data, fields, enabled = true, target, privateReview = false) {
   const { language: locale } = useLanguage();
   const language = target || locale;
   const displayData = useMemo(() => fields.includes("display_title") ? withDisplayNames(data) : data, [data, fields]);
@@ -118,7 +118,9 @@ export function useLocalizedOutput(data, fields, enabled = true, target) {
             const missing = group.filter((text) => !currentCache.has(text));
             if (!missing.length) return;
             const terms = plan.terms.filter((term) => missing.some((text) => text.includes(term))).slice(0, 40);
-            const results = await translateResultText(missing, language, terms);
+            const results = privateReview
+              ? await translateResultText(missing, language, terms, true)
+              : await translateResultText(missing, language, terms);
             missing.forEach((text, position) => currentCache.set(text, results[position]));
           });
           consecutiveFailures = 0;
@@ -140,7 +142,7 @@ export function useLocalizedOutput(data, fields, enabled = true, target) {
 
     run();
     return () => { runState.current = false; };
-  }, [active, attempt, data, language, plan]);
+  }, [active, attempt, data, language, plan, privateReview]);
 
   const values = active && snapshot?.plan === plan ? snapshot.values : null;
   const failed = active && snapshot?.plan === plan && snapshot.failed;

@@ -455,8 +455,7 @@ def test_reliability_and_e2e_phase3_integration():
 
             client = TestClient(fastapi_app)
             uploaded_ids = {}
-            with patch("app.core.database.SessionLocal", Session), \
-                 patch.object(multilingual_document_service, "_save_file", side_effect=lambda f, c, fn: _copy_upload(f, tmpdir, fn)):
+            with patch("app.core.database.SessionLocal", Session):
                 for key, fpath, title, cat in [
                     ("en", en_pdf, "EN Art 21 Judgment", "JUDGMENT"),
                     ("ta", ta_pdf, "TA Art 21 Judgment", "JUDGMENT"),
@@ -471,17 +470,26 @@ def test_reliability_and_e2e_phase3_integration():
                         )
                     assert resp.status_code == 202, resp.text
                     payload = resp.json()["data"]
-                    uploaded_ids[key] = (payload["document_id"], payload["extraction_job_id"])
-                    print(f"  -> uploaded {key} doc_id={payload['document_id']}", flush=True)
+                    assert payload["stored"] is False and payload["document_id"] is None
+                    assert payload["extraction_job_id"] is None and payload["similar_cases"] == []
+                    assert db.query(LegalDocument).count() == len(uploaded_ids)
+                    # Exercise the indexing pipeline separately on isolated provider fixtures.
+                    fixture = LegalDocument(title=title, category=DocumentCategory(cat),
+                        file_path=fpath, source_file=os.path.basename(fpath), file_type="PDF",
+                        source="indian_kanoon", external_id=str(100 + len(uploaded_ids)))
+                    db.add(fixture)
+                    db.commit()
+                    job = background_processor.queue_extraction_job(db, fixture.id, fpath, enable_ocr=False)
+                    background_processor._process_extraction_job(job.id, fixture.id, fpath, enable_ocr=False)
+                    uploaded_ids[key] = (fixture.id, job.id)
+                    db.expire_all()
 
-                # Duplicate SHA-256 upload with DIFFERENT filename must be rejected with HTTP 409!
                 with open(en_pdf, "rb") as fp:
-                    dup_resp = client.post(
-                        "/api/multilingual-documents/upload",
+                    again = client.post("/api/multilingual-documents/upload",
                         data={"title": "Renamed Copy", "category": "JUDGMENT", "enable_ocr": "false"},
-                        files={"file": ("renamed_copy.pdf", fp, "application/pdf")},
-                    )
-                assert dup_resp.status_code == 409
+                        files={"file": ("renamed_copy.pdf", fp, "application/pdf")})
+                assert again.status_code == 202 and not again.json()["data"]["stored"]
+                assert db.query(LegalDocument).count() == len(uploaded_ids)
 
             # Verify job status, document status, entities, metadata, and classification accuracy
             for key, (doc_id, job_id) in uploaded_ids.items():
@@ -520,7 +528,7 @@ def test_reliability_and_e2e_phase3_integration():
             audit = corr.json()["data"]["metadata_envelope"]["audit_trail"]
             assert len(audit) >= 2
 
-            # Verify Phase 3 Multilingual Search finds newly uploaded EN, TA, HI documents!
+            # Verify Phase 3 Multilingual Search finds indexed EN, TA, HI provider fixtures!
             # Cross-language: Tamil query finds both TA and EN Article 21 judgments!
             sr = client.post(
                 "/api/research/multilingual-search",
@@ -600,15 +608,6 @@ def test_reliability_and_e2e_phase3_integration():
         finally:
             db.close()
             engine.dispose()
-
-
-def _copy_upload(upload_file, tmpdir: str, filename: str) -> str:
-    dest_dir = os.path.join(tmpdir, "saved_uploads")
-    os.makedirs(dest_dir, exist_ok=True)
-    dest = os.path.join(dest_dir, filename)
-    with open(dest, "wb") as out:
-        out.write(upload_file.file.read())
-    return dest
 
 
 def run_all():

@@ -1,3 +1,5 @@
+import RepositoryStats from "../../components/RepositoryStats";
+import OpenCourtSource from "../../components/OpenCourtSource";
 import RepositorySearch from "../../components/RepositorySearch";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -58,6 +60,7 @@ function DocumentCard({ doc, t }) {
           </span>
         )}
       </div>
+      <OpenCourtSource doc={doc} />
       <Link to={`/documents/${doc.id}/read`} className="text-sm font-semibold text-navy-600 underline">{t("documentReader.open")}</Link>
       {doc.tags && (
         <div className="flex flex-wrap gap-1">
@@ -119,6 +122,7 @@ export default function CitizenLegalRepositoryPage() {
         </div>
       </div>
 
+      <RepositoryStats />
       <RepositorySearch onResults={setMatches} />
       <div className="flex flex-wrap gap-2 border-b border-[#ded9ce] pb-5">
         {CATEGORIES.map((cat) => {
@@ -157,7 +161,7 @@ export default function CitizenLegalRepositoryPage() {
         </div>
       )}
 
-      {!loading && !error && matches?.length !== 0 && filtered.length === 0 && (
+      {!loading && !error && matches === null && filtered.length === 0 && (
         <div className="text-center py-20 card">
           <div className="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <FolderOpen size={28} className="text-emerald-400" />
@@ -167,7 +171,7 @@ export default function CitizenLegalRepositoryPage() {
         </div>
       )}
 
-      {!loading && filtered.length > 0 && (
+      {!loading && matches === null && filtered.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((doc) => <DocumentCard key={doc.id} doc={doc} t={t} />)}
         </div>

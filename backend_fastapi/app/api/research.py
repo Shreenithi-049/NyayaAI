@@ -9,11 +9,14 @@ from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db, SessionLocal
+from app.services import hybrid_search
+from typing import Literal
+from fastapi import Query
 from app.middleware.auth import get_current_user
-from app.models.legal_document import LegalDocument, DocumentCategory
+from app.models.legal_document import LegalDocument
 from app.repositories import document_repository
 from app.services.document_display_type import display_document_type
-from app.services.query_intelligence import understand, score, normalize, evidence_terms
+from app.services.query_intelligence import understand, score, normalize, evidence_terms, merge_research
 from app.services.multilingual_embedding_service import multilingual_embedding_service
 from app.services.legal_document_presentation import (
     COURT_TYPES, STATUTORY_TYPES, clean_overview, document_text, fact_excerpt, legal_references,
@@ -21,11 +24,9 @@ from app.services.legal_document_presentation import (
 from app.services.semantic_search_service import semantic_search_service
 from app.services.decision_support_service import decision_support_service
 from app.services import indian_kanoon_service
-from app.services.ik_ingestion_service import ingest_ik_result
-from app.services.case_processing_service import process_judgment
-from app.services.pdf_download_service import download_and_save, generate_pdf_from_text
-from app.services.pdf_processor import extract_text, generate_summary
-from app.services.embedding_service import EmbeddingService
+from app.services.ik_ingestion_service import ingest_ik_result, save_metadata
+from app.services.acquisition import Pause, Unavailable
+from app.services.pdf_download_service import generate_pdf_from_text
 from app.services.multilingual_indexing_service import multilingual_indexing_service
 
 router = APIRouter(
@@ -33,7 +34,6 @@ router = APIRouter(
     tags=["Legal Research"]
 )
 
-_embedding_service = EmbeddingService()
 logger = logging.getLogger(__name__)
 
 # Configure loguru for compatibility
@@ -47,93 +47,24 @@ loguru_logger.add(sys.stderr, level="INFO")
 # ══════════════════════════════════════════════════════════════════════════════
 
 @router.get("/search")
-def search_cases(
-    query: str,
-    original_query: str | None = None,
-    query_language: str | None = None,
-    db: Session = Depends(get_db),
-    background_tasks: BackgroundTasks = BackgroundTasks(),
-):
-    """
-    Unified legal search:
-      Step 1 — Semantic search across local SQLite database.
-      Step 2 — Call Indian Kanoon API.
-      Step 3 — Ingest new IK results into DB in the background.
-      Step 4 — Merge and deduplicate by title similarity.
-      Step 5 — Return combined ranked results.
-
-    Optional params:
-      original_query  — the raw user input before transliteration (preserved for display).
-      query_language  — detected language code ("en", "ta", "hi") for downstream use.
-    """
-    if not query.strip() or len(query) > 4000:
-        raise HTTPException(status_code=422, detail="Provide a query of 1 to 4000 characters.")
-    try:
-        local = semantic_search_service.retrieve(db, query, top_k=10)
-    except (RuntimeError, OSError, MemoryError):
-        local = {"results": [], "status": "modelUnavailable"}
-    if local["status"] == "clarify":
-        return {"success": True, "query": query, **local}
-    plan = understand(query, [c for c, in document_repository.official_documents(db)
-                              .with_entities(LegalDocument.court).distinct()])
-    warnings = ["modelUnavailable"] if local["status"] == "modelUnavailable" else []
-    try:
-        ik_raw = indian_kanoon_service.search_judgments(query, report_failure=True)
-    except indian_kanoon_service.SourceUnavailable:
-        ik_raw = []
-        warnings.append("sourceUnavailable")
-    accepted = []
-    remote = []
-    if ik_raw:
-        hits = [_ik_to_result(row) for row in ik_raw[:15]]
-        similarities = [0.] * len(hits)
-        try:
-            vectors = multilingual_embedding_service.embed_batch(
-                [query] + [normalize(f"{r['title']} {r['description']}")[:650] for r in hits])
-            similarities = vectors[1:] @ vectors[0]
-        except (RuntimeError, ValueError, MemoryError, OSError):
-            warnings.append("modelUnavailable")
-        for raw, row, similarity in zip(ik_raw, hits, similarities):
-            row["display_document_type"] = display_document_type(row["title"], row["category"], court=row["court"])
-            match = score(plan, row, float(similarity))
-            if match and row["doc_id"].isdigit():
-                accepted.append(raw)
-                remote.append({**row, "match_kind": match[1], "retrieval_score": match[0],
-                               "similarity": round(float(similarity) * 100, 2)})
-    if accepted:
-        background_tasks.add_task(_ingest_ik_results, accepted)
-    combined = []
-    seen = set()
-    candidates = sorted(local["results"] + remote, key=lambda r: -r["retrieval_score"])
-    for row in candidates:
-        key = normalize(row["title"])
-        url = row.get("source_url") or row.get("document_url")
-        if key in seen or (url and url in seen):
-            continue
-        seen.update((key, url))
-        combined.append(row)
-        if len(combined) == 15:
-            break
-
-    for result in combined:
-        for field in ("description", "summary"):
-            result[field] = clean_overview(result.get(field), result.get("title"))
-        result["display_document_type"] = display_document_type(
-            result.get("title"), result.get("category"), result.get("document_type"), result.get("court"),
-        )
-    response = {"success": True, "query": query, "results": combined, "warnings": sorted(set(warnings)),
-                "status": "found" if combined else (warnings[0] if warnings else "insufficient"),
-                "strategy": plan.strategy, "issues": list(plan.parts), "concepts": evidence_terms(combined)}
-    if original_query and original_query != query:
-        response["original_query"] = original_query
+def search_cases(query: str = Query(min_length=1,max_length=4000),
+                 original_query: str | None = None, query_language: str | None = None,
+                 source: Literal["local","live","all"] = "all", page: int = Query(0,ge=0,le=999),
+                 limit: int = Query(10,ge=1,le=50), court: str = Query("",max_length=150),
+                 start: int | None = Query(None,ge=1000,le=9999),
+                 end: int | None = Query(None,ge=1000,le=9999),
+                 kind: Literal["all","judgment","act","statutory_provision","unclassified"] = "all",
+                 db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    if not query.strip() or (start and end and start>end):
+        raise HTTPException(422, "Invalid query or year range")
+    result = hybrid_search.retrieve(db, query, source=source, page=page, limit=limit, court=court,
+                                    start=start, end=end, kind=kind)
+    if original_query:
+        result["original_query"] = original_query
     if query_language:
-        response["query_language"] = query_language
-    return response
+        result["query_language"] = query_language
+    return result
 
-
-# ══════════════════════════════════════════════════════════════════════════════
-# GET /api/research/case/{external_id}
-# ══════════════════════════════════════════════════════════════════════════════
 
 @router.get("/case/{external_id}")
 def get_case_detail(
@@ -141,21 +72,11 @@ def get_case_detail(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
-    """
-    Fetch complete judgment details.
-
-    Flow:
-      1. Check local DB by external_id.
-         - If found AND judgment_text is populated → return immediately.
-         - If found but judgment_text is empty → enrich from IK then return.
-      2. If not in DB → fetch from Indian Kanoon, process, persist, return.
-    """
+    """Read local evidence or temporarily retrieve provider text without automatic ingestion."""
     doc = _get_document_by_case_key(db, external_id)
 
     # ── Case already fully processed ─────────────────────────────────────────
-    if doc and doc.judgment_text and (doc.case_facts or display_document_type(
-        doc.title, doc.category.value if doc.category else None, doc.document_type, doc.court,
-    ) in STATUTORY_TYPES):
+    if doc and doc.judgment_text:
         similar = _get_similar(db, doc)
         detail = _doc_to_detail(doc)
         detail["ai_analysis"] = (
@@ -175,100 +96,19 @@ def get_case_detail(
         detail["similar_cases"] = _get_similar(db, doc)
         return {"success": True, "data": detail}
 
-    ik_data = indian_kanoon_service.fetch_document_metadata(external_id)
-
-    if not ik_data:
-        # IK unavailable — return whatever we have locally
+    external_id = document_repository.normalize_tid(external_id)
+    if not external_id:
+        raise HTTPException(status_code=404, detail="Unknown provider ID")
+    try:
+        external = hybrid_search.full_document(external_id)
+    except indian_kanoon_service.SourceUnavailable as error:
         if doc:
-            return {"success": True, "data": _doc_to_detail(doc)}
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Case not found in local database or Indian Kanoon.",
-        )
+            return {"success": True, "data": _doc_to_detail(doc), "warnings": [str(error)]}
+        raise HTTPException(503, str(error)) from None
+    if not external:
+        raise HTTPException(404, "Provider text unavailable")
+    return {"success": True, "data": {**_doc_to_detail(external), "similar_cases": [], "ai_analysis": None}}
 
-    judgment_text = ik_data.get("judgment_text", "")
-    processed     = process_judgment(judgment_text)
-
-    # ── Persist or update ─────────────────────────────────────────────────────
-    if doc:
-        # Enrich existing row
-        doc.judgment_text  = judgment_text
-        doc.acts_sections  = processed["acts_sections"] or ik_data.get("acts_sections", "")
-        doc.judges         = processed["judges"]        or ik_data.get("judges", "")
-        doc.case_facts     = processed["case_facts"]
-        doc.legal_issues   = processed["legal_issues"]
-        doc.arguments      = processed["arguments"]
-        doc.court_reasoning= processed["court_reasoning"]
-        doc.final_decision = processed["final_decision"]
-        doc.citation       = doc.citation or ik_data.get("citation", "")
-        doc.court          = doc.court    or ik_data.get("court", "")
-        doc.year           = doc.year     or ik_data.get("year")
-        doc.document_url   = ik_data.get("document_url", "")
-        # Re-embed with full text if we now have it
-        if judgment_text and not doc.embedding:
-            emb = _embedding_service.embed(judgment_text[:4000])
-            doc.embedding = json.dumps(emb)
-        db.commit()
-        db.refresh(doc)
-        multilingual_indexing_service.ensure_indexed(db, doc)
-    else:
-        # Create new row
-        source_file = f"ik_{external_id}.pdf"
-        emb         = _embedding_service.embed(judgment_text[:4000] if judgment_text else ik_data.get("snippet", ""))
-        doc = LegalDocument(
-            title          = ik_data.get("title", "Untitled"),
-            source_file    = source_file,
-            file_path      = source_file,
-            category       = DocumentCategory.JUDGMENT,
-            description    = ik_data.get("snippet", ""),
-            citation       = ik_data.get("citation", ""),
-            year           = ik_data.get("year"),
-            court          = ik_data.get("court", ""),
-            source         = "indian_kanoon",
-            external_id    = external_id,
-            document_url   = ik_data.get("document_url", ""),
-            case_type      = "JUDGMENT",
-            file_type      = "JSON",
-            judgment_text  = judgment_text,
-            acts_sections  = processed["acts_sections"] or ik_data.get("acts_sections", ""),
-            judges         = processed["judges"]        or ik_data.get("judges", ""),
-            case_facts     = processed["case_facts"],
-            legal_issues   = processed["legal_issues"],
-            arguments      = processed["arguments"],
-            court_reasoning= processed["court_reasoning"],
-            final_decision = processed["final_decision"],
-            extracted_text = judgment_text,
-            summary        = generate_summary(judgment_text),
-            embedding      = json.dumps(emb),
-            uploaded_by    = "indian_kanoon",
-        )
-        doc = document_repository.create_document(db, doc)
-        multilingual_indexing_service.ensure_indexed(db, doc)
-
-    # ── AI analysis ───────────────────────────────────────────────────────────
-    ai_analysis = decision_support_service.analyze(doc, doc.title)
-
-    # ── Similar cases ─────────────────────────────────────────────────────────
-    similar = []
-    if doc.embedding:
-        try:
-            emb_vec = json.loads(doc.embedding)
-            similar = semantic_search_service.search_similar_documents(
-                db, emb_vec, doc.id, top_k=5
-            )
-        except Exception:
-            pass
-
-    detail = _doc_to_detail(doc)
-    detail["ai_analysis"] = ai_analysis if detail["display_document_type"] in COURT_TYPES else None
-    detail["similar_cases"] = similar
-
-    return {"success": True, "data": detail}
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# GET /api/research/case/{external_id}/download
-# ══════════════════════════════════════════════════════════════════════════════
 
 @router.get("/case/{external_id}/download")
 def download_case_pdf(
@@ -283,6 +123,20 @@ def download_case_pdf(
     """
     doc = _get_document_by_case_key(db, external_id)
 
+    if not doc and document_repository.normalize_tid(external_id):
+        from io import BytesIO
+        from fastapi.responses import Response
+        from app.services.pdf_download_service import _generate_pdf
+        try:
+            external = hybrid_search.full_document(external_id)
+        except indian_kanoon_service.SourceUnavailable as error:
+            raise HTTPException(503, str(error)) from None
+        if external:
+            output = BytesIO()
+            if not _generate_pdf(output, external.title, external.judgment_text):
+                raise HTTPException(503, "Could not generate document copy")
+            return Response(output.getvalue(), media_type="application/pdf",
+                            headers={"Content-Disposition": f'attachment; filename="IK-{external.external_id}.pdf"'})
     if not doc:
         return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -375,19 +229,18 @@ def add_to_repository(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
-    """
-    Full ingestion pipeline triggered by the frontend 'Add to Repository' button:
-      1. Fetch IK metadata (if not already in DB).
-      2. Download or generate PDF from judgment_text.
-      3. Extract text from PDF.
-      4. Generate summary + embedding.
-      5. Save / update in legal_documents.
-    """
-    if not external_id.isascii() or not external_id.isdigit():
+    """Load the provider body, publish current indexes, and generate a PDF when available."""
+    import shutil
+    if os.getenv("IK_ALLOW_DOCUMENT_RETENTION") != "1":
+        raise HTTPException(403, "Persistent provider storage is disabled")
+    if shutil.disk_usage(os.getcwd()).free < 4 * 1024**3:
+        raise HTTPException(507, "Storage reserve reached")
+    external_id = document_repository.normalize_tid(external_id)
+    if not external_id:
         raise HTTPException(status_code=400, detail="An Indian Kanoon document ID is required.")
     # Already fully ingested with text and embedding?
     existing = document_repository.get_by_external_id(db, external_id)
-    if existing and existing.embedding and existing.case_facts:
+    if existing and existing.embedding and existing.judgment_text:
         multilingual_indexing_service.ensure_indexed(db, existing)
         return {
             "success": True,
@@ -403,89 +256,12 @@ def add_to_repository(
             detail="Could not fetch case details from Indian Kanoon.",
         )
 
-    title = ik_data.get("title", "Untitled")
-    judgment_text = ik_data.get("judgment_text", "")
-    
-    if not judgment_text.strip():
-        raise HTTPException(
-            status_code=404,
-            detail="Judgment text not available for this case.",
-        )
-
-    # Generate PDF from judgment_text (fallback - always available for processed cases)
-    pdf_path = generate_pdf_from_text(title, judgment_text, external_id)
-    
-    if not pdf_path:
-        raise HTTPException(
-            status_code=500,
-            detail="Failed to generate PDF from judgment text.",
-        )
-
-    # Extract text from PDF
-    extracted_text = ""
     try:
-        extracted_text = extract_text(pdf_path)
-    except Exception:
-        extracted_text = judgment_text  # Fallback to judgment_text
-
-    text_for_ai = extracted_text or judgment_text or ik_data.get("snippet", title)
-    summary = generate_summary(text_for_ai)
-    emb = _embedding_service.embed(text_for_ai[:4000])
-    embedding_json = json.dumps(emb)
-    processed = process_judgment(text_for_ai)
-
-    if existing:
-        existing.pdf_path = pdf_path
-        existing.extracted_text = extracted_text
-        existing.summary = summary
-        existing.embedding = embedding_json
-        existing.judgment_text = judgment_text
-        existing.acts_sections = processed["acts_sections"]
-        existing.judges = processed["judges"]
-        existing.case_facts = processed["case_facts"]
-        existing.legal_issues = processed["legal_issues"]
-        existing.arguments = processed["arguments"]
-        existing.court_reasoning = processed["court_reasoning"]
-        existing.final_decision = processed["final_decision"]
-        existing.file_type = "PDF"
-        db.commit()
-        db.refresh(existing)
-        # Multilingual index — re-index since content was enriched
-        multilingual_indexing_service.ensure_indexed(db, existing)
-        saved = existing
-    else:
-        source_file = f"ik_{external_id}.pdf"
-        doc = LegalDocument(
-            title=title,
-            source_file=source_file,
-            file_path=pdf_path or source_file,
-            category=DocumentCategory.JUDGMENT,
-            description=ik_data.get("snippet", ""),
-            citation=ik_data.get("citation", ""),
-            year=ik_data.get("year"),
-            court=ik_data.get("court", ""),
-            source="indian_kanoon",
-            external_id=external_id,
-            document_url=ik_data.get("document_url", ""),
-            pdf_path=pdf_path,
-            case_type="JUDGMENT",
-            file_type="PDF",
-            extracted_text=extracted_text,
-            summary=summary,
-            embedding=embedding_json,
-            judgment_text=judgment_text,
-            acts_sections=processed["acts_sections"],
-            judges=processed["judges"],
-            case_facts=processed["case_facts"],
-            legal_issues=processed["legal_issues"],
-            arguments=processed["arguments"],
-            court_reasoning=processed["court_reasoning"],
-            final_decision=processed["final_decision"],
-            uploaded_by="indian_kanoon",
-        )
-        saved = document_repository.create_document(db, doc)
-        # Multilingual index for newly created document
-        multilingual_indexing_service.ensure_indexed(db, saved)
+        saved = save_metadata(db, external_id, ik_data, pdf=True)
+    except Unavailable:
+        raise HTTPException(404, "Provider document unavailable") from None
+    except Pause:
+        raise HTTPException(503, "Document indexing unavailable") from None
 
     return {
         "success": True,
@@ -507,43 +283,6 @@ def _get_similar(db, doc) -> list:
         return []
 
 
-def _ingest_ik_results(ik_raw: list[dict]) -> None:
-    """Use a task-owned session; request sessions are closed before background work."""
-    db = SessionLocal()
-    try:
-        for item in ik_raw:
-            try:
-                ingest_ik_result(db, item)
-            except Exception:
-                logger.exception("Indian Kanoon ingestion failed for %s", item.get("doc_id"))
-                db.rollback()
-    finally:
-        db.close()
-
-
-def _ik_to_result(r: dict) -> dict:
-    return {
-        "id":           None,
-        "title":        re.sub(r"<[^>]+>", "", r.get("title", "")),
-        "category":     "JUDGMENT",
-        "year":         r.get("year"),
-        "court":        r.get("court", ""),
-        "citation":     r.get("citation", ""),
-        "description":  r.get("snippet", ""),
-        "summary":      r.get("snippet", ""),
-        "similarity":   0.0,
-        "match_reason": "Result from Indian Kanoon legal database.",
-        "source":       "indian_kanoon",
-        "document_url": r.get("document_url", ""),
-        "doc_id":       r.get("doc_id", ""),
-        "decision_support": None,
-    }
-
-
-def _norm(title: str) -> str:
-    return re.sub(r"[^a-z0-9 ]", "", title.lower()).strip()
-
-
 def _is_local_case_key(case_key: str) -> bool:
     return case_key.startswith("local-") and case_key[6:].isdigit()
 
@@ -552,7 +291,7 @@ def _get_document_by_case_key(db: Session, case_key: str) -> LegalDocument | Non
     """Resolve either an Indian Kanoon external ID or a local-document route key."""
     if _is_local_case_key(case_key):
         return document_repository.get_official_by_id(db, int(case_key[6:]))
-    return document_repository.official_documents(db).filter(LegalDocument.external_id == case_key).first()
+    return document_repository.get_by_external_id(db, case_key)
 
 
 def _doc_to_detail(doc: LegalDocument) -> dict:
@@ -581,6 +320,7 @@ def _doc_to_detail(doc: LegalDocument) -> dict:
         "title":          doc.title,
         "court":          doc.court,
         "year":           doc.year,
+        "date":           doc.judgment_date,
         "citation":       doc.citation,
         "source":         doc.source,
         "document_url":   doc.document_url,

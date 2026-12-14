@@ -41,6 +41,8 @@ test("Citizen analysis displays and translates the upload response summary", asy
   expect(screen.getByText("மூல ஆவணம்")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "legalSearchOutput.original" }));
   expect(screen.getByText("Source document")).toBeTruthy();
+  expect(translateResultText.mock.calls.every(call => call[3] === true)).toBe(true);
+  expect(screen.queryByText("citizen.caseAnalysisPage.similarCases")).toBeNull();
 });
 
 test("Lawyer advanced report translates a returned position without touching statutory references", async () => {

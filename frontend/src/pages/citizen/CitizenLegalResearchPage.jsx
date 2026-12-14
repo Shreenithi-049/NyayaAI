@@ -28,6 +28,7 @@ function ResultCard({ item, display, onOpen, t }) {
           <h2 className="font-bold text-navy-600 text-sm leading-snug">{title}</h2>
           {title !== item.title && <p className="text-xs text-gray-500 mt-1">{item.title}</p>}
           <div className="flex flex-wrap items-center gap-3 mt-2">
+            {item.origin && <span className="text-xs font-semibold">{t("hybrid."+item.origin)}</span>}
             {item.court && (
               <span className="flex items-center gap-1 text-xs text-gray-500"><Building2 size={11} />{display.court || item.court}</span>
             )}

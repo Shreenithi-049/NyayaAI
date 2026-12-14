@@ -70,14 +70,20 @@ def _safe_url(value: str | None) -> str | None:
 
 def _retrieve_sources(db: Session, query: str) -> list[ChatSource]:
     threshold = get_settings().CITIZEN_CHAT_MIN_SIMILARITY
-    search = multilingual_search_service.search(db, query, top_k=20, official_only=True)
+    from app.services import hybrid_search
+    query = hybrid_search.english_query(query)
+    try:
+        search = multilingual_search_service.search(db, query, top_k=20, official_only=True)
+    except (RuntimeError, OSError):
+        search = {"results": []}
+    live = hybrid_search.retrieve(db, query, source="live")["results"] if hybrid_search.allowance() else []
     candidates = [
         hit for hit in search["results"]
         if hit.get("matched_snippet")
         and hit["similarity_score"] >= threshold
         and hit["matched_snippet"].strip() != hit["title"].strip()
     ]
-    if not candidates:
+    if not candidates and not live:
         return []
 
     # User-uploaded material is excluded from prompts sent to the chat provider.
@@ -97,6 +103,11 @@ def _retrieve_sources(db: Session, query: str) -> list[ChatSource]:
         for row in rows if row.chunk_text and row.chunk_text.strip()
     }
     evidence = [(hit, chunks[key]) for hit, key in zip(candidates, keys) if key in chunks]
+    urls = {hit.get("source_url") for hit, _ in evidence}
+    external = [(hit, hit["matched_snippet"]) for hit in live if hit.get("matched_snippet")
+                and hit["source_url"] not in urls and (hit["similarity_score"] >= threshold
+                or hit["match_kind"] in {"title","citation","provision","case_number","caption"})]
+    evidence = sorted(evidence + external, key=lambda pair: -pair[0].get("retrieval_score",pair[0]["similarity_score"]))
     return [
         ChatSource(
             id=f"S{index}",

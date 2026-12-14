@@ -8,7 +8,7 @@ import unicodedata
 from app.services.legal_document_presentation import COURT_TYPES
 
 _TAG = re.compile(r"<[^>]+>")
-_REFERENCE = re.compile(r"(section|sec\.?|article|art\.?|பிரிவு|உறுப்புரை|धारा|अनुच्छेद)\s*(\d+[a-z]*(?:\(\w+\))*)", re.I)
+_REFERENCE = re.compile(r"(section|sec\.?|article|art\.?|சரத்து|பிரிவு|உறுப்புரை|धारा|अनुच्छेद)\s*(\d+[a-z]*(?:\(\w+\))*)", re.I)
 _CITATION = re.compile(
     r"\b(?:air\s*\d{4}\s*(?:supreme court|[a-z]{2,10})\s*\d+|"
     r"\d{4}\)?\s+(?:insc|air|\d+\s+scc|scc\s+online\s+\w+)\s+\d+|"
@@ -68,7 +68,7 @@ def evidence_terms(rows):
 
 
 def references(text):
-    return {("article" if kind.casefold().startswith(("art", "உறுப்புரை", "अनुच्छेद")) else "section",
+    return {("article" if kind.casefold().startswith(("art", "சரத்து", "உறுப்புரை", "अनुच्छेद")) else "section",
              number.casefold()) for kind, number in _REFERENCE.findall(text)}
 
 
@@ -159,7 +159,11 @@ def score(plan, row, semantic, mini=0.0):
         if not hits and not plan.provisions.intersection(references(snippet + " " + header)):
             return None
         qualifiers = words(_REFERENCE.sub("", plan.query)) - {"act", "code", "under", "explain"}
-        if qualifiers and not qualifiers.intersection(words(title + " " + snippet)) and semantic < .52:
+        # A translated article reference may have no overlapping words beyond its number.
+        cross_script_article = (any(kind == "article" for kind, _ in plan.provisions)
+                                and not plan.query.isascii() and (title + snippet).isascii())
+        if (qualifiers and not qualifiers.intersection(words(title + " " + snippet))
+                and semantic < .52 and not cross_script_article):
             return None
         coverage = len(qualifiers & words(title)) / max(1, len(qualifiers))
         return (2 if hits else 1) + .45 * coverage + .25 * semantic, "provision"
@@ -182,6 +186,12 @@ def score(plan, row, semantic, mini=0.0):
         fuzzy = SequenceMatcher(None, plan.query, title[:180]).ratio()
         if fuzzy >= .84:
             return 1 + fuzzy, "approximate_title"
+    # A named case with a topic qualifier should outrank passing mentions.
+    tokens = plan.query.split()
+    if .6 <= coverage < 1 and len(terms) >= 3 and any(
+            len(words(a + " " + b)) == 2 and a + " " + b in title
+            for a, b in zip(tokens, tokens[1:])):
+        return 1 + .5 * coverage + .25 * semantic, "title_phrase"
     if coverage == 1 and terms:
         return 1 + max(semantic, mini), "title_terms"
     if semantic < .50 and mini < .48 and not (overlap >= .5 and (semantic >= .39 or mini >= .32)):
@@ -189,7 +199,32 @@ def score(plan, row, semantic, mini=0.0):
     return .78 * semantic + .22 * max(0, mini) + .14 * coverage + .08 * overlap, "hybrid"
 
 
-def rank(plan, rows, limit, mini=None):
+def provision_offset(text, provisions):
+    """Find the actual reference, including when the query uses another script."""
+    for match in _REFERENCE.finditer(text or ""):
+        if references(match[0]) & provisions:
+            return match.start()
+    return None
+
+
+def result_identity(row):
+    url = row.get("source_url") or row.get("document_url") or ""
+    source = re.search(r"/doc/([0-9]+)", url)
+    key = source[1] if source else row.get("external_id") or row.get("doc_id")
+    if key and re.fullmatch("[0-9]+", str(key)):
+        return ("ik", str(key).lstrip("0"))
+    return ("other", url or key or row.get("document_id") or normalize(row.get("title")))
+
+
+def merge_research(local, remote, limit):
+    # Prefer the indexed record and its provenance when both sources return it.
+    unique = {}
+    for row in [*local, *remote]:
+        unique.setdefault(result_identity(row), row)
+    return sorted(unique.values(), key=lambda row: -row["retrieval_score"])[:limit]
+
+
+def rank(plan, rows, limit, mini=None, eligible=None):
     ranked = []
     for row in rows:
         match = score(plan, row, row.get("similarity_score", 0), (mini or {}).get(row.get("document_id"), 0))
@@ -197,18 +232,18 @@ def rank(plan, rows, limit, mini=None):
             value, reason = match
             ranked.append((value, {**row, "match_kind": reason, "retrieval_score": round(value, 5)}))
     ranked.sort(key=lambda pair: -pair[0])
-    if not ranked:
-        return []
-    best = ranked[0][0]
+    best = None
     result, seen = [], set()
     for value, item in ranked:
-        if value < best - (.35 if best >= 1 else .105):
+        if best is not None and value < best - (.35 if best >= 1 else .105):
+            break
+        key = result_identity(item)
+        if key in seen or (eligible and not eligible(item)):
             continue
-        url = item.get("source_url") or item.get("document_url") or ""
-        source = re.search(r"/doc/(\d+)", url)
-        key = source[1] if source else item.get("external_id") or item.get("doc_id")
-        if key and key in seen:
-            continue
+        if best is None:
+            best = value
         seen.add(key)
         result.append(item)
+        if len(result) >= limit:
+            break
     return result[:limit]

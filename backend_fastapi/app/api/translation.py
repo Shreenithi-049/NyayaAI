@@ -14,6 +14,7 @@ router = APIRouter(prefix="/translation", tags=["Translation"])
 
 
 class TranslationRequest(BaseModel):
+    private: bool = False
     texts: list[str] = Field(min_length=1, max_length=16)
     source_language: Literal["auto", "en", "ta", "hi"] = "auto"
     target_language: Literal["en", "ta", "hi"]
@@ -33,7 +34,7 @@ def translate(
 ) -> TranslationResponse:
     try:
         translations = translate_cached(
-            db.get_bind(), user.id, request.texts, request.target_language,
+            None if request.private else db.get_bind(), user.id, request.texts, request.target_language,
             request.source_language, request.protected_terms,
         )
     except ValueError as error:

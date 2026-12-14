@@ -367,3 +367,19 @@ Run:
 backend-1--.\venv\Scripts\Activate.ps1
         2--python run_local.py
 frontend-npm start
+
+## Indian Kanoon acquisition
+
+See the [Phase 3 worker guide](ACQUISITION_PHASE3.md) for offline previews, resumable historical searches, spending controls and recovery. Startup does not run this worker. The [Phase 4 identity report](ACQUISITION_PHASE4.md) covers alias preservation, content checks and named refreshes.
+
+See the [Phase 5 daily synchronization guide](ACQUISITION_PHASE5.md) for offline checks, scheduling, recovery and coverage limits. Paid synchronization is disabled by default.
+
+See the [Phase 6 BGE-M3 indexing guide](ACQUISITION_PHASE6.md) for offline audits, backfill and recovery.
+
+See the [Phase 7 search integration report](ACQUISITION_PHASE7.md) for ranking, provider references and offline retrieval checks.
+
+See the [Phase 8 repository analytics guide](ACQUISITION_PHASE8.md) for dashboard metrics, counting rules and synchronization history.
+
+See the [Phase 9 validation report](ACQUISITION_PHASE9.md) for offline coverage, performance measurements, remaining limitations and reproduction commands.
+
+[Phase 10 hybrid search verification](PHASE10_HYBRID_VERIFICATION.md) records the current limits, costs and test evidence. The [earlier public imports](ACQUISITION_PHASE10.md) are retained. The additional public dataset worker is stopped.

@@ -6,16 +6,17 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.models.legal_document import LegalDocument
-from app.services.semantic_search_service import semantic_search_service
+from app.services import hybrid_search
 
 
 class PrecedentAnalysisService:
     def analyze(self, db: Session, issue: str, top_k: int = 10) -> dict[str, Any]:
-        results = semantic_search_service.search(db, issue, top_k=top_k, decisions=True)
+        payload = hybrid_search.retrieve(db, issue, kind="judgment", limit=top_k)
+        results = payload["results"][:top_k]
         precedents = []
         bodies = {}
         for result in results:
-            document = db.query(LegalDocument).filter(LegalDocument.id == result["id"]).first()
+            document = hybrid_search.evidence_document(db, result)
             if not document:
                 continue
             bodies[result["id"]] = document.judgment_text or ""
@@ -29,7 +30,7 @@ class PrecedentAnalysisService:
                 "relevance_explanation": self.relevance_explanation(document, issue),
                 "source_citation": {"case_name": document.case_name or document.title, "paragraph_number": None, "indian_kanoon_id": document.external_id, "link": document.document_url},
             })
-        return {"issue": issue, "precedents": precedents, "citation_graph": self.citation_graph(precedents, bodies)}
+        return {"warnings": payload["warnings"], "issue": issue, "precedents": precedents, "citation_graph": self.citation_graph(precedents, bodies)}
 
     def relevance_explanation(self, document, issue: str) -> list[str]:
         reasons = ["Retrieved by query similarity"]

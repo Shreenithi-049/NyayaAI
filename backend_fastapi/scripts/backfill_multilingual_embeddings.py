@@ -1,150 +1,92 @@
-"""
-Backfill multilingual embeddings for all existing legal_documents.
-
-Writes to the multilingual_index table AND syncs legal_documents.multilingual_embedding.
-
-Usage (from backend_fastapi/):
-    python scripts/backfill_multilingual_embeddings.py [--force] [--batch 20]
-
-Options:
-    --force     Re-index documents even if they already have embeddings.
-    --batch N   Commit every N documents (default: 20).
-    --retry     Only process documents that have no index rows yet.
-
-Each document is processed in its own session so a single failure never
-poisons the batch.  Safe to interrupt and resume.
-"""
-
-import sys
-import os
+"""Offline, resumable BGE-M3 maintenance for canonical Indian Kanoon records."""
 import argparse
+import os
+from pathlib import Path
+import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 from app.core.database import SessionLocal
 from app.models.legal_document import LegalDocument
-from app.models.multilingual_index import MultilingualIndex
-from app.services.multilingual_indexing_service import multilingual_indexing_service
+from app.repositories.document_repository import official_documents, provider_id, lock_provider_write
+from app.services.multilingual_indexing_service import _best_text, multilingual_indexing_service as index
 
 
-def parse_args():
-    p = argparse.ArgumentParser(description="Backfill multilingual embeddings")
-    p.add_argument("--force", action="store_true", help="Re-index all documents")
-    p.add_argument("--batch", type=int, default=20, help="Commit every N docs")
-    p.add_argument("--retry", action="store_true", help="Only retry unindexed docs")
-    return p.parse_args()
-
-
-def _get_doc_ids_to_process(force: bool, retry: bool) -> list[int]:
-    """Return the list of document IDs that need indexing."""
-    db = SessionLocal()
-    try:
-        docs = db.query(LegalDocument).order_by(LegalDocument.id).all()
-        if force:
-            return [doc.id for doc in docs]
-        return [
-            doc.id
-            for doc in docs
-            if multilingual_indexing_service.needs_indexing(db, doc)
-        ]
-    finally:
-        db.close()
-
-
-def _process_one(doc_id: int, force: bool) -> dict:
-    """
-    Open a fresh session, index one document, commit only on full success, close.
-    Returns the result dict from index_document.
-    """
-    db = SessionLocal()
-    try:
-        doc = db.get(LegalDocument, doc_id)
-        if not doc:
-            return {"document_id": doc_id, "chunks_indexed": 0,
-                    "chunks_skipped": 0, "chunks_failed": 1, "language": "unknown"}
-        result = multilingual_indexing_service.index_document(db, doc, force=force)
-        if result["chunks_failed"] == 0:
+def process(doc_id, force=False, audit=False):
+    with SessionLocal() as db:
+        query = official_documents(db).filter(LegalDocument.id == doc_id)
+        doc = query.first()
+        if not doc or not _best_text(doc):
+            return "skipped"
+        if not force and not index.needs_indexing(db, doc):
+            if doc.indexing_status == "completed":
+                return "ready"
+            if audit:
+                return "status_only"
+        elif audit:
+            return "needs_index"
+        tid = (provider_id(doc) or doc.source_file)
+        lock_provider_write(db, tid)
+        doc = query.populate_existing().first()
+        if not doc or (provider_id(doc) or doc.source_file) != tid:
+            return "skipped"
+        if not force and not index.needs_indexing(db, doc):
+            doc.indexing_status = "completed"
             db.commit()
-        else:
+            return "status_only"
+        result = index.index_document(db, doc, force=force)
+        db.flush()
+        if result["chunks_failed"] or not index.is_indexed(db, doc_id):
             db.rollback()
-        return result
-    except Exception as exc:
-        try:
-            db.rollback()
-        except Exception:
-            pass
-        raise exc
-    finally:
-        db.close()
+            raise RuntimeError("Incomplete index")
+        db.commit()
+        return "indexed"
+
+
+def backfill(batch=20, force=False, audit=False):
+    from collections import Counter
+    counts = Counter()
+    cursor = 0
+    while True:
+        with SessionLocal() as db:
+            ids = official_documents(db).with_entities(LegalDocument.id).filter(
+                LegalDocument.id > cursor).order_by(LegalDocument.id).limit(batch).all()
+        if not ids:
+            return dict(counts)
+        for cursor, in ids:
+            try:
+                state = process(cursor, force, audit)
+            except Exception as exc:
+                state = "failed"
+                print("Index failure", cursor, type(exc).__name__, flush=True)
+                if not audit:
+                    with SessionLocal() as db:
+                        doc = official_documents(db).filter(LegalDocument.id == cursor).first()
+                        if doc:
+                            lock_provider_write(db, (provider_id(doc) or doc.source_file))
+                            db.refresh(doc)
+                            if index.needs_indexing(db, doc):
+                                doc.indexing_status = "failed"
+                                db.commit()
+            counts[state] += 1
+        print("Through ID", cursor, dict(counts), flush=True)
 
 
 def main():
-    args = parse_args()
-
-    doc_ids = _get_doc_ids_to_process(args.force, args.retry)
-
-    # Count totals for the header
-    db = SessionLocal()
-    total_in_db = db.query(LegalDocument).count()
-    db.close()
-
-    mode = "force" if args.force else ("retry" if args.retry else "incremental")
-    print("Mode                  : %s" % mode)
-    print("Total documents in DB : %d" % total_in_db)
-    print("Documents to process  : %d" % len(doc_ids))
-    print("Batch size            : %d" % args.batch)
-    print("-" * 60)
-
-    if not doc_ids:
-        print("Nothing to do.")
-        return
-
-    processed     = 0
-    total_indexed = 0
-    total_skipped = 0
-    total_failed  = 0
-    errors        = []
-
-    for i, doc_id in enumerate(doc_ids, 1):
-        try:
-            result = _process_one(doc_id, args.force)
-            total_indexed += result["chunks_indexed"]
-            total_skipped += result["chunks_skipped"]
-            total_failed  += result["chunks_failed"]
-            processed += 1
-
-            status = "OK" if result["chunks_failed"] == 0 else "PARTIAL"
-            print(
-                "[%s] id=%-4d  lang=%-3s  chunks=%d  skipped=%d  failed=%d"
-                % (
-                    status,
-                    doc_id,
-                    result["language"],
-                    result["chunks_indexed"],
-                    result["chunks_skipped"],
-                    result["chunks_failed"],
-                )
-            )
-
-        except Exception as exc:
-            errors.append((doc_id, str(exc)[:120]))
-            print("[ERR]  id=%-4d  -- %s" % (doc_id, str(exc)[:100]))
-
-        if i % args.batch == 0:
-            print("  --- checkpoint: %d/%d ---" % (i, len(doc_ids)))
-
-    print()
-    print("=" * 60)
-    print("Backfill complete")
-    print("  Documents processed : %d" % processed)
-    print("  Chunks indexed      : %d" % total_indexed)
-    print("  Chunks skipped      : %d" % total_skipped)
-    print("  Chunks failed       : %d" % total_failed)
-    print("  Document errors     : %d" % len(errors))
-    if errors:
-        print("  Failed IDs          : %s" % [e[0] for e in errors])
-    print("=" * 60)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--batch", type=int, default=20, help="Document IDs per page")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--force", action="store_true")
+    mode.add_argument("--retry", action="store_true", help="Resume incomplete or stale records")
+    mode.add_argument("--audit", action="store_true", help="Read-only completeness check")
+    args = parser.parse_args()
+    if args.batch < 1:
+        parser.error("Use a positive batch size")
+    counts = backfill(args.batch, args.force, args.audit)
+    print("Backfill summary", counts)
+    return int(bool(counts.get("failed")))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

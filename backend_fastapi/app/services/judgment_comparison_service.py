@@ -303,17 +303,18 @@ class JudgmentComparisonService:
 
     @staticmethod
     def _get_judgment(db: Session, judgment_id: str):
-        """Accept both Indian Kanoon IDs and locally uploaded/repository integer IDs."""
+        """Accept Indian Kanoon IDs and retained official local IDs."""
+        from app.services.hybrid_search import full_document, SourceUnavailable
+        if judgment_id.startswith("local-") and judgment_id[6:].isdigit():
+            return document_repository.get_official_by_id(db, int(judgment_id[6:]))
         judgment = document_repository.get_by_external_id(db, judgment_id)
-        if judgment:
+        if judgment and judgment.judgment_text:
             return judgment
         try:
-            from app.repositories.document_repository import official_documents
-            from app.models.legal_document import LegalDocument
-            return official_documents(db).filter(LegalDocument.id == int(judgment_id)).first()
-        except (TypeError, ValueError):
+            return full_document(judgment_id)
+        except SourceUnavailable:
             return None
-    
+
     def _calculate_similarity_matrix(
         self,
         embeddings_a: List[List[float]],

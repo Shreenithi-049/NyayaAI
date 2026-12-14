@@ -263,6 +263,8 @@ def _upsert_api_doc(
 ):
 
 
+    if document_repository.exists_by_external_id(db, str(item.get("tid", ""))):
+        return 0
     source_file = (
         f"ik_{item.get('tid','')}.json"
     )

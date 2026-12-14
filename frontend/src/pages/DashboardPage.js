@@ -199,7 +199,28 @@ export default function DashboardPage() {
       .then((r) => setDashboard(r.data))
       .catch(() => setDashboard({ role, dashboard_name: "Dashboard", features: [] }))
       .finally(() => setLoading(false));
-    getCount().then((r) => setDocumentCount(r.data.data)).catch(() => {});
+    let active = true;
+    let pending = false;
+    const updateCount = async () => {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const response = await getCount();
+        if (active) setDocumentCount(response.data.data);
+      } catch {
+        // Retain the previous successful count while the server is unavailable.
+      } finally {
+        pending = false;
+      }
+    };
+    updateCount();
+    const timer = setInterval(updateCount, 60000);
+    document.addEventListener("visibilitychange", updateCount);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", updateCount);
+    };
   }, []);
 
   if (loading) {

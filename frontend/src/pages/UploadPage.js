@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import PrivateReview from "../components/PrivateReview";
 import { Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../hooks/useAuth";
@@ -28,6 +29,7 @@ export default function UploadPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState("");
   const [success, setSuccess] = useState("");
+  const [review, setReview] = useState(null);
   const [successTitle, setSuccessTitle] = useState("");
 
   if (user?.role !== "ADMIN") return <Navigate to="/repository" replace />;
@@ -50,7 +52,7 @@ export default function UploadPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(""); setSuccess(""); setSuccessTitle("");
+    setReview(null); setError(""); setSuccess(""); setSuccessTitle("");
     if (!file)             { setError("upload.page.selectPdfError"); return; }
     if (!form.title.trim()) { setError("upload.page.titleRequiredError"); return; }
 
@@ -66,7 +68,8 @@ export default function UploadPage() {
 
     setLoading(true);
     try {
-      await uploadDocument(data);
+      const response = await uploadDocument(data);
+      setReview(response.data.data);
       setSuccessTitle(form.title);
       setSuccess("upload.page.successWithTitle");
       setFile(null);
@@ -86,7 +89,7 @@ export default function UploadPage() {
           <p className="section-label">{t("upload.page.adminRepository")}</p>
         <h1 className="page-title">{t("upload.page.title")}</h1>
         <p className="text-gray-500 text-sm mt-1">
-          {t("upload.page.description")}
+          {t("privateReview.notice")}
         </p>
       </div>
 
@@ -94,7 +97,7 @@ export default function UploadPage() {
       {error && (
         <div className="flex items-start gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
           <AlertCircle size={16} className="shrink-0 mt-0.5" />
-          <span className="flex-1">{error}</span>
+          <span className="flex-1">{t(error)}</span>
           <button onClick={() => setError("")} aria-label={t("common.close")}><X size={14} /></button>
         </div>
       )}
@@ -105,6 +108,7 @@ export default function UploadPage() {
         </div>
       )}
 
+      {review && <PrivateReview source={review} />}
       <form onSubmit={handleSubmit} className="card p-7 space-y-6">
 
         {/* Drop zone */}

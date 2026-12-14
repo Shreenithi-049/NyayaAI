@@ -25,6 +25,15 @@ class RepositorySourcesTests(unittest.TestCase):
             self.assertEqual(repository.count(session), 2)
             new = add("new.pdf", uploaded_by="admin@example.test")
             add("unknown.json", file_type="JSON")
+            add("user-owned.pdf", source="indian_kanoon", external_id="125", uploaded_by="owner@example.test")
+            self.assertIsNone(repository.get_by_external_id(session, "125"))
+            session.commit()
+            from unittest.mock import patch
+            from sqlalchemy.orm import sessionmaker
+            from scripts.daily_sync import rotation
+            with patch("app.core.database.SessionLocal", sessionmaker(bind=engine)):
+                self.assertEqual([tid for _, tid, _ in rotation(0)], ["123", "124"])
+                self.assertEqual([tid for _, tid, _ in rotation(api)], ["124", "123"])
             add("unverified", source="https://indiankanoon.org.example.test/doc/125/")
             self.assertEqual({doc.id for doc in repository.get_all(session)}, {api, legacy})
             self.assertEqual({doc.id for doc in repository.get_by_category(session, DocumentCategory.ACT)}, {api, legacy})

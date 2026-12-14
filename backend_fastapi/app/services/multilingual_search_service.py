@@ -17,14 +17,15 @@ from typing import Any, Optional
 
 import numpy as np
 from loguru import logger
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from app.models.legal_document import LegalDocument
-from app.repositories.document_repository import official_source
+from app.repositories.document_repository import searchable_source
+from app.services.multilingual_indexing_service import multilingual_indexing_service as bge_index
 from app.models.multilingual_index import MultilingualIndex
 from app.services.multilingual_embedding_service import multilingual_embedding_service
 from app.services.document_display_type import display_document_type
-from app.services.query_intelligence import understand, rank, expansions, words, evidence_terms
+from app.services.query_intelligence import understand, rank, expansions, words, evidence_terms, provision_offset
 from app.services.legal_document_presentation import clean_overview
 from app.services.multilingual_indexing_service import detect_language
 
@@ -78,7 +79,7 @@ class MultilingualSearchService:
         expected_dim = multilingual_embedding_service.expected_dim
 
         if official_only and plan is None:
-            courts = [c for c, in db.query(LegalDocument.court).filter(official_source()).distinct()]
+            courts = [c for c, in db.query(LegalDocument.court).filter(searchable_source()).distinct()]
             plan = understand(cleaned_query, courts)
         info = {"query": cleaned_query, "query_language": resolved_query_lang,
                 "document_language_filter": document_language, "model_name": active_model,
@@ -106,7 +107,7 @@ class MultilingualSearchService:
             vocabulary = set()
             if plan.strategy in ("semantic", "multiple"):
                 for title, description in db.query(LegalDocument.title, LegalDocument.description).filter(
-                        official_source()).yield_per(128):
+                        searchable_source()).yield_per(128):
                     vocabulary.update(words(title))
                     vocabulary.update(words((description or "")[:500]))
             parts = list(plan.parts) + expansions(plan, vocabulary)
@@ -114,8 +115,12 @@ class MultilingualSearchService:
                 variants = list(multilingual_embedding_service.embed_batch(parts))
 
         # Query only compatible multilingual embeddings (same model_name and embedding_dim)
+        provisions = plan.provisions if plan else ()
+        fields = [MultilingualIndex.id, MultilingualIndex.document_id, MultilingualIndex.embedding_vector]
+        if provisions:
+            fields.append(MultilingualIndex.chunk_text)
         stmt = (
-            db.query(MultilingualIndex.id, MultilingualIndex.document_id, MultilingualIndex.embedding_vector)
+            db.query(*fields)
             .join(LegalDocument, MultilingualIndex.document_id == LegalDocument.id)
             .filter(
                 MultilingualIndex.model_name == active_model,
@@ -124,13 +129,14 @@ class MultilingualSearchService:
             )
         )
         if official_only:
-            stmt = stmt.filter(official_source())
+            stmt = stmt.filter(searchable_source())
         if document_language is not None:
             stmt = stmt.filter(MultilingualIndex.document_language == document_language)
 
         # Stream only vectors and IDs. Loading full judgment text for every chunk can exhaust memory.
         best_by_doc: dict[int, tuple[float, int]] = {}
-        for chunk_id, document_id, vector in stmt.yield_per(128):
+        offsets = {}
+        for chunk_id, document_id, vector, *text in stmt.yield_per(128):
             d_arr = _parse_compatible_vector(vector, expected_dim, chunk_id, document_id)
             if d_arr is None:
                 continue
@@ -142,30 +148,50 @@ class MultilingualSearchService:
             if variants:
                 strongest = max(float(np.dot(v, d_arr) / max(1e-9, np.linalg.norm(v) * np.linalg.norm(d_arr))) for v in variants)
                 similarity = max(similarity, .55 * similarity + .45 * strongest)
+            if provisions:
+                offset = provision_offset(text[0], provisions)
+                if offset is not None:
+                    offsets[chunk_id] = offset
             existing = best_by_doc.get(document_id)
-            if existing is None or similarity > existing[0] or (similarity == existing[0] and chunk_id < existing[1]):
+            # Prefer direct evidence, retaining the actual cosine for the response.
+            if existing is None or (chunk_id in offsets, similarity, -chunk_id) > (
+                    existing[1] in offsets, existing[0], -existing[1]):
                 best_by_doc[document_id] = (similarity, chunk_id)
 
         ranked = sorted(best_by_doc.items(), key=lambda item: (-item[1][0], item[0]))
         if not plan:
             ranked = ranked[:top_k]
         results = []
-        if ranked:
+        # Bound SQL parameter counts even for large historical acquisitions.
+        for start in range(0, len(ranked), 400):
+            batch = ranked[start:start + 400]
+            scores = {chunk_id: value for _, (value, chunk_id) in batch}
             selected = (
                 db.query(MultilingualIndex, LegalDocument)
                 .join(LegalDocument, MultilingualIndex.document_id == LegalDocument.id)
-                .filter(MultilingualIndex.id.in_([chunk_id for _, (_, chunk_id) in ranked]))
+                .filter(MultilingualIndex.id.in_(list(scores)))
+                # The scoring pass already consumed the vectors. Avoid reloading
+                # them or the unrelated analysis payloads for every candidate.
+                .options(
+                    load_only(MultilingualIndex.id, MultilingualIndex.chunk_index,
+                              MultilingualIndex.chunk_text, MultilingualIndex.document_language),
+                    load_only(LegalDocument.id, LegalDocument.external_id, LegalDocument.title,
+                              LegalDocument.case_name, LegalDocument.court, LegalDocument.citation,
+                              LegalDocument.year, LegalDocument.category, LegalDocument.document_type,
+                              LegalDocument.detected_language, LegalDocument.source, LegalDocument.document_url,
+                              LegalDocument.summary, LegalDocument.description,
+                              LegalDocument.judgment_text, LegalDocument.extracted_text),
+                )
             )
-            scores = {chunk_id: score for _, (score, chunk_id) in ranked}
-            by_chunk = {chunk.id: _format_result(doc, chunk, scores[chunk.id], active_model)
+            by_chunk = {chunk.id: _format_result(doc, chunk, scores[chunk.id], active_model,
+                                                  offsets.get(chunk.id))
                         for chunk, doc in selected.yield_per(32)}
-            results = [
-                by_chunk[chunk_id]
-                for _, (score, chunk_id) in ranked if chunk_id in by_chunk
-            ]
+            results.extend(by_chunk[key] for key in scores if key in by_chunk)
 
         if plan:
-            results = rank(plan, results, top_k, mini)
+            def eligible(row):
+                return bge_index.is_indexed(db, row["document_id"])
+            results = rank(plan, results, top_k, mini, eligible if official_only else None)
         for item in results:
             item.pop("header", None)
         return {
@@ -281,10 +307,14 @@ def _format_result(
     idx_row: MultilingualIndex,
     raw_score: float,
     model_name: str,
+    offset: int | None = None,
 ) -> dict[str, Any]:
     summary = clean_overview(doc.summary, doc.title)
     snippet = (clean_overview(idx_row.chunk_text, doc.title)
                or clean_overview(doc.description, doc.title) or summary or "")
+    if offset is not None:
+        start = max(0, offset - 90)
+        snippet = ("..." if start else "") + " ".join(idx_row.chunk_text[start:start + 600].split())
     if len(snippet) > _SNIPPET_MAX_CHARS:
         prefix = snippet[:_SNIPPET_MAX_CHARS]
         boundary = max(prefix.rfind(";"), prefix.rfind(". "), prefix.rfind("।"))

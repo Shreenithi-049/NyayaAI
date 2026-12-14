@@ -27,21 +27,28 @@ function Loader({ loading, t }) {
 function JudgmentPicker({ label, value, onChange, t }) {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState([]);
+  const [submitted, setSubmitted] = useState("");
+  const [warning, setWarning] = useState("");
   const output = useLocalizedOutput(items, JUDICIAL_REPORT_PROSE);
 
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      listJudgeJudgments({ query }).then((response) => setItems(response.data.data)).catch(() => setItems([]));
-    }, 300);
-    return () => clearTimeout(timeoutId);
-  }, [query]);
+    let active = true;
+    listJudgeJudgments({query: submitted}).then(({data}) => {
+      if (active) { setItems(data.data); setWarning(data.warnings?.[0] || ""); }
+    }).catch(() => { if (active) { setItems([]); setWarning("sourceUnavailable"); } });
+    return () => { active = false; };
+  }, [submitted]);
+
+
 
   return (
     <div className="card p-5">
       <label className="block text-sm font-semibold text-navy-700 mb-2">{label}</label>
       <div className="relative">
         <Search size={16} className="absolute top-3 left-3 text-gray-400" />
-        <input className="input-field pl-9" value={query} placeholder={t("judge.ui.comparison.searchPlaceholder")} onChange={(event) => setQuery(event.target.value)} />
+        <input className="input-field pl-9" value={query} placeholder={t("judge.ui.comparison.searchPlaceholder")} onChange={(event) => setQuery(event.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); setSubmitted(query.trim()); } }} />
+        <button type="button" className="btn-secondary mt-2" onClick={() => setSubmitted(query.trim())}>{t("common.search")}</button>
+        {warning && <p role="status">{t("legalSearchOutput."+warning)}</p>}
       </div>
       <select className="input-field mt-3" value={value || ""} onChange={(event) => onChange(event.target.value)}>
         <option value="">{t("judge.ui.comparison.selectPlaceholder")}</option>
@@ -173,10 +180,11 @@ export function JudgePrecedentAnalysisPage() {
       <OutputLanguageControl output={localizedOutput} />
       {result && (
         <>
+          {result.warnings?.map(w => <p role="status" key={w}>{t("legalSearchOutput."+w)}</p>)}
           {result.precedents.length ? <div className="grid gap-4">{result.precedents.map((precedent) => (
             <div className="card p-5" key={precedent.id}>
               <div className="flex justify-between gap-4">
-                <div><h2 className="font-bold text-navy-700">{precedent.display_title || precedent.title}</h2><p className="text-sm text-gray-500">{precedent.display_court || precedent.court} · {precedent.year} · {precedent.citation}</p></div>
+                <div><h2 className="font-bold text-navy-700"><a className="underline" href={`/research/case/${precedent.doc_id || precedent.external_id || ("local-"+precedent.id)}`}>{precedent.display_title || precedent.title}</a></h2><p className="text-sm text-gray-500">{precedent.display_court || precedent.court} · {precedent.year} · {precedent.citation}</p></div>
                 <span className="badge bg-gold-50 text-gold-700">{precedent.relevance_score}% {t("judge.ui.precedents.relevance")}</span>
               </div>
               <p className="text-sm text-navy-600 mt-3">{precedent.ratio}</p>

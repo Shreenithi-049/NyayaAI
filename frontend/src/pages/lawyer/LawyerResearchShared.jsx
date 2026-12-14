@@ -22,7 +22,7 @@ const CASE_TYPE_KEYS = {
 
 const Source = ({ source, t }) => source && (
   <p className="mt-3 text-xs text-navy-500">
-    {t("lawyer.tools.sourceLabel")}: {source.display_title || source.case_name} · {source.display_court || source.court || t("lawyer.tools.courtUnavailable")} · {source.year || t("lawyer.tools.yearUnavailable")}{source.paragraph_number ? ` · ¶${source.paragraph_number}` : ""}{source.indian_kanoon_id ? ` · Indian Kanoon ${source.indian_kanoon_id}` : ""}
+    {t("lawyer.tools.sourceLabel")}: {source.display_title || source.case_name} · {source.display_court || source.court || t("lawyer.tools.courtUnavailable")} · {source.year || t("lawyer.tools.yearUnavailable")}{source.paragraph_number ? ` · ¶${source.paragraph_number}` : ""}{source.indian_kanoon_id ? <a className="underline" href={`/research/case/${source.indian_kanoon_id}`}> · Indian Kanoon {source.indian_kanoon_id}</a> : ""}
   </p>
 );
 

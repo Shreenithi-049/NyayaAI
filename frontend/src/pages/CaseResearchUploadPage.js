@@ -1,13 +1,10 @@
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { searchDocumentType } from "../components/SearchTranslationControls";
-import OutputLanguageControl from "../components/OutputLanguageControl";
-import { useLocalizedOutput } from "../hooks/useLocalizedOutput";
-import { DOCUMENT_DISPLAY_PROSE } from "../config/outputProse";
+import PrivateReview from "../components/PrivateReview";
 import { uploadDocument } from "../services/documentService";
 import {
   Gavel, Upload, FileText, CheckCircle, AlertCircle,
-  Building2, Calendar, Tag, Hash, Brain, X
+  Building2, Calendar, Tag, Hash, X
 } from "lucide-react";
 
 const CASE_TYPES = [
@@ -25,29 +22,6 @@ const COURTS = [
   ["Other",                  "other"],
 ];
 
-function SimilarCaseCard({ item, t }) {
-  const pct   = Math.round(item.similarity);
-  const color = pct >= 75 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-500" : "bg-red-400";
-  const badge = pct >= 75 ? "bg-emerald-100 text-emerald-700" : pct >= 50 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700";
-  return (
-    <div className="card p-5 space-y-3">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold text-navy-600 text-sm leading-snug">{item.display_title || item.title}</h3>
-        <span className={`badge text-xs shrink-0 ${badge}`}>{t("upload.caseResearch.match", { count: pct })}</span>
-      </div>
-      {item.category && (
-        <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-lg inline-block">{searchDocumentType(item, t)}</span>
-      )}
-      {item.match_reason && (
-        <p className="text-xs text-gray-600 leading-relaxed">{item.match_reason}</p>
-      )}
-      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
-        <div className={`h-full rounded-full ${color} transition-all`} style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-}
-
 export default function CaseResearchUploadPage() {
   const { t } = useTranslation();
   const fileInputRef = useRef(null);
@@ -61,8 +35,6 @@ export default function CaseResearchUploadPage() {
   const [error,   setError]   = useState("");
   const [success, setSuccess] = useState("");
   const [sourceOutput, setResult] = useState(null);
-  const localizedOutput = useLocalizedOutput(sourceOutput?.similar_cases, DOCUMENT_DISPLAY_PROSE);
-  const similarCases = localizedOutput.data;
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -103,7 +75,7 @@ export default function CaseResearchUploadPage() {
     setLoading(true);
     try {
       const response = await uploadDocument(formData);
-      setSuccess(t("upload.caseResearch.success"));
+      setSuccess(t("citizen.caseAnalysisPage.documentAnalysed"));
       setResult(response.data.data);
       setFile(null);
       setForm({ title: "", caseType: "", year: "", court: "", citation: "", tags: "", description: "" });
@@ -121,7 +93,7 @@ export default function CaseResearchUploadPage() {
       <div>
         <p className="section-label">{t("upload.caseResearch.eyebrow")}</p>
         <h1 className="page-title">{t("upload.caseResearch.title")}</h1>
-        <p className="text-gray-500 text-sm mt-1">{t("upload.caseResearch.description")}</p>
+        <p className="text-gray-500 text-sm mt-1">{t("privateReview.notice")}</p>
       </div>
 
       {/* Error */}
@@ -271,23 +243,7 @@ export default function CaseResearchUploadPage() {
         </button>
       </form>
 
-      <OutputLanguageControl output={localizedOutput} />
-      {/* Similar cases */}
-      {similarCases?.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Brain size={18} className="text-navy-600" />
-            <h2 className="font-bold text-navy-600">{t("upload.caseResearch.similarCasesFound")}</h2>
-            <span className="badge bg-navy-50 text-navy-600 ml-1">{similarCases.length}</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {similarCases.map((item) => (
-              <SimilarCaseCard key={item.id} item={item} t={t} />
-            ))}
-          </div>
-        </div>
-      )}
-
+      {sourceOutput && <PrivateReview source={sourceOutput} />}
     </div>
   );
 }

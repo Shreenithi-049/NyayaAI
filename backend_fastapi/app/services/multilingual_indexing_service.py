@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import threading
 from datetime import datetime, timezone
@@ -99,6 +100,20 @@ def _chunk_text(text: str) -> list[str]:
 # ---------------------------------------------------------------------------
 # Content hash
 # ---------------------------------------------------------------------------
+
+def _valid_vector(vector, dim):
+    return (isinstance(vector, list) and len(vector) == dim
+            and all(type(x) in (float, int) and abs(x) <= 1.001 and math.isfinite(x) for x in vector)
+            and any(vector))
+
+
+def _decode(raw, dim):
+    try:
+        vector = json.loads(raw)
+        return vector if _valid_vector(vector, dim) else None
+    except (TypeError, ValueError, RecursionError):
+        return None
+
 
 def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8", errors="replace")).hexdigest()
@@ -212,53 +227,43 @@ class MultilingualIndexingService:
             failed  = 0
             first_vector: list[float] | None = None
 
-            for chunk_idx, chunk in enumerate(chunks):
-                chunk_hash = _sha256(chunk)
-                existing   = current_by_idx.get(chunk_idx)
-
-                can_skip = (
-                    existing is not None
-                    and not force
-                    and existing.content_hash == chunk_hash
-                    and existing.embedding_dim == expected_dim
-                    and existing.document_language == language
-                    and bool(existing.embedding_vector)
-                )
-
-                if can_skip:
-                    parsed_ok = True
-                    if chunk_idx == 0:
-                        try:
-                            vec0 = json.loads(existing.embedding_vector)
-                            if isinstance(vec0, list) and len(vec0) == expected_dim:
-                                first_vector = vec0
-                            else:
-                                parsed_ok = False
-                        except Exception:
-                            parsed_ok = False
-                    if parsed_ok:
+            pending = []
+            for idx, chunk in enumerate(chunks):
+                digest = _sha256(chunk)
+                row = current_by_idx.get(idx)
+                if (not force and row and row.content_hash == digest
+                        and row.embedding_dim == expected_dim and row.document_language == language):
+                    cached = _decode(row.embedding_vector, expected_dim)
+                    if cached is not None:
+                        if idx == 0:
+                            first_vector = cached
                         skipped += 1
                         continue
+                pending.append((idx, chunk, digest))
 
-                try:
-                    vector = multilingual_embedding_service.embed(chunk)
-                    if not isinstance(vector, list) or len(vector) != expected_dim:
-                        raise ValueError(
-                            f"Invalid embedding dim={len(vector) if isinstance(vector, list) else type(vector)}; "
-                            f"expected {expected_dim}"
-                        )
-                except Exception as exc:
-                    logger.error(
-                        "ml_index: doc_id={} operation=embed model={} chunk={}/{} error={}",
-                        doc_id, model, chunk_idx + 1, total_chunks, exc,
-                    )
-                    failed += 1
-                    continue
-
-                if chunk_idx == 0:
-                    first_vector = vector
-
-                planned_updates.append((chunk_idx, chunk, chunk_hash, vector))
+            for offset in range(0, len(pending), 4):
+                group = pending[offset:offset + 4]
+                for attempt in range(2):
+                    try:
+                        if len(group) > 1 and attempt == 0:
+                            vectors = multilingual_embedding_service.embed_batch(
+                                [entry[1] for entry in group]).tolist()
+                        else:
+                            vectors = [multilingual_embedding_service.embed(entry[1]) for entry in group]
+                        if len(vectors) != len(group) or not all(
+                                _valid_vector(v, expected_dim) for v in vectors):
+                            raise ValueError("Invalid BGE-M3 vector")
+                        break
+                    except Exception as exc:
+                        logger.warning("BGE-M3 doc={} batch={} attempt={} error={}",
+                                       doc_id, offset, attempt + 1, type(exc).__name__)
+                else:
+                    failed += len(group)
+                    break
+                for (idx, chunk, digest), vector in zip(group, vectors):
+                    if idx == 0:
+                        first_vector = vector
+                    planned_updates.append((idx, chunk, digest, vector))
 
             # ── Abort before any DB mutation if any chunk failed ──────────
             if failed > 0:
@@ -309,7 +314,7 @@ class MultilingualIndexingService:
             # Sync chunk-0 vector to legal_documents.multilingual_embedding
             if first_vector is not None:
                 need_sync = (
-                    not doc.multilingual_embedding
+                    _decode(doc.multilingual_embedding, expected_dim) != first_vector
                     or any(idx == 0 for idx, _, _, _ in planned_updates)
                     or bool(other_model_rows)
                     or force
@@ -317,6 +322,7 @@ class MultilingualIndexingService:
                 if need_sync:
                     doc.multilingual_embedding = json.dumps(first_vector)
 
+            doc.indexing_status = "completed"
             return _result(doc_id, len(planned_updates), skipped, 0, language)
 
     def ensure_indexed(
@@ -335,6 +341,9 @@ class MultilingualIndexingService:
         model  = multilingual_embedding_service.model_name
         try:
             if not force and not self.needs_indexing(db, doc, model_name=model):
+                if doc.indexing_status != "completed" and _best_text(doc):
+                    doc.indexing_status = "completed"
+                    db.commit()
                 return None
 
             result = self.index_document(db, doc, force=force)
@@ -348,6 +357,9 @@ class MultilingualIndexingService:
                 )
             else:
                 db.rollback()
+                if self.needs_indexing(db, doc):
+                    doc.indexing_status = "failed"
+                    db.commit()
                 logger.warning(
                     "ml_index: doc_id={} operation=ensure_indexed_incomplete model={} "
                     "chunks_failed={} — rolled back for retry",
@@ -423,7 +435,8 @@ class MultilingualIndexingService:
                 or row.embedding_dim != expected_dim
                 or row.document_language != expected_lang
                 or row.content_hash != expected_hashes[i]
-                or not row.embedding_vector
+                or _decode(row.embedding_vector, expected_dim) is None
+                or (i == 0 and _decode(doc.multilingual_embedding, expected_dim) != _decode(row.embedding_vector, expected_dim))
             ):
                 return True
 

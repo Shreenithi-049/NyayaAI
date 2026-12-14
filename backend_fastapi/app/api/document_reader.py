@@ -31,22 +31,32 @@ def _can_read(doc: LegalDocument, user: User) -> bool:
         return False
     return (
         doc.file_type == "JSON"
+        or (doc.source in {"dattam_high", "dattam_supreme"} and doc.uploaded_by is None)
         or (source.scheme == "https" and source.hostname in {"indiankanoon.org", "www.indiankanoon.org"})
     )
 
 
 @router.get("/{document_id}/reader")
 def read_document(
-    document_id: int,
+    document_id: str,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    doc = db.get(LegalDocument, document_id)
-    if doc is None or not _can_read(doc, user):
+    key = str(document_id)
+    external = key.startswith("ik-") and key[3:].isdigit()
+    if external:
+        from app.services.hybrid_search import full_document, SourceUnavailable
+        try:
+            doc = full_document(key[3:])
+        except SourceUnavailable as error:
+            raise HTTPException(503, str(error)) from None
+    else:
+        doc = db.get(LegalDocument, int(key)) if key.isdigit() else None
+    if doc is None or (not external and not _can_read(doc, user)):
         raise HTTPException(status_code=404, detail="Document unavailable.")
 
     text, text_kind = document_text(doc)
-    entities = db.query(LegalEntity.entity_text).filter(
+    entities = [] if external else db.query(LegalEntity.entity_text).filter(
         LegalEntity.document_id == doc.id,
         LegalEntity.entity_type.in_(("JUDGE", "PETITIONER", "RESPONDENT", "PARTY", "CASE_NUMBER", "CITATION")),
         LegalEntity.is_uncertain.is_(False),
@@ -65,6 +75,7 @@ def read_document(
         "text": text,
         "reference_terms": reference_terms(text),
         "text_kind": text_kind,
-        "has_pdf": bool(pdf and Path(pdf).suffix.lower() == ".pdf" and Path(pdf).is_file()),
+        "generated_pdf": external,
+        "has_pdf": external or bool(pdf and Path(pdf).suffix.lower() == ".pdf" and Path(pdf).is_file()),
         "protected_terms": terms,
     }

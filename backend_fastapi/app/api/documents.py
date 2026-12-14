@@ -92,6 +92,12 @@ def count(
 
 
 
+@router.get("/stats")
+def stats(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    from app.services.repository_stats import repository_stats
+    return ApiResponse.ok("Repository statistics", repository_stats(db))
+
+
 @router.get("/{doc_id}/download")
 def download_pdf(
     doc_id: int,
@@ -198,6 +204,7 @@ def upload(
 
 
     return JSONResponse(
+        headers={"Cache-Control": "no-store"},
 
         status_code=201,
 
@@ -206,7 +213,7 @@ def upload(
             "success": True,
 
             "message":
-            "Uploaded and semantic analysis completed",
+            "Private document review completed",
 
             "data": result
 

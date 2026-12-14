@@ -4,16 +4,13 @@ from __future__ import annotations
 
 import json
 import os
-import re
-import shutil
 from typing import Any, Optional
 
 from fastapi import BackgroundTasks, HTTPException, UploadFile
 from loguru import logger
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
-from app.models.legal_document import DocumentCategory, LegalDocument
+from app.models.legal_document import LegalDocument
 from app.models.legal_entity import LegalEntity
 from app.models.processing_job import ProcessingJob
 from app.models.user import User
@@ -23,10 +20,10 @@ from app.services.multilingual_classification_service import (
     multilingual_classification_service,
 )
 from app.services.multilingual_indexing_service import multilingual_indexing_service
-from app.services.multilingual_pdf_processor import compute_file_hash
+from app.services.private_analysis import analyze_upload
 from app.services.semantic_search_service import semantic_search_service
 
-settings = get_settings()
+
 
 
 class MultilingualDocumentService:
@@ -47,82 +44,10 @@ class MultilingualDocumentService:
         admin: User,
         background_tasks: BackgroundTasks,
     ) -> dict[str, Any]:
-        """Upload document, check SHA-256 deduplication, and queue Phase 4 processing."""
-        if not file.filename or not file.filename.lower().endswith(".pdf"):
-            raise HTTPException(status_code=400, detail="Only PDF files are allowed")
-
-        try:
-            doc_category = DocumentCategory(category.upper())
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid category")
-
-        filename = self._sanitize(file.filename)
-
-        if document_repository.exists_by_source_and_category(db, filename, doc_category):
-            raise HTTPException(status_code=409, detail="Document already exists")
-
-        file_path = self._save_file(file, doc_category, filename)
-
-        try:
-            file_hash = compute_file_hash(file_path)
-        except Exception as exc:
-            self._remove_file_quietly(file_path)
-            raise HTTPException(status_code=400, detail=f"Failed to read uploaded PDF: {exc}")
-
-        duplicate = document_repository.get_by_file_hash(db, file_hash)
-        if duplicate is not None:
-            self._remove_file_quietly(file_path)
-            raise HTTPException(
-                status_code=409,
-                detail=f"Duplicate file detected: identical file already exists (document_id={duplicate.id})",
-            )
-
-        parsed_year = None
-        if year:
-            try:
-                parsed_year = int(year)
-            except ValueError:
-                pass
-
-        document = LegalDocument(
-            title=title,
-            source_file=filename,
-            file_path=file_path,
-            file_hash=file_hash,
-            category=doc_category,
-            description=description,
-            citation=citation,
-            year=parsed_year,
-            court=court,
-            tags=tags,
-            file_type="PDF",
-            extracted_text=None,
-            extraction_status="pending",
-            ner_status="pending",
-            classification_status="pending",
-            indexing_status="pending",
-            uploaded_by=admin.email if admin else "system",
-        )
-
-        saved_document = document_repository.create_document(db, document)
-
-        job = background_processor.queue_extraction_job(
-            db=db,
-            document_id=saved_document.id,
-            file_path=file_path,
-            background_tasks=background_tasks,
-            enable_ocr=enable_ocr,
-            file_hash=file_hash,
-        )
-
-        return {
-            "document_id": saved_document.id,
-            "title": saved_document.title,
-            "category": saved_document.category.value,
-            "file_hash": file_hash,
-            "extraction_job_id": job.id,
-            "extraction_status": "pending",
-        }
+        result = analyze_upload(file, title, category, enable_ocr, focus=description)
+        return {**result, "document_id": None, "extraction_job_id": None,
+                "extraction_status": "partial" if result["unreadable_pages"] else "completed",
+                "title": title, "category": result["uploaded_document"]["category"]}
 
     def reprocess_document(
         self,
@@ -401,30 +326,6 @@ class MultilingualDocumentService:
         db.commit()
         db.refresh(row)
         return row.to_dict()
-
-    def _sanitize(self, filename: str) -> str:
-        return re.sub(r"[^a-zA-Z0-9._\-]", "_", filename)
-
-    def _save_file(
-        self,
-        file: UploadFile,
-        category: DocumentCategory,
-        filename: str,
-    ) -> str:
-        folder = os.path.join(settings.UPLOAD_DIR, category.value.lower())
-        os.makedirs(folder, exist_ok=True)
-        destination = os.path.join(folder, filename)
-        with open(destination, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-        return destination
-
-    @staticmethod
-    def _remove_file_quietly(path: str) -> None:
-        try:
-            if path and os.path.isfile(path):
-                os.remove(path)
-        except Exception:
-            pass
 
 
 multilingual_document_service = MultilingualDocumentService()

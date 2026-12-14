@@ -61,8 +61,7 @@ def upload_multilingual(
     current_user: User = Depends(get_current_user),
 ):
     """
-    Upload a multilingual PDF document with OCR, NER, classification, and indexing.
-    Returns immediately with a job ID for tracking extraction progress.
+    Review one PDF in the request. No persistent document or job is created.
     """
     result = multilingual_document_service.upload_with_extraction(
         db=db,
@@ -80,10 +79,11 @@ def upload_multilingual(
     )
 
     return JSONResponse(
+        headers={"Cache-Control": "no-store"},
         status_code=202,
         content={
             "success": True,
-            "message": "Document uploaded, processing in progress",
+            "message": "Private document review completed",
             "data": result,
         },
     )

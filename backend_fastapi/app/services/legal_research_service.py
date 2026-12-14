@@ -6,53 +6,42 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.models.legal_document import LegalDocument
+from app.repositories.document_repository import provider_id
 from app.services.ik_ingestion_service import ingest_ik_result
 from app.services.indian_kanoon_service import search_judgments, SourceUnavailable
 from app.services.precedent_analysis_service import precedent_analysis_service
-from app.services.semantic_search_service import semantic_search_service
+from app.services import hybrid_search
 from app.services.query_intelligence import evidence_terms, understand, references, words
 
 
 class LegalResearchService:
     def research(self, db: Session, query: str, filters: dict[str, Any] | None = None) -> dict[str, Any]:
         filters = filters or {}
-        # Always query the source first, then ingest results so subsequent vector retrieval has full metadata.
-        warnings = []
-        try:
-            hits = search_judgments(query, report_failure=True) if not understand(query).ambiguous else []
-        except SourceUnavailable:
-            hits = []
-            warnings.append("sourceUnavailable")
-        for item in hits:
-            try:
-                ingest_ik_result(db, item)
-            except Exception:
-                db.rollback()
-
         extracted = self.extract_query_metadata(query)
         low, high = self._year_bounds(filters)
-        retrieval = semantic_search_service.retrieve(db, query, top_k=50, decisions=True,
-            court=filters.get("court") or "", start=int(low or 0), end=int(high or 9999))
+        retrieval = hybrid_search.retrieve(db, query, kind="judgment", limit=50,
+            court=filters.get("court") or "", start=int(low or 0) or None, end=int(high or 0) or None)
+        warnings = retrieval["warnings"]
         candidates = self._apply_filters(db, retrieval["results"], filters)
         extracted["concepts"].extend(item["term"] for item in evidence_terms(candidates))
         authorities = []
         for candidate in candidates[:10]:
-            doc = db.get(LegalDocument, candidate["id"])
+            doc = hybrid_search.evidence_document(db, candidate)
             if not doc:
                 continue
             paragraph = self._important_paragraph(doc, query)
             reasons = precedent_analysis_service.relevance_explanation(doc, query)
             principle = self._legal_principle(doc, paragraph)
             authorities.append({
-                "id": doc.external_id or str(doc.id), "case_name": doc.case_name or doc.title,
+                "id": provider_id(doc) or str(doc.id), "case_name": doc.case_name or doc.title,
                 "court": doc.court, "year": doc.year, "citation": doc.citation,
                 "similarity_score": candidate["similarity"], "important_paragraph": paragraph,
-                "legal_principle": principle, "why_relevant": self._why_relevant(reasons, query),
+                "origin": candidate.get("origin"), "legal_principle": "" if candidate.get("origin") == "live" else principle, "why_relevant": self._why_relevant(reasons, query),
                 "source_citation": self._source(doc, paragraph["number"]), "why_this_result": reasons,
             })
 
-        supporting = [item for item in authorities if not self._is_opposing(item)]
-        opposing = [item for item in authorities if self._is_opposing(item)]
+        supporting = [item for item in authorities if item.get("origin") != "live" and not self._is_opposing(item)]
+        opposing = [item for item in authorities if item.get("origin") != "live" and self._is_opposing(item)]
 
         return {
             "warnings": warnings,
@@ -83,7 +72,7 @@ class LegalResearchService:
         min_year, max_year = self._year_bounds(filters)
         output = []
         for item in candidates:
-            doc = db.get(LegalDocument, item["id"])
+            doc = hybrid_search.evidence_document(db, item)
             if not doc:
                 continue
             if filters.get("court") and filters["court"].lower() not in (doc.court or "").lower():
@@ -165,8 +154,12 @@ class LegalResearchService:
 
     @staticmethod
     def _source(doc: LegalDocument, paragraph_number: int | None) -> dict[str, Any]:
+        tid = provider_id(doc)
+        link = doc.document_url
+        if tid and not link:
+            link = doc.source if doc.source != "indian_kanoon" else f"https://indiankanoon.org/doc/{tid}/"
         return {"case_name": doc.case_name or doc.title, "court": doc.court, "year": doc.year,
-                "paragraph_number": paragraph_number, "indian_kanoon_id": doc.external_id, "link": doc.document_url}
+                "paragraph_number": paragraph_number, "indian_kanoon_id": tid, "link": link}
 
     @staticmethod
     def _legal_position(authorities: list[dict]) -> str:

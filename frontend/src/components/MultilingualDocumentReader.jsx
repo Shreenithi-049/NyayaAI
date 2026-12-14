@@ -177,7 +177,7 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
       </div>
       {withOriginalDownload && source.has_pdf && (
         <button type="button" className="btn-outline px-3 py-2 text-sm"
-          disabled={downloading} onClick={downloadOriginal}>{label("downloadOriginal")}</button>
+          disabled={downloading} onClick={downloadOriginal}>{label(source.generated_pdf ? "downloadGenerated" : "downloadOriginal")}</button>
       )}
       {mode !== "original" && (
         <div className="space-y-3 rounded-xl border border-gray-200 p-3">

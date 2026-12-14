@@ -89,6 +89,8 @@ def _translate_misses(pending, texts, sources, target, glossary, protected_terms
 
 def _work(bind, user_id, metadata, index_keys, texts, sources, target, glossary, terms, deadline):
     check_deadline(deadline)
+    if bind is None:
+        return _translate_misses(index_keys, texts, sources, target, glossary, terms, deadline)
     # An earlier queued request may have translated overlapping inputs.
     stored = _read(bind, user_id, metadata)
     pending = {key: index for index, key in index_keys.items() if key not in stored}
@@ -154,7 +156,7 @@ def translate_cached(bind, user_id, texts, target, source="auto", protected_term
         }
 
     try:
-        stored = _read(bind, user_id, metadata)
+        stored = {} if bind is None else _read(bind, user_id, metadata)
         missing = len(metadata) - len(stored)
         if missing:
             check_deadline(deadline)

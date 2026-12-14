@@ -5,7 +5,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.repositories.document_repository import official_documents
+from app.repositories.document_repository import official_documents, get_by_external_id, get_official_by_id
 from app.models.legal_document import LegalDocument
 from app.services.case_processing_service import process_judgment
 from app.services.query_intelligence import words, references
@@ -29,14 +29,7 @@ class CaseBriefService:
         extracted = self._extract_input(facts, issue, law)
         query = "\n".join(filter(None, [issue, facts, law]))
 
-        from app.services.indian_kanoon_service import search_judgments
-        for item in search_judgments(query):
-            try:
-                from app.services.ik_ingestion_service import ingest_ik_result
-                ingest_ik_result(db, item)
-            except Exception:
-                db.rollback()
-
+        # Keep submitted case facts local. Public issue discovery uses advanced research.
         candidates = semantic_search_service.search(db, query, top_k=30, decisions=True,
             court=preferred_court if preferred_court and preferred_court != "All Courts" else "",
             start=start_year or 0, end=end_year or 9999)
@@ -175,7 +168,7 @@ class CaseBriefService:
         return " ".join(sentence.strip() for sentence in re.split(r"(?<=[.!?])\s+", text) if re.search(pattern, sentence, re.I))[:1500]
 
     def generate(self, db: Session, case_id: str) -> dict:
-        doc = official_documents(db).filter((LegalDocument.external_id == case_id) | (LegalDocument.id == case_id)).first()
+        doc = get_by_external_id(db, case_id) or (get_official_by_id(db, int(case_id)) if str(case_id).isdigit() else None)
         if not doc:
             return {"error": "Judgment not found in the repository."}
         parts = process_judgment(doc.judgment_text or doc.extracted_text or "")

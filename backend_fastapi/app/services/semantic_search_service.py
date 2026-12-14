@@ -4,7 +4,8 @@ import numpy as np
 from sqlalchemy.orm import Session
 
 from app.models.legal_document import LegalDocument
-from app.repositories.document_repository import official_source
+from app.repositories.document_repository import searchable_source
+from app.services.multilingual_indexing_service import multilingual_indexing_service as bge_index
 from app.services.query_intelligence import understand, rank
 from app.services.multilingual_search_service import multilingual_search_service
 from app.services.legal_document_presentation import clean_overview
@@ -74,7 +75,7 @@ class SemanticSearchService:
         return self.retrieve(db, query, top_k, **filters)["results"]
 
     def retrieve(self, db, query, top_k=10, **filters):
-        courts = [c for c, in db.query(LegalDocument.court).filter(official_source()).distinct()]
+        courts = [c for c, in db.query(LegalDocument.court).filter(searchable_source()).distinct()]
         plan = understand(query, courts, **filters)
         if plan.ambiguous:
             return {"results": [], "status": "clarify", "strategy": plan.strategy}
@@ -86,7 +87,7 @@ class SemanticSearchService:
                 vector = []
             if vector:
                 for doc_id, embedding in db.query(LegalDocument.id, LegalDocument.embedding).filter(
-                    official_source(), LegalDocument.embedding.isnot(None)
+                    searchable_source(), LegalDocument.embedding.isnot(None)
                 ).yield_per(128):
                     try:
                         value = self.cosine_similarity(vector, json.loads(embedding))
@@ -102,12 +103,11 @@ class SemanticSearchService:
                 raise
             payload = {"results": [], "strategy": plan.strategy, "status": "modelUnavailable"}
         rows = payload["results"]
-        # Legacy API documents may have no Phase 3 chunk yet. Keep exact
-        # identifiers searchable even when the dense index is incomplete.
+        # Exact identifier fallback still requires a complete stored index.
         if not rows:
             candidates = list(rows)
             seen = {r["document_id"] for r in rows}
-            for doc in db.query(LegalDocument).filter(official_source()).yield_per(64):
+            for doc in db.query(LegalDocument).filter(searchable_source()).yield_per(64):
                 if doc.id in seen:
                     continue
                 cat = doc.category.value if doc.category else None
@@ -121,7 +121,8 @@ class SemanticSearchService:
                     "description": clean_overview(doc.description, doc.title),
                     "summary": clean_overview(doc.summary, doc.title),
                 })
-            rows = rank(plan, candidates, top_k, mini)
+            rows = rank(plan, candidates, top_k, mini,
+                        eligible=lambda r: bge_index.is_indexed(db, r["document_id"]))
         for row in rows:
             row.pop("header", None)
             row["id"] = row["document_id"]
@@ -148,7 +149,7 @@ class SemanticSearchService:
 
         ).filter(
 
-            official_source(),
+            searchable_source(),
             LegalDocument.embedding.isnot(None),
 
             LegalDocument.id != current_document_id
@@ -192,6 +193,8 @@ class SemanticSearchService:
 
 
             if not np.isfinite(similarity) or similarity < .40:
+                continue
+            if not bge_index.is_indexed(db, doc.id):
                 continue
             decision = decision_support_service.analyze(
 

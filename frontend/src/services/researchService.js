@@ -17,19 +17,7 @@ export const searchCases = async (query, { originalQuery, queryLanguage } = {}) 
 // Retrieval follows the query script. The display locale is handled after ranking.
 export async function searchResearchCases(query, { originalQuery } = {}) {
   const queryLanguage = resultLanguage(query);
-  if (queryLanguage === "en") return searchCases(query, { originalQuery, queryLanguage });
-  const response = await api.post("/research/multilingual-search", {
-    query, query_language: queryLanguage,
-  }, { timeout: SEARCH_TIMEOUT_MS });
-  return {
-    ...response,
-    data: {
-      ...response.data,
-      results: (response.data.results || []).map((item) => ({
-        ...item, id: item.document_id, similarity: item.similarity_percent,
-      })),
-    },
-  };
+  return searchCases(query, { originalQuery, queryLanguage });
 }
 
 // Both search and reader use the same local inference lane.
@@ -41,12 +29,13 @@ export function queueTextTranslation(run) {
   return next;
 }
 
-export async function translateResultText(texts, language, protectedTerms) {
+export async function translateResultText(texts, language, protectedTerms, privateReview = false) {
   const response = await api.post("/translation", {
     texts,
     source_language: "auto",
     target_language: language,
     protected_terms: protectedTerms,
+    ...(privateReview ? { private: true } : {}),
   }, { timeout: 120000 });
   const translations = response.data.translations;
   if (response.data.target_language !== language || !Array.isArray(translations)

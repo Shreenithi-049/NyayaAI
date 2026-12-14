@@ -31,7 +31,6 @@ from app.api import (
     document_reader,
 )
 
-from app.services import dataset_loader
 from app.services.background_processor import background_processor
 
 
@@ -41,17 +40,6 @@ settings = get_settings()
 
 def _run_startup_maintenance():
     db = SessionLocal()
-
-    try:
-
-        dataset_loader.load_all(db, background_ml_index=True)
-
-    except Exception as e:
-
-        logger.error(
-            "Dataset loading failed: {}",
-            e
-        )
 
     try:
 
@@ -75,7 +63,7 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     logger.info("Database tables ensured")
 
-    # Dataset imports and recovery can involve network and model calls.
+    # Only recover interrupted jobs. Provider acquisition must never depend on startup.
     Thread(target=_run_startup_maintenance, name="startup-maintenance", daemon=True).start()
     yield
 

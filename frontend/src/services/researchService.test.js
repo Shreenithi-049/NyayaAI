@@ -17,14 +17,14 @@ test("keeps Latin-script retrieval on the legacy route", async () => {
 
 test.each([["சொத்து சட்டம்", "ta"], ["संपत्ति कानून", "hi"]])(
   "uses multilingual retrieval for %s while preserving order and identifiers", async (query, language) => {
-    api.post.mockResolvedValue({ data: { results: [
-      { document_id: 14, doc_id: "local-14", title: "English case", similarity_percent: 80 },
-      { document_id: 3, doc_id: "local-3", title: "Another case", similarity_percent: 75 },
+    api.get.mockResolvedValue({ data: { results: [
+      { id: 14, doc_id: "local-14", title: "English case", similarity: 80 },
+      { id: 3, doc_id: "local-3", title: "Another case", similarity: 75 },
     ] } });
     const response = await searchResearchCases(query);
-    expect(api.post).toHaveBeenCalledWith(
-      "/research/multilingual-search", { query, query_language: language }, { timeout: 45000 },
-    );
+    expect(api.get).toHaveBeenCalledWith("/research/search", {
+      params: { query, query_language: language }, timeout: 45000,
+    });
     expect(response.data.results.map((item) => [item.id, item.doc_id, item.title])).toEqual([
       [14, "local-14", "English case"], [3, "local-3", "Another case"],
     ]);
