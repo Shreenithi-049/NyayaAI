@@ -1,0 +1,83 @@
+{
+  "repo": "InRhetoricalRoles",
+  "revision": "fc6664bae469e6c47acf253704622d593dc7465e",
+  "splits": {
+    "test": {
+      "input": 50,
+      "examples": 4066,
+      "duplicate_or_blank": 92,
+      "labels": {
+        "PREAMBLE": 674,
+        "FAC": 919,
+        "NONE": 242,
+        "ARG_PETITIONER": 253,
+        "ARG_RESPONDENT": 82,
+        "ANALYSIS": 1242,
+        "PRE_RELIED": 141,
+        "RATIO": 128,
+        "RPC": 194,
+        "ISSUE": 42,
+        "RLC": 87,
+        "STA": 61,
+        "PRE_NOT_RELIED": 1
+      },
+      "domains": {
+        "Tax": 27,
+        "Criminal": 23
+      },
+      "sha256": "4bfc827e78378edc3df1567bb967ca834b9e6212b117b0b1047f391a97a673e3"
+    },
+    "dev": {
+      "input": 30,
+      "examples": 2742,
+      "duplicate_or_blank": 51,
+      "ambiguous": 1,
+      "labels": {
+        "PREAMBLE": 458,
+        "ANALYSIS": 965,
+        "NONE": 178,
+        "FAC": 559,
+        "RLC": 116,
+        "ARG_PETITIONER": 62,
+        "STA": 27,
+        "PRE_RELIED": 142,
+        "RPC": 81,
+        "ISSUE": 43,
+        "RATIO": 64,
+        "ARG_RESPONDENT": 35,
+        "PRE_NOT_RELIED": 12
+      },
+      "domains": {
+        "Tax": 15,
+        "Criminal": 15
+      },
+      "sha256": "389625d27b5f3bae39f79ebb250b81b855953f4a4e02786123890437fb1f1ec5"
+    },
+    "train": {
+      "input": 247,
+      "examples": 27289,
+      "duplicate_or_blank": 1697,
+      "labels": {
+        "PREAMBLE": 3636,
+        "NONE": 1260,
+        "FAC": 5573,
+        "ARG_RESPONDENT": 675,
+        "RLC": 721,
+        "ARG_PETITIONER": 1219,
+        "ANALYSIS": 10330,
+        "PRE_RELIED": 1326,
+        "RATIO": 649,
+        "RPC": 934,
+        "ISSUE": 347,
+        "STA": 463,
+        "PRE_NOT_RELIED": 156
+      },
+      "domains": {
+        "Criminal": 139,
+        "Tax": 108
+      },
+      "sha256": "9c873b3cbada7c5aed736e21045b22d98727194d16bb3bf90727d438b7241fe6"
+    }
+  },
+  "version": "dc8317c942417beb73afcd512952fa9b97cac690be09793876112245f90edd11"
+}

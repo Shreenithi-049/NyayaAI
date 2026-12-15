@@ -1,33 +1,28 @@
+import os
 import unittest
 from unittest.mock import Mock, patch
 
-import httpx
-from app.services import dataset_loader as loader
-
-
-def reply(status=200):
-    return httpx.Response(status, request=httpx.Request("POST", "https://example.org"),
-                          json={"docs": [{"tid": 123}]})
+from app.services import dataset_loader as loader, search_growth, indian_kanoon_service as ik
+from app.services.ik_transport import SourceUnavailable
 
 
 class StartupSyncTests(unittest.TestCase):
-    def run_sync(self, responses):
-        with patch("httpx.Client") as client, patch.object(loader.time, "sleep"), \
-                patch.object(loader, "_upsert_api_doc", return_value=1), \
-                patch.object(loader, "_API_QUERIES", [("first", None), ("second", None)]):
-            post = client.return_value.__enter__.return_value.post
-            post.side_effect = responses
-            return loader._load_from_api(Mock(), "test"), post.call_count
-
-    def test_disconnect_then_dns_failure_stops_batch(self):
-        self.assertEqual(self.run_sync([httpx.RemoteProtocolError("disconnect"),
-                                        httpx.ConnectError("getaddrinfo failed")]), (0, 2))
-
-    def test_recovery_continues(self):
-        self.assertEqual(self.run_sync([httpx.ConnectError("dns"), reply(), reply()]), (2, 3))
-
-    def test_rate_limit_keeps_previous_insert(self):
-        self.assertEqual(self.run_sync([reply(), reply(429)]), (1, 2))
+    @patch.dict(os.environ, IK_SEED_DOMAIN="", IK_SEED_TOPIC="", IK_SEED_QUERIES="2")
+    @patch.object(loader, "settings", INDIAN_KANOON_API_TOKEN="test")
+    @patch.object(search_growth, "enabled", return_value=True)
+    @patch.object(search_growth, "import_ranked")
+    @patch.object(ik, "search_judgments")
+    def test_manual_seed(self, search, publish, enabled, settings):
+        loader.load_all(Mock())
+        search.assert_not_called()
+        os.environ["IK_SEED_DOMAIN"] = "motor vehicle"
+        search.side_effect = [[dict(doc_id="123")], SourceUnavailable("sourceUnavailable")]
+        loader.load_all(Mock())
+        self.assertEqual(search.call_count, 2)
+        publish.assert_called_once_with(["123"])
+        enabled.return_value = False
+        loader.load_all(Mock())
+        self.assertEqual(search.call_count, 2)
 
     def test_missing_token_skips_local_import(self):
         with patch.object(loader, "settings", INDIAN_KANOON_API_TOKEN=""), \

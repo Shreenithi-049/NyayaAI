@@ -53,10 +53,7 @@ except ImportError:
     except ImportError:
         Image = None  # type: ignore
     OCR_AVAILABLE = False
-    logger.warning(
-        "OCR dependencies not installed. Scanned PDF support disabled. "
-        "Install pytesseract and Pillow."
-    )
+    logger.debug("External OCR unavailable, checking local PyMuPDF language packs")
 
 from app.services.extraction_quality_validator import (
     extraction_quality_validator,
@@ -580,6 +577,17 @@ class MultilingualPDFProcessor:
     def _check_ocr_availability(self):
         """Check Tesseract installation on initialization."""
         self._tesseract_available, self._installed_languages = check_tesseract_available()
+        self._local_tessdata = None
+        if not self._tesseract_available:
+            folder = Path(__file__).resolve().parents[2]/"module2_local"/"tessdata"
+            mixed = folder.with_name("tessdata_best")
+            if all((mixed / (lang + ".traineddata")).is_file() for lang in ("eng","tam","hin")):
+                folder = mixed
+            packs = [lang for lang in ("eng","tam","hin") if (folder/(lang+".traineddata")).is_file()]
+            if packs and hasattr(fitz.Page,"get_textpage_ocr"):
+                self._local_tessdata = str(folder)
+                self._installed_languages = packs
+                self._tesseract_available = True
 
     def extract_text(
         self,
@@ -697,7 +705,7 @@ class MultilingualPDFProcessor:
                             confidence=conf,
                             digital_text=digital_clean,
                         )
-                    elif enable_ocr and self._tesseract_available and OCR_AVAILABLE:
+                    elif enable_ocr and self._tesseract_available:
                         ocr_needed_pages += 1
                         page_result = self._ocr_page(
                             page, page_num, doc, digital_clean, ocr_dpi
@@ -804,7 +812,7 @@ class MultilingualPDFProcessor:
             ocr_pages_done = method_counts.get("ocr", 0)
             if ocr_needed_pages == 0:
                 result.ocr_status = "not_needed"
-            elif not (enable_ocr and self._tesseract_available and OCR_AVAILABLE):
+            elif not (enable_ocr and self._tesseract_available):
                 result.ocr_status = "unavailable"
             elif ocr_pages_done > 0 and ocr_failed_pages == 0:
                 result.ocr_status = "completed"
@@ -887,12 +895,47 @@ class MultilingualPDFProcessor:
         Preserves both digital fallback text and OCR text for comparison.
         """
         try:
-            ocr_langs = get_tesseract_languages_for_page(fallback_text)
+            # Image-only pages have no script hint. Use all installed local packs.
+            ocr_langs = (get_tesseract_languages_for_page(fallback_text)
+                         if fallback_text.strip() else ["eng","tam","hin"])
             available_langs = [
                 lang for lang in ocr_langs
                 if lang in self._installed_languages
             ] or ["eng"]
 
+            if self._local_tessdata:
+                area = page.rect.width*page.rect.height
+                safe_dpi = min(dpi,250,int(72*(12_000_000/max(1,area))**0.5))
+                if safe_dpi<72 or max(page.rect.width,page.rect.height)*safe_dpi/72>12000:
+                    raise ValueError("Page exceeds the OCR image limit")
+                layer = page.get_textpage_ocr(language="+".join(available_langs),full=True,
+                                              dpi=safe_dpi,tessdata=self._local_tessdata)
+                text = page.get_text(textpage=layer).strip()
+                if any("\u0900" <= c <= "\u097f" or "\u0b80" <= c <= "\u0bff" for c in text):
+                    # Some embedded OCR layers omit spaces but retain glyph positions.
+                    lines = []
+                    for block in layer.extractRAWDICT()["blocks"]:
+                        for line in block.get("lines", []):
+                            chars = []
+                            last = None
+                            for span in line["spans"]:
+                                for glyph in span["chars"]:
+                                    box = glyph["bbox"]
+                                    if last:
+                                        gap = box[0] - last[2]
+                                        width = min(box[2]-box[0], last[2]-last[0])
+                                        if gap > max(.6, .22*width) and not (chars[-1].isspace() or glyph["c"].isspace()):
+                                            chars.append(" ")
+                                    chars.append(glyph["c"])
+                                    last = box
+                            lines.append("".join(chars))
+                    text = "\n".join(lines).strip() or text
+                if len(text)>len(fallback_text.strip()):
+                    lang,confidence = detect_language_with_confidence(text)
+                    return PageExtractionResult(page_number=page_num,text=text,method=ExtractionMethod.OCR,
+                        language=lang,confidence=confidence,ocr_languages=available_langs,
+                        ocr_text=text,digital_text=fallback_text.strip(),ocr_confidence=None)
+                raise ValueError("OCR did not improve the readable text")
             ocr_text, avg_conf = self._run_tesseract_pass(page, available_langs, dpi=dpi, psm=6)
             retried = False
 

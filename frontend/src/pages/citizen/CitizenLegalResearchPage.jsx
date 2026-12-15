@@ -1,3 +1,4 @@
+import KanoonAttribution from "../../components/KanoonAttribution";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -184,6 +185,7 @@ export default function CitizenLegalResearchPage() {
         </div>
       )}
 
+      {results?.some(row => row.origin === "live" || row.external_id) && <KanoonAttribution />}
       {!loading && searched && results.length > 0 && (
         <p className="text-sm text-gray-500 font-medium">
           {t("citizen.researchPage.resultsFound", { count: results.length, query: submittedQuery })}

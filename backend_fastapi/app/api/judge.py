@@ -3,7 +3,8 @@
 import json
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from app.services import search_growth
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -43,7 +44,7 @@ def _document(db: Session, case_id: str):
 
 
 @router.get("/judgments")
-def list_judgments(query: str = "", court: str = "", year: int | None = None, db: Session = Depends(get_db), current_user=Depends(require_judge)):
+def list_judgments(query: str = "", court: str = "", year: int | None = None, db: Session = Depends(get_db), current_user=Depends(require_judge), background_tasks: BackgroundTasks = None):
     payload = {"results": [], "warnings": []}
     if query:
         q = hybrid_search.english_query(query)
@@ -59,6 +60,7 @@ def list_judgments(query: str = "", court: str = "", year: int | None = None, db
         payload = hybrid_search.retrieve(db, q, kind="judgment", limit=50, court=court,
                                          start=year, end=year, local_rows=local)
         docs = [hybrid_search.evidence_document(db, row) for row in payload["results"]]
+        search_growth.schedule(background_tasks, payload["results"])
     else:
         statement = official_documents(db).filter(LegalDocument.judgment_text.isnot(None))
         if court:

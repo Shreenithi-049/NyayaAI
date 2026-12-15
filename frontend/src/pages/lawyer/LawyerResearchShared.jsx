@@ -1,3 +1,5 @@
+import KanoonAttribution from "../../components/KanoonAttribution";
+import { Link } from "react-router-dom";
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import OutputLanguageControl from "../../components/OutputLanguageControl";
@@ -138,7 +140,8 @@ export function LawyerToolPage({ type }) {
 }
 
 function LocalizedResults({ type, result, t }) {
-  const localizedOutput = useLocalizedOutput(result, LAWYER_REPORT_PROSE);
+  const localizedOutput = useLocalizedOutput(result, LAWYER_REPORT_PROSE, true, undefined,
+    !!result.relevant_judgments?.some(item => item.origin === "live"));
   return <>
     <OutputLanguageControl output={localizedOutput} />
     <Results type={type} result={localizedOutput.data} t={t} />
@@ -447,7 +450,7 @@ function ResearchFilters({ filters, setFilters, t }) {
           {t(`lawyer.tools.researchFilters.${labelKey}`)}
           {key === "year" ? (
             <select className="input-field mt-1 w-full" value={filters[key]} onChange={(event) => setFilters((current) => ({ ...current, [key]: event.target.value }))}>
-              {values.map(([value, optionKey]) => <option key={value || optionKey} value={value}>{t(`lawyer.tools.${group}.${optionKey}`)}</option>)}
+              {values.map(([value, optionKey]) => <option key={value || optionKey} value={value}>{t(`lawyer.tools.${value ? group : "researchFilters"}.${optionKey}`)}</option>)}
             </select>
           ) : <>
             <input className="input-field mt-1 w-full" list={"research-" + key} value={filters[key]}
@@ -466,6 +469,7 @@ function AdvancedResults({ result, t }) {
   const r = (key) => t(`lawyer.tools.results.${key}`);
   return (
     <div className="space-y-5">
+      {result.relevant_judgments?.some(item => item.source_citation?.indian_kanoon_id) && <KanoonAttribution />}
       <RetrievalNotice result={result} t={t} />
       <Panel title={r("aiLegalSummary")} t={t}>
         <p><b>{r("legalIssue")}:</b> {summary.legal_issue}</p>
@@ -474,15 +478,36 @@ function AdvancedResults({ result, t }) {
         <p className="mt-3 text-xs text-gold-700">{r("confidenceScore")}: {result.confidence_score}%</p>
       </Panel>
       <section className="space-y-4">{(result.relevant_judgments || []).map((item) => (
-        <article className="card p-5" key={item.id}>
+        <article className="card p-5" key={`${item.origin}-${item.id}`}>
           <div className="flex justify-between gap-4">
-            <div><h3 className="font-bold text-navy-700">{item.display_title || item.case_name}</h3><p className="text-sm text-gray-500">{item.display_court || item.court} · {item.year}</p></div>
+            <div><h3 className="font-bold text-navy-700">{item.display_title || item.case_name}</h3><p className="text-sm text-gray-500">{item.display_court || item.court} · {item.date || item.year}</p></div>
             <span className="badge bg-gold-50 text-gold-700">{item.similarity_score}% {r("match")}</span>
           </div>
-          <p className="mt-3 text-sm"><b>{r("legalPrinciple")}:</b> {item.legal_principle}</p>
+          <p className="mt-2 text-xs text-gray-600">{[item.citation, item.category, item.origin && t("hybrid."+item.origin)].filter(Boolean).join(" | ")}</p>
+          {item.legal_principle && <p className="mt-3 text-sm"><b>{r("legalPrinciple")}:</b> {item.legal_principle}</p>}
           <p className="mt-2 text-sm"><b>{r("whyRelevant")}:</b> {item.why_relevant || item.why_this_result?.join(" · ")}</p>
           <p className="mt-2 text-sm text-gray-700 whitespace-pre-line"><b>{r("importantParagraph")}:</b> {item.important_paragraph.number ? "¶" + item.important_paragraph.number + ": " : ""}{item.important_paragraph.text}</p>
           <Source source={item.source_citation} t={t} />
+          {item.origin === "local" && Number.isSafeInteger(item.reader_id) && item.reader_id > 0 ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Link className="btn-outline px-4 py-2" to={`/documents/${item.reader_id}/read`}>
+                {item.has_full_text ? r("viewJudgment") : r("viewExcerpt")}
+              </Link>
+              {item.has_full_text && <Link className="btn-primary px-4 py-2" to={`/documents/${item.reader_id}/read?examine=1`}>
+                {r("examine")}
+              </Link>}
+            </div>
+          ) : item.origin === "live" && /^[1-9][0-9]*$/.test(String(item.source_citation?.indian_kanoon_id)) ? (
+            <div className="mt-4 flex flex-wrap gap-3">
+            <Link className="btn-outline px-4 py-2"
+                  to={`/documents/ik-${item.source_citation.indian_kanoon_id}/read`}>
+              {r("viewJudgment")} · Indian Kanoon
+            </Link>
+            <Link className="btn-primary px-4 py-2" to={`/documents/ik-${item.source_citation.indian_kanoon_id}/read?examine=1`}>
+              {r("examine")}
+            </Link>
+            </div>
+          ) : <p role="status" className="mt-3 text-sm text-gray-600">{r("unavailable")}</p>}
         </article>
       ))}</section>
       <AuthoritySection title={r("supportingAuthorities")} items={result.supporting_authorities} supporting t={t} />

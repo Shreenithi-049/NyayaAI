@@ -1,5 +1,7 @@
 ﻿"""Bounded interactive transport, separate from the explicitly invoked acquisition worker."""
 from contextlib import closing
+import hashlib
+import re
 import os
 from pathlib import Path
 import sqlite3
@@ -19,6 +21,12 @@ _next = 0.0
 
 class SourceUnavailable(RuntimeError):
     pass
+
+
+def free_account():
+    settings = get_settings()
+    token = settings.INDIAN_KANOON_API_TOKEN.strip()
+    return bool(token and hashlib.sha256(token.encode()).hexdigest() == settings.IK_FREE_ONLY_TOKEN_SHA256.strip())
 
 
 def allowance():
@@ -44,12 +52,24 @@ def reserve(endpoint):
 
 def request(path, fields=None):
     global _next
-    token = get_settings().INDIAN_KANOON_API_TOKEN.strip()
-    if not token or not allowance():
+    settings = get_settings()
+    token = settings.INDIAN_KANOON_API_TOKEN.strip()
+    # Only the account confirmed by its owner may use provider-enforced free access.
+    # Rotated tokens require separate confirmation. Never fall back to paid calls.
+    pin = settings.IK_FREE_ONLY_TOKEN_SHA256.strip()
+    if not token:
+        raise SourceUnavailable("liveDisabled")
+    if pin:
+        if not free_account() or not re.fullmatch(r"search/|doc/[1-9][0-9]*/", path):
+            raise SourceUnavailable("liveDisabled")
+    elif not allowance():
         raise SourceUnavailable("liveDisabled")
     endpoint = path.split("/")[0]
-    key = (path, tuple(sorted((fields or {}).items())))
+    key = (hashlib.sha256(token.encode()).digest(), path, tuple(sorted((fields or {}).items())))
     with _lock:
+        now = time.monotonic()
+        for expired in [k for k, value in _recent.items() if value[0] <= now]:
+            _recent.pop(expired)
         cached = _recent.get(key)
         if cached and time.monotonic() < cached[0]:
             return cached[1]
@@ -57,7 +77,8 @@ def request(path, fields=None):
             raise SourceUnavailable("sourceUnavailable")
         time.sleep(max(0, _next-time.monotonic()))
         try:
-            reserve(endpoint)
+            if not pin:
+                reserve(endpoint)
             _next = time.monotonic() + 2
             response = httpx.post("https://api.indiankanoon.org/"+path,
                                   headers={"Authorization": "Token "+token, "Accept": "application/json"},

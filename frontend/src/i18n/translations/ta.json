@@ -187,6 +187,8 @@
     "quickActions": "விரைவு செயல்கள்",
     "availableFeatures": "கிடைக்கும் அம்சங்கள்",
     "legalDocuments": "சட்ட ஆவணங்கள்",
+    "hybrid": "ஒருங்கிணைந்த தேடல்",
+    "discoverySources": "உள்ளூர் மற்றும் நேரடித் தேடல்",
     "repositoryRecords": "களஞ்சிய பதிவுகள்",
     "caseSearchEnabled": "வழக்கு தேடல் இயக்கப்பட்டது",
     "decisionAssistance": "முடிவு உதவி",
@@ -849,6 +851,13 @@
         "allYears": "அனைத்து ஆண்டு வரம்புகள்"
       },
       "results": {
+        "match": "பொருத்தம்",
+        "viewJudgment": "தீர்ப்பைப் பார்க்க",
+        "viewExcerpt": "பகுதியைப் பார்க்க",
+        "examine": "ஆவணத்தை ஆய்வு செய்",
+        "unavailable": "தீர்ப்பு உரை உள்ளூரில் இல்லை. முகப்பிலிருந்து தனிப்பட்ட PDF கோப்பை ஆய்வு செய்யலாம்.",
+        "browse": "தீர்ப்புகளை உலாவுக",
+        "privatePdf": "தனிப்பட்ட PDF ஆய்வு",
         "aiLegalSummary": "AI சட்ட சுருக்கம்",
         "legalIssue": "சட்ட பிரச்சினை",
         "legalPosition": "சட்ட நிலைப்பாடு",

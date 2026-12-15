@@ -2,6 +2,8 @@
 
 A full-stack AI-powered Indian legal research platform for Citizens, Lawyers, and Judges.
 
+For Module 2, see the [Windows startup and Colab guide](docs/module2/TESTING_GUIDE.md), [evaluation results](docs/module2/EVALUATION_REPORT.md) and [remaining limitations](docs/module2/IMPLEMENTATION_STATUS.md).
+
 ---
 
 ## Tech Stack
@@ -165,16 +167,15 @@ npm start
 3. Role (`citizen` / `lawyer` / `judge`) stored in JWT payload → frontend route guards enforce access
 
 ### Search Pipeline (`GET /api/research/search`)
-1. Query is embedded using `all-MiniLM-L6-v2`
-2. Cosine similarity computed against all documents with embeddings in SQLite
-3. Indian Kanoon API called in parallel (POST `/search/`)
-4. IK results ingested into DB as background task
-5. Local + IK results merged, deduplicated by title, returned (max 15)
+1. The default search ranks indexed local records and requests live Indian Kanoon matches when the interactive budget and token allow it. Local-only searches stay offline.
+2. Results are merged by identity, preferring the indexed copy. Local results remain available when the provider is unavailable.
+3. When authorized for retention, the background importer fetches up to three new full documents per search by default (IK_IMPORT_LIMIT, 0–10). It commits the text and both indexes together, without saving a duplicate PDF. Already stored provider IDs are skipped.
 
-### Dataset Loading (on server startup)
-- If `INDIAN_KANOON_API_TOKEN` is valid → fetches 12 predefined queries from IK API (acts + landmark cases + judgments), stores with embeddings
-- If token is invalid/expired (403) or missing → falls back to 6 local JSON files in `app/dataset/`
-- Local dataset covers: Constitution of India, IPC, CrPC, Vishaka v Rajasthan, Kesavananda Bharati, Maneka Gandhi
+Startup does not run acquisition. See [search enrichment settings and tests](docs/module2/TESTING_GUIDE.md#search-driven-repository-growth) for the spending ceiling, disk reserve and opt-out.
+
+### Module 2 training
+
+Use the [standalone Colab notebook](notebooks/NyayaAI_Module2_Colab.ipynb) on a free GPU and the [CPU deployment guide](docs/module2/TESTING_GUIDE.md). Model training is independent of repository growth.
 
 ### Embedding Service
 - Model: `sentence-transformers/all-MiniLM-L6-v2` (384-dim vectors)
@@ -256,7 +257,7 @@ Dedicated table for BGE-M3 multilingual embeddings:
 
 ## Known Issues & Notes
 
-- **Indian Kanoon API token** — The token in `.env` returns 403. Get a valid token at https://api.indiankanoon.org/api/. Without it, only the 6 local dataset documents are available for search.
+- Live search requires an Indian Kanoon API token and an explicit interactive allowance. The allowance defaults to zero. A token alone does not authorize storage.
 - **eCourts API** — The Find a Lawyer feature requires a valid eCourtsIndia partner token.
 - **First startup** — `sentence-transformers` downloads the `all-MiniLM-L6-v2` model (~90MB) on first run.
 - **SQLite** — Fine for development. For production, switch `DATABASE_URL` to PostgreSQL and install `psycopg2-binary`.
@@ -367,6 +368,8 @@ Run:
 backend-1--.\venv\Scripts\Activate.ps1
         2--python run_local.py
 frontend-npm start
+
+On Windows, run `python run_local.py` from `backend_fastapi` with the virtual environment active. This launcher selects the Windows selector event loop before Uvicorn starts. If a previous server reports `WinError 10014` while accepting connections, stop it with Ctrl+C before restarting. Check `http://127.0.0.1:8000/api/health` after startup.
 
 ## Indian Kanoon acquisition
 

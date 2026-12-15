@@ -8,6 +8,30 @@ import { advancedResearch } from "../services/lawyerService";
 import { translateResultText } from "../services/researchService";
 
 let mockLanguage = "ta";
+jest.mock("react-router-dom", () => ({
+  Link: ({ to, children }) => <a href={to}>{children}</a>,
+}), { virtual: true });
+
+test("advanced results use local IDs and never use provider IDs as local IDs or offer missing text for examination", async () => {
+  mockLanguage = "en";
+  const local = { origin: "local", id: "900", reader_id: 12, has_full_text: true,
+    case_name: "A v B", important_paragraph: { text: "Passage" } };
+  advancedResearch.mockResolvedValue({ data: { data: { relevant_judgments: [
+    local, { ...local, id: "901", origin: "live", source_citation: { indian_kanoon_id: "901" } },
+    { ...local, id: "902", reader_id: null, has_full_text: false },
+    { ...local, id: "903", reader_id: 13, has_full_text: false },
+  ] } } });
+  render(<LawyerToolPage type="advanced" />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Case record" } });
+  fireEvent.click(screen.getByRole("button", { name: "lawyer.tools.runAnalysis" }));
+  await screen.findByText("lawyer.tools.results.viewExcerpt");
+  expect(screen.queryByRole("link", {name:"lawyer.tools.websiteSearch"})).toBeNull();
+  const links = screen.getAllByRole("link").filter(link => link.href.includes("/documents/"));
+  expect(links.map(link => link.getAttribute("href"))).toEqual([
+    "/documents/12/read", "/documents/12/read?examine=1", "/documents/ik-901/read", "/documents/ik-901/read?examine=1", "/documents/13/read",
+  ]);
+  expect(screen.getAllByText("lawyer.tools.results.unavailable")).toHaveLength(1);
+});
 jest.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key) => key }) }));
 jest.mock("../context/LanguageContext", () => ({ useLanguage: () => ({ language: mockLanguage }) }));
 jest.mock("../components/TransliterationBar", () => () => null);

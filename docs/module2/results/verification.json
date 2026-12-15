@@ -1,0 +1,52 @@
+{
+  "model": {
+    "mode": "hybrid",
+    "sections": {
+      "provisions": [
+        "S0"
+      ],
+      "reasoning": [
+        "S0",
+        "S37"
+      ],
+      "decision": [
+        "S37"
+      ]
+    },
+    "entities": [
+      {
+        "type": "provision",
+        "text": "Section 85A",
+        "start": 0,
+        "end": 11,
+        "source": "S0"
+      }
+    ]
+  },
+  "ta": [
+    "\u0bae\u0bc7\u0bb2\u0bcd\u0bae\u0bc1\u0bb1\u0bc8\u0baf\u0bc0\u0b9f\u0bc1 \u0ba8\u0bbf\u0bb0\u0bbe\u0b95\u0bb0\u0bbf\u0b95\u0bcd\u0b95\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0b95\u0bbf\u0bb1\u0ba4\u0bc1.",
+    "\u0bb5\u0bbe\u0ba4\u0bbf \u0b9a\u0bae\u0bb0\u0bcd\u0baa\u0bcd\u0baa\u0bbf\u0ba4\u0bcd\u0ba4\u0bbe\u0bb0\u0bcd Exhibit P1."
+  ],
+  "hi": [
+    "\u0905\u092a\u0940\u0932 \u0916\u093e\u0930\u093f\u091c \u0915\u0930 \u0926\u0940 \u091c\u093e\u0924\u0940 \u0939\u0948\u0964",
+    "\u0935\u093e\u0926\u0940 \u0928\u0947 \u092a\u094d\u0930\u0938\u094d\u0924\u0941\u0924 \u0915\u093f\u092f\u093e Exhibit P1."
+  ],
+  "ta_input": {
+    "source": "\u0bae\u0bc7\u0bb2\u0bcd\u0bae\u0bc1\u0bb1\u0bc8\u0baf\u0bc0\u0b9f\u0bc1 \u0ba4\u0bb3\u0bcd\u0bb3\u0bc1\u0baa\u0b9f\u0bbf \u0b9a\u0bc6\u0baf\u0bcd\u0baf\u0baa\u0bcd\u0baa\u0b9f\u0bc1\u0b95\u0bbf\u0bb1\u0ba4\u0bc1.",
+    "pivot": "The appeal is dismissed.",
+    "sections": {
+      "decision": [
+        "S0"
+      ]
+    }
+  },
+  "hi_input": {
+    "source": "\u0905\u092a\u0940\u0932 \u0916\u093e\u0930\u093f\u091c \u0915\u0940 \u091c\u093e\u0924\u0940 \u0939\u0948\u0964",
+    "pivot": "The appeal is dismissed.",
+    "sections": {
+      "decision": [
+        "S0"
+      ]
+    }
+  }
+}

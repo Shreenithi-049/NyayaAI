@@ -36,7 +36,8 @@ def search_judgments(query, page_num=0, *, report_failure=False):
             results.append(dict(title=html.unescape(_strip_html(doc.get("title") or "")),
                 court=doc.get("docsource") or "", date=published, year=_extract_year(published),
                 citation=_citation(doc), doc_id=tid, document_url=f"https://indiankanoon.org/doc/{tid}/",
-                snippet=html.unescape(_strip_html(doc.get("headline") or "")), provider_range=data.get("found")))
+                snippet=html.unescape(_strip_html(doc.get("headline") or "")), docsize=doc.get("docsize"),
+                provider_range=data.get("found")))
         if docs and not results:
             raise SourceUnavailable("sourceUnavailable")
         return results

@@ -1,0 +1,492 @@
+{
+  "archive_sha256": "760ae7d19326c10228f0681bcee0ec01b024ac00f9aaf2d42a97b8f4d7df2f89",
+  "tasks": {
+    "ner": {
+      "weights": "3abf497d41b7849e079f8b4b9a40feb264eefcc41ee9cc5498e418c4927a6a36",
+      "tokenizer": "dbea30f6f30c8b8c91b5b93468eae54943b8d4d299c889c21c45ff46c6023bc7",
+      "architecture": "BertForTokenClassification",
+      "labels": [
+        "O",
+        "B-CASE_NUMBER",
+        "I-CASE_NUMBER",
+        "B-COURT",
+        "I-COURT",
+        "B-DATE",
+        "I-DATE",
+        "B-GPE",
+        "I-GPE",
+        "B-JUDGE",
+        "I-JUDGE",
+        "B-LAWYER",
+        "I-LAWYER",
+        "B-ORG",
+        "I-ORG",
+        "B-OTHER_PERSON",
+        "I-OTHER_PERSON",
+        "B-PETITIONER",
+        "I-PETITIONER",
+        "B-PRECEDENT",
+        "I-PRECEDENT",
+        "B-PROVISION",
+        "I-PROVISION",
+        "B-RESPONDENT",
+        "I-RESPONDENT",
+        "B-STATUTE",
+        "I-STATUTE",
+        "B-WITNESS",
+        "I-WITNESS"
+      ],
+      "selected_epoch": 4,
+      "dataset": "88330a58ccaf412610e8916b2fc0d30b3e40707cd37f3b2a94c345b5109c0634",
+      "validation_macro_f1": [
+        0.5522615453189349,
+        0.7086509225753819,
+        0.748799352326512,
+        0.7621737252839897,
+        0.7594792573462115
+      ],
+      "baseline_macro_f1": 6.741066812817245e-05,
+      "test": {
+        "CASE_NUMBER": {
+          "precision": 0.5572519083969466,
+          "recall": 0.7661169415292354,
+          "f1-score": 0.6452020202020202,
+          "support": 667.0
+        },
+        "COURT": {
+          "precision": 0.8084784254352763,
+          "recall": 0.8746928746928747,
+          "f1-score": 0.8402832415420929,
+          "support": 1221.0
+        },
+        "DATE": {
+          "precision": 0.8509060955518946,
+          "recall": 0.9289568345323741,
+          "f1-score": 0.8882201203783319,
+          "support": 1112.0
+        },
+        "GPE": {
+          "precision": 0.579476861167002,
+          "recall": 0.7988904299583911,
+          "f1-score": 0.6717201166180758,
+          "support": 721.0
+        },
+        "JUDGE": {
+          "precision": 0.8833063209076175,
+          "recall": 0.923728813559322,
+          "f1-score": 0.9030654515327258,
+          "support": 590.0
+        },
+        "LAWYER": {
+          "precision": 0.8935944944415034,
+          "recall": 0.9388209121245829,
+          "f1-score": 0.915649579604014,
+          "support": 1798.0
+        },
+        "ORG": {
+          "precision": 0.49828178694158076,
+          "recall": 0.6345733041575492,
+          "f1-score": 0.5582290664100096,
+          "support": 914.0
+        },
+        "OTHER_PERSON": {
+          "precision": 0.7562396006655574,
+          "recall": 0.8196573489630298,
+          "f1-score": 0.7866724361748161,
+          "support": 1109.0
+        },
+        "PETITIONER": {
+          "precision": 0.7135135135135136,
+          "recall": 0.765661252900232,
+          "f1-score": 0.7386681589255736,
+          "support": 862.0
+        },
+        "PRECEDENT": {
+          "precision": 0.4334470989761092,
+          "recall": 0.5861538461538461,
+          "f1-score": 0.49836494440810986,
+          "support": 650.0
+        },
+        "PROVISION": {
+          "precision": 0.8414164742109315,
+          "recall": 0.8959016393442623,
+          "f1-score": 0.8678046843985708,
+          "support": 1220.0
+        },
+        "RESPONDENT": {
+          "precision": 0.585974376264329,
+          "recall": 0.7807726864330637,
+          "f1-score": 0.6694915254237288,
+          "support": 1113.0
+        },
+        "STATUTE": {
+          "precision": 0.8551859099804305,
+          "recall": 0.8964102564102564,
+          "f1-score": 0.8753129694541812,
+          "support": 975.0
+        },
+        "WITNESS": {
+          "precision": 0.7758985200845666,
+          "recall": 0.8886198547215496,
+          "f1-score": 0.8284424379232506,
+          "support": 413.0
+        },
+        "micro avg": {
+          "precision": 0.7243327488797974,
+          "recall": 0.8345679012345679,
+          "f1-score": 0.7755527743012098,
+          "support": 13365.0
+        },
+        "macro avg": {
+          "precision": 0.7166408133240899,
+          "recall": 0.8213540711057551,
+          "f1-score": 0.7633661966425358,
+          "support": 13365.0
+        },
+        "weighted avg": {
+          "precision": 0.7388358899801628,
+          "recall": 0.8345679012345679,
+          "f1-score": 0.7819114136918096,
+          "support": 13365.0
+        },
+        "seconds": 34.358606477000194
+      }
+    },
+    "roles": {
+      "weights": "d3795894776dcf1013407ae66760b89866637f5930686e5f20f6673f89537189",
+      "tokenizer": "dbea30f6f30c8b8c91b5b93468eae54943b8d4d299c889c21c45ff46c6023bc7",
+      "architecture": "BertForSequenceClassification",
+      "labels": [
+        "ANALYSIS",
+        "ARG_PETITIONER",
+        "ARG_RESPONDENT",
+        "FAC",
+        "ISSUE",
+        "NONE",
+        "PREAMBLE",
+        "PRE_NOT_RELIED",
+        "PRE_RELIED",
+        "RATIO",
+        "RLC",
+        "RPC",
+        "STA"
+      ],
+      "selected_epoch": 4,
+      "dataset": "dc8317c942417beb73afcd512952fa9b97cac690be09793876112245f90edd11",
+      "validation_macro_f1": [
+        0.3525815545449281,
+        0.43204399228765056,
+        0.4364337286625338,
+        0.4596810608884728,
+        0.4444320598867828
+      ],
+      "baseline_macro_f1": 0.036566221277514195,
+      "test": {
+        "ANALYSIS": {
+          "precision": 0.589049338146811,
+          "recall": 0.788244766505636,
+          "f1-score": 0.6742424242424242,
+          "support": 1242.0
+        },
+        "ARG_PETITIONER": {
+          "precision": 0.551219512195122,
+          "recall": 0.44664031620553357,
+          "f1-score": 0.49344978165938863,
+          "support": 253.0
+        },
+        "ARG_RESPONDENT": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 82.0
+        },
+        "FAC": {
+          "precision": 0.6673427991886409,
+          "recall": 0.7159956474428727,
+          "f1-score": 0.6908136482939633,
+          "support": 919.0
+        },
+        "ISSUE": {
+          "precision": 0.8048780487804879,
+          "recall": 0.7857142857142857,
+          "f1-score": 0.7951807228915663,
+          "support": 42.0
+        },
+        "NONE": {
+          "precision": 0.8,
+          "recall": 0.7933884297520661,
+          "f1-score": 0.7966804979253111,
+          "support": 242.0
+        },
+        "PREAMBLE": {
+          "precision": 0.8845401174168297,
+          "recall": 0.6706231454005934,
+          "f1-score": 0.7628691983122363,
+          "support": 674.0
+        },
+        "PRE_NOT_RELIED": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 1.0
+        },
+        "PRE_RELIED": {
+          "precision": 0.5964912280701754,
+          "recall": 0.48226950354609927,
+          "f1-score": 0.5333333333333333,
+          "support": 141.0
+        },
+        "RATIO": {
+          "precision": 0.35714285714285715,
+          "recall": 0.0390625,
+          "f1-score": 0.07042253521126761,
+          "support": 128.0
+        },
+        "RLC": {
+          "precision": 0.40476190476190477,
+          "recall": 0.39080459770114945,
+          "f1-score": 0.39766081871345027,
+          "support": 87.0
+        },
+        "RPC": {
+          "precision": 0.8457142857142858,
+          "recall": 0.7628865979381443,
+          "f1-score": 0.8021680216802168,
+          "support": 194.0
+        },
+        "STA": {
+          "precision": 0.8529411764705882,
+          "recall": 0.47540983606557374,
+          "f1-score": 0.6105263157894737,
+          "support": 61.0
+        },
+        "accuracy": 0.6667486473192327,
+        "macro avg": {
+          "precision": 0.5656985590682848,
+          "recall": 0.48854150971322724,
+          "f1-score": 0.5097959460040487,
+          "support": 4066.0
+        },
+        "weighted avg": {
+          "precision": 0.6613533157859158,
+          "recall": 0.6667486473192327,
+          "f1-score": 0.6515373871562025,
+          "support": 4066.0
+        },
+        "matrix": [
+          [
+            979,
+            24,
+            0,
+            169,
+            5,
+            4,
+            21,
+            0,
+            19,
+            5,
+            8,
+            3,
+            5
+          ],
+          [
+            98,
+            113,
+            0,
+            32,
+            0,
+            4,
+            0,
+            0,
+            3,
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            21,
+            48,
+            0,
+            10,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            203,
+            11,
+            0,
+            658,
+            3,
+            3,
+            7,
+            0,
+            5,
+            1,
+            20,
+            8,
+            0
+          ],
+          [
+            4,
+            0,
+            0,
+            2,
+            33,
+            0,
+            1,
+            0,
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            12,
+            2,
+            0,
+            12,
+            0,
+            192,
+            19,
+            0,
+            2,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            107,
+            2,
+            0,
+            72,
+            0,
+            26,
+            452,
+            0,
+            3,
+            0,
+            11,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            57,
+            4,
+            0,
+            6,
+            0,
+            0,
+            2,
+            0,
+            68,
+            0,
+            4,
+            0,
+            0
+          ],
+          [
+            116,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            4,
+            5,
+            2,
+            0,
+            0
+          ],
+          [
+            13,
+            0,
+            0,
+            19,
+            0,
+            0,
+            6,
+            0,
+            4,
+            0,
+            34,
+            11,
+            0
+          ],
+          [
+            28,
+            1,
+            0,
+            5,
+            0,
+            8,
+            1,
+            0,
+            0,
+            1,
+            2,
+            148,
+            0
+          ],
+          [
+            24,
+            0,
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            4,
+            0,
+            0,
+            0,
+            29
+          ]
+        ],
+        "classes": [
+          "ANALYSIS",
+          "ARG_PETITIONER",
+          "ARG_RESPONDENT",
+          "FAC",
+          "ISSUE",
+          "NONE",
+          "PREAMBLE",
+          "PRE_NOT_RELIED",
+          "PRE_RELIED",
+          "RATIO",
+          "RLC",
+          "RPC",
+          "STA"
+        ],
+        "seconds": 25.546705353000107
+      }
+    }
+  }
+}

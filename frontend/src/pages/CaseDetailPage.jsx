@@ -1,3 +1,4 @@
+import KanoonAttribution from "../components/KanoonAttribution";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -136,7 +137,7 @@ export default function CaseDetailPage() {
       similar_cases: similar_cases?.map((item) => ({ ...item, display_title: item.title, display_court: item.court })),
     };
   }, [sourceOutput]);
-  const localizedOutput = useLocalizedOutput(presentation, CASE_DETAIL_PROSE);
+  const localizedOutput = useLocalizedOutput(presentation, CASE_DETAIL_PROSE, true, undefined, String(sourceOutput?.id).startsWith("ik-"));
   const caseData = localizedOutput.data;
   const [loading,    setLoading]    = useState(true);
   const [loadError,  setLoadError]  = useState("");
@@ -253,6 +254,7 @@ export default function CaseDetailPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-5 pb-10">
+      {(caseData.external_id || String(caseData.id).startsWith("ik-")) && <KanoonAttribution />}
 
       <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-navy-600 transition-colors">
         <ArrowLeft size={15} /> {t("research.caseDetail.backToSearch")}

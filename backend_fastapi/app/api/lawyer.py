@@ -3,7 +3,8 @@
 import json
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from app.services import search_growth
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -27,7 +28,7 @@ def _save(db: Session, user: User, analysis_type: LawyerAnalysisType, query: str
 
 
 @router.post("/advanced-research")
-def advanced_research(payload: dict[str, Any], db: Session = Depends(get_db), current_user: User = Depends(require_role(Role.LAWYER))):
+def advanced_research(payload: dict[str, Any], db: Session = Depends(get_db), current_user: User = Depends(require_role(Role.LAWYER)), background_tasks: BackgroundTasks = None):
     query = (payload.get("query") or "").strip()
     if not query:
         raise HTTPException(status_code=400, detail="An advocate research query is required.")
@@ -37,7 +38,12 @@ def advanced_research(payload: dict[str, Any], db: Session = Depends(get_db), cu
         filters["year_from"] = payload["year"]
         filters["year_to"] = payload["year"]
     result = legal_research_service.research(db, query, filters)
-    _save(db, current_user, LawyerAnalysisType.ADVANCED_RESEARCH, query, result)
+    # Keep transient provider excerpts out of permanent lawyer history.
+    history = {**result, "relevant_judgments": [
+        item for item in result["relevant_judgments"] if item.get("origin") != "live"
+    ]}
+    _save(db, current_user, LawyerAnalysisType.ADVANCED_RESEARCH, query, history)
+    search_growth.schedule(background_tasks, result["relevant_judgments"])
     return {"success": True, "data": result}
 
 

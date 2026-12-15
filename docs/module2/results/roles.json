@@ -1,0 +1,567 @@
+{
+  "base": "sentence-transformers/all-MiniLM-L6-v2",
+  "version": "bb462fa82f3641b5c2455b87c02e65939605b12cc9e28e01214b91cc7a2c3641",
+  "device": "cpu",
+  "distribution": {
+    "train": {
+      "RLC": 23,
+      "RATIO": 240,
+      "PRECEDENT": 104,
+      "FAC": 180,
+      "ARGUMENT": 39,
+      "STA": 43,
+      "RPC": 11
+    },
+    "dev": {
+      "FAC": 15,
+      "RATIO": 31,
+      "RLC": 5,
+      "ARGUMENT": 8,
+      "STA": 7,
+      "PRECEDENT": 12,
+      "RPC": 2
+    },
+    "test": {
+      "FAC": 28,
+      "RATIO": 30,
+      "PRECEDENT": 7,
+      "ARGUMENT": 4,
+      "RPC": 5,
+      "STA": 6
+    }
+  },
+  "seed": 42,
+  "lr": 3e-05,
+  "batch": 8,
+  "baseline": {
+    "ARGUMENT": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 4.0
+    },
+    "FAC": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 28.0
+    },
+    "PRECEDENT": {
+      "precision": 0.05263157894736842,
+      "recall": 0.2857142857142857,
+      "f1-score": 0.08888888888888889,
+      "support": 7.0
+    },
+    "RATIO": {
+      "precision": 0.2857142857142857,
+      "recall": 0.06666666666666667,
+      "f1-score": 0.10810810810810811,
+      "support": 30.0
+    },
+    "RLC": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "RPC": {
+      "precision": 0.0625,
+      "recall": 0.2,
+      "f1-score": 0.09523809523809523,
+      "support": 5.0
+    },
+    "STA": {
+      "precision": 0.10526315789473684,
+      "recall": 0.3333333333333333,
+      "f1-score": 0.16,
+      "support": 6.0
+    },
+    "accuracy": 0.0875,
+    "macro avg": {
+      "precision": 0.07230128893662727,
+      "recall": 0.12653061224489795,
+      "f1-score": 0.06460501317644175,
+      "support": 80.0
+    },
+    "weighted avg": {
+      "precision": 0.12354910714285713,
+      "recall": 0.0875,
+      "f1-score": 0.06627069927069927,
+      "support": 80.0
+    },
+    "matrix": [
+      [
+        0,
+        0,
+        3,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        15,
+        3,
+        0,
+        5,
+        5
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        0,
+        1,
+        4
+      ],
+      [
+        0,
+        0,
+        15,
+        2,
+        0,
+        5,
+        8
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        2,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        3,
+        2
+      ]
+    ],
+    "classes": [
+      "ARGUMENT",
+      "FAC",
+      "PRECEDENT",
+      "RATIO",
+      "RLC",
+      "RPC",
+      "STA"
+    ],
+    "seconds": 4.7683366999999635
+  },
+  "validation": [
+    {
+      "ARGUMENT": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 8.0
+      },
+      "FAC": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 15.0
+      },
+      "PRECEDENT": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 12.0
+      },
+      "RATIO": {
+        "precision": 0.3875,
+        "recall": 1.0,
+        "f1-score": 0.5585585585585585,
+        "support": 31.0
+      },
+      "RLC": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 5.0
+      },
+      "RPC": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 2.0
+      },
+      "STA": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 7.0
+      },
+      "accuracy": 0.3875,
+      "macro avg": {
+        "precision": 0.05535714285714286,
+        "recall": 0.14285714285714285,
+        "f1-score": 0.07979407979407979,
+        "support": 80.0
+      },
+      "weighted avg": {
+        "precision": 0.15015625000000002,
+        "recall": 0.3875,
+        "f1-score": 0.21644144144144142,
+        "support": 80.0
+      },
+      "matrix": [
+        [
+          0,
+          0,
+          0,
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          15,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          7,
+          0,
+          0,
+          0
+        ]
+      ],
+      "classes": [
+        "ARGUMENT",
+        "FAC",
+        "PRECEDENT",
+        "RATIO",
+        "RLC",
+        "RPC",
+        "STA"
+      ],
+      "seconds": 4.303388499999983
+    },
+    {
+      "ARGUMENT": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 8.0
+      },
+      "FAC": {
+        "precision": 0.42105263157894735,
+        "recall": 0.5333333333333333,
+        "f1-score": 0.47058823529411764,
+        "support": 15.0
+      },
+      "PRECEDENT": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 12.0
+      },
+      "RATIO": {
+        "precision": 0.4918032786885246,
+        "recall": 0.967741935483871,
+        "f1-score": 0.6521739130434783,
+        "support": 31.0
+      },
+      "RLC": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 5.0
+      },
+      "RPC": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 2.0
+      },
+      "STA": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 7.0
+      },
+      "accuracy": 0.475,
+      "macro avg": {
+        "precision": 0.13040798718106741,
+        "recall": 0.21443932411674346,
+        "f1-score": 0.16039459261965655,
+        "support": 80.0
+      },
+      "weighted avg": {
+        "precision": 0.2695211389128559,
+        "recall": 0.475,
+        "f1-score": 0.3409526854219949,
+        "support": 80.0
+      },
+      "matrix": [
+        [
+          0,
+          1,
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          0,
+          7,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          30,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          5,
+          0,
+          0,
+          0
+        ]
+      ],
+      "classes": [
+        "ARGUMENT",
+        "FAC",
+        "PRECEDENT",
+        "RATIO",
+        "RLC",
+        "RPC",
+        "STA"
+      ],
+      "seconds": 3.7318224999999074
+    }
+  ],
+  "epoch": 2,
+  "test": {
+    "ARGUMENT": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 4.0
+    },
+    "FAC": {
+      "precision": 0.6296296296296297,
+      "recall": 0.6071428571428571,
+      "f1-score": 0.6181818181818182,
+      "support": 28.0
+    },
+    "PRECEDENT": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 7.0
+    },
+    "RATIO": {
+      "precision": 0.4716981132075472,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.6024096385542169,
+      "support": 30.0
+    },
+    "RLC": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "RPC": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 5.0
+    },
+    "STA": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 6.0
+    },
+    "accuracy": 0.525,
+    "macro avg": {
+      "precision": 0.15733253469102526,
+      "recall": 0.20578231292517007,
+      "f1-score": 0.17437020810514786,
+      "support": 80.0
+    },
+    "weighted avg": {
+      "precision": 0.39725716282320056,
+      "recall": 0.525,
+      "f1-score": 0.4422672508214677,
+      "support": 80.0
+    },
+    "matrix": [
+      [
+        0,
+        2,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        17,
+        0,
+        11,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        6,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        5,
+        0,
+        25,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0
+      ]
+    ],
+    "classes": [
+      "ARGUMENT",
+      "FAC",
+      "PRECEDENT",
+      "RATIO",
+      "RLC",
+      "RPC",
+      "STA"
+    ],
+    "seconds": 4.329339599999912
+  }
+}

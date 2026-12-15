@@ -187,6 +187,8 @@
     "quickActions": "Quick Actions",
     "availableFeatures": "Available Features",
     "legalDocuments": "Legal Documents",
+    "hybrid": "Hybrid",
+    "discoverySources": "Local index and live discovery",
     "repositoryRecords": "Repository records",
     "caseSearchEnabled": "Case search enabled",
     "decisionAssistance": "Decision assistance",
@@ -849,6 +851,13 @@
         "allYears": "All Year Ranges"
       },
       "results": {
+        "match": "match",
+        "viewJudgment": "View judgment",
+        "viewExcerpt": "View excerpt",
+        "examine": "Examine document",
+        "unavailable": "Judgment text is unavailable locally. You can examine a private PDF from your dashboard.",
+        "browse": "Browse judgments",
+        "privatePdf": "Examine private PDF",
         "aiLegalSummary": "AI Legal Summary",
         "legalIssue": "Legal Issue",
         "legalPosition": "Legal Position",

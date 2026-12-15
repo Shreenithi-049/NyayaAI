@@ -1,7 +1,7 @@
 import api from "../api/axios";
 import { resultLanguage } from "../utils/resultLanguage";
 
-const SEARCH_TIMEOUT_MS = 45000;
+const SEARCH_TIMEOUT_MS = 120000;
 const CASE_DETAIL_TIMEOUT_MS = 30000;
 
 export const searchCases = async (query, { originalQuery, queryLanguage } = {}) =>

@@ -1,0 +1,333 @@
+{
+  "criminal": {
+    "issues": [
+      "murder",
+      "assault",
+      "theft",
+      "robbery",
+      "kidnapping",
+      "fraud",
+      "bail"
+    ],
+    "case_type": "criminal appeal",
+    "terminology": "penal code",
+    "aliases": [
+      "criminal offence"
+    ]
+  },
+  "civil": {
+    "issues": [
+      "negligence",
+      "damages",
+      "civil liability",
+      "contractual dispute",
+      "property damage",
+      "hazardous tree"
+    ],
+    "case_type": "civil suit",
+    "terminology": "civil procedure",
+    "aliases": [
+      "civil dispute"
+    ]
+  },
+  "motor vehicle": {
+    "issues": [
+      "motor accident",
+      "vehicle theft",
+      "hit and run",
+      "accident compensation",
+      "drunk driving",
+      "vehicle insurance",
+      "defective vehicle",
+      "vehicle loan",
+      "vehicle seizure",
+      "driving licence",
+      "negligent driving",
+      "third party liability",
+      "Motor Vehicles Act"
+    ],
+    "case_type": "accident claim",
+    "terminology": "Motor Vehicles Act",
+    "aliases": [
+      "automobile"
+    ]
+  },
+  "family": {
+    "issues": [
+      "divorce",
+      "child custody",
+      "domestic violence",
+      "maintenance",
+      "adoption"
+    ],
+    "case_type": "matrimonial petition",
+    "terminology": "maintenance order",
+    "aliases": [
+      "family dispute"
+    ]
+  },
+  "constitutional": {
+    "issues": [
+      "fundamental rights",
+      "writ petition",
+      "constitutional validity"
+    ],
+    "case_type": "writ petition",
+    "terminology": "Constitution of India",
+    "aliases": [
+      "constitutional rights"
+    ]
+  },
+  "property": {
+    "issues": [
+      "land dispute",
+      "inheritance",
+      "tenancy",
+      "illegal occupation"
+    ],
+    "case_type": "title suit",
+    "terminology": "transfer of property",
+    "aliases": [
+      "real estate"
+    ]
+  },
+  "cyber": {
+    "issues": [
+      "online fraud",
+      "hacking",
+      "identity theft",
+      "cyberbullying",
+      "deepfake",
+      "Information Technology Act",
+      "gaming account"
+    ],
+    "case_type": "cybercrime complaint",
+    "terminology": "Information Technology Act",
+    "aliases": [
+      "cyber crime"
+    ]
+  },
+  "consumer protection": {
+    "issues": [
+      "defective product",
+      "deficiency in service",
+      "e-commerce fraud",
+      "product liability"
+    ],
+    "case_type": "consumer complaint",
+    "terminology": "Consumer Protection Act",
+    "aliases": [
+      "consumer rights"
+    ]
+  },
+  "employment": {
+    "issues": [
+      "unpaid salary",
+      "unfair termination",
+      "discrimination",
+      "workplace harassment",
+      "employee surveillance"
+    ],
+    "case_type": "labour dispute",
+    "terminology": "industrial dispute",
+    "aliases": [
+      "labor law"
+    ]
+  },
+  "corporate": {
+    "issues": [
+      "company dispute",
+      "insolvency",
+      "merger",
+      "director liability"
+    ],
+    "case_type": "company petition",
+    "terminology": "Companies Act",
+    "aliases": [
+      "company law"
+    ]
+  },
+  "banking": {
+    "issues": [
+      "loan dispute",
+      "cheque dishonour",
+      "financial fraud"
+    ],
+    "case_type": "recovery suit",
+    "terminology": "negotiable instruments",
+    "aliases": [
+      "finance law"
+    ]
+  },
+  "insurance": {
+    "issues": [
+      "claim rejection",
+      "accident insurance",
+      "policy dispute"
+    ],
+    "case_type": "insurance appeal",
+    "terminology": "insurance policy",
+    "aliases": [
+      "insurance claim"
+    ]
+  },
+  "environment": {
+    "issues": [
+      "pollution",
+      "illegal mining",
+      "wildlife protection"
+    ],
+    "case_type": "environmental appeal",
+    "terminology": "environment protection",
+    "aliases": [
+      "environmental law"
+    ]
+  },
+  "intellectual property": {
+    "issues": [
+      "copyright",
+      "patent",
+      "trademark"
+    ],
+    "case_type": "infringement suit",
+    "terminology": "Copyright Act",
+    "aliases": [
+      "intellectual property rights"
+    ]
+  },
+  "medical": {
+    "issues": [
+      "medical negligence",
+      "malpractice",
+      "patient rights",
+      "medical confidentiality"
+    ],
+    "case_type": "negligence complaint",
+    "terminology": "informed consent",
+    "aliases": [
+      "healthcare law"
+    ]
+  },
+  "education": {
+    "issues": [
+      "admission dispute",
+      "student rights",
+      "examination dispute"
+    ],
+    "case_type": "admission petition",
+    "terminology": "right to education",
+    "aliases": [
+      "education law"
+    ]
+  },
+  "tax": {
+    "issues": [
+      "income tax",
+      "GST",
+      "tax dispute"
+    ],
+    "case_type": "tax appeal",
+    "terminology": "Income Tax Act",
+    "aliases": [
+      "taxation"
+    ]
+  },
+  "administrative": {
+    "issues": [
+      "government decision",
+      "public authority",
+      "natural justice"
+    ],
+    "case_type": "judicial review",
+    "terminology": "natural justice",
+    "aliases": [
+      "public administration"
+    ]
+  },
+  "agriculture": {
+    "issues": [
+      "agricultural land",
+      "crop insurance",
+      "farmer dispute"
+    ],
+    "case_type": "land appeal",
+    "terminology": "land reform",
+    "aliases": [
+      "agricultural law"
+    ]
+  },
+  "technology": {
+    "issues": [
+      "AI liability",
+      "cryptocurrency",
+      "digital privacy",
+      "autonomous vehicle"
+    ],
+    "case_type": "privacy complaint",
+    "terminology": "data protection",
+    "aliases": [
+      "technology law"
+    ]
+  },
+  "human rights": {
+    "issues": [
+      "discrimination",
+      "unlawful detention",
+      "human rights violation"
+    ],
+    "case_type": "habeas corpus petition",
+    "terminology": "protection of human rights",
+    "aliases": [
+      "civil liberties"
+    ]
+  },
+  "immigration": {
+    "issues": [
+      "citizenship",
+      "passport",
+      "visa",
+      "immigration dispute"
+    ],
+    "case_type": "visa petition",
+    "terminology": "citizenship",
+    "aliases": [
+      "immigration law"
+    ]
+  },
+  "commercial": {
+    "issues": [
+      "business agreement",
+      "commercial dispute",
+      "arbitration"
+    ],
+    "case_type": "arbitration petition",
+    "terminology": "arbitration agreement",
+    "aliases": [
+      "business law"
+    ]
+  },
+  "transport": {
+    "issues": [
+      "road accident",
+      "railway accident",
+      "aviation dispute"
+    ],
+    "case_type": "transport appeal",
+    "terminology": "carriage of goods",
+    "aliases": [
+      "transportation"
+    ]
+  },
+  "specialized": {
+    "issues": [
+      "animal cruelty",
+      "pet injury",
+      "electric vehicle battery"
+    ],
+    "case_type": "animal welfare petition",
+    "terminology": "prevention of cruelty",
+    "aliases": [
+      "animal welfare"
+    ]
+  }
+}

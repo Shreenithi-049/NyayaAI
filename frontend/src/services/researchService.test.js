@@ -9,7 +9,7 @@ test("keeps Latin-script retrieval on the legacy route", async () => {
   api.get.mockResolvedValue({ data: { results: [] } });
   await searchResearchCases("property law", { queryLanguage: "ta" });
   expect(api.get).toHaveBeenCalledWith("/research/search", {
-    timeout: 45000,
+    timeout: 120000,
     params: { query: "property law", query_language: "en" },
   });
   expect(api.post).not.toHaveBeenCalled();
@@ -23,7 +23,7 @@ test.each([["சொத்து சட்டம்", "ta"], ["संपत्त
     ] } });
     const response = await searchResearchCases(query);
     expect(api.get).toHaveBeenCalledWith("/research/search", {
-      params: { query, query_language: language }, timeout: 45000,
+      params: { query, query_language: language }, timeout: 120000,
     });
     expect(response.data.results.map((item) => [item.id, item.doc_id, item.title])).toEqual([
       [14, "local-14", "English case"], [3, "local-3", "Another case"],

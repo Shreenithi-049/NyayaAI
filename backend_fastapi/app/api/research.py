@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db, SessionLocal
 from app.services import hybrid_search
+from app.services import search_growth
 from typing import Literal
 from fastapi import Query
 from app.middleware.auth import get_current_user
@@ -54,7 +55,8 @@ def search_cases(query: str = Query(min_length=1,max_length=4000),
                  start: int | None = Query(None,ge=1000,le=9999),
                  end: int | None = Query(None,ge=1000,le=9999),
                  kind: Literal["all","judgment","act","statutory_provision","unclassified"] = "all",
-                 db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+                 db: Session = Depends(get_db), current_user=Depends(get_current_user),
+                 background_tasks: BackgroundTasks = None):
     if not query.strip() or (start and end and start>end):
         raise HTTPException(422, "Invalid query or year range")
     result = hybrid_search.retrieve(db, query, source=source, page=page, limit=limit, court=court,
@@ -63,6 +65,8 @@ def search_cases(query: str = Query(min_length=1,max_length=4000),
         result["original_query"] = original_query
     if query_language:
         result["query_language"] = query_language
+    if source != "local":
+        search_growth.schedule(background_tasks, result["results"])
     return result
 
 

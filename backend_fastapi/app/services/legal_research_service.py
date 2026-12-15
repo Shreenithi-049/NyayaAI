@@ -12,6 +12,7 @@ from app.services.indian_kanoon_service import search_judgments, SourceUnavailab
 from app.services.precedent_analysis_service import precedent_analysis_service
 from app.services import hybrid_search
 from app.services.query_intelligence import evidence_terms, understand, references, words
+from app.services.legal_document_presentation import document_text
 
 
 class LegalResearchService:
@@ -19,10 +20,14 @@ class LegalResearchService:
         filters = filters or {}
         extracted = self.extract_query_metadata(query)
         low, high = self._year_bounds(filters)
+        qualifiers = " ".join(str(filters.get(k) or "").strip() for k in
+                              ("legal_category", "act", "section")).strip()
         retrieval = hybrid_search.retrieve(db, query, kind="judgment", limit=50,
+            accept=lambda row: bool(self._apply_filters(db, [row], filters)),
+            qualifiers=qualifiers,
             court=filters.get("court") or "", start=int(low or 0) or None, end=int(high or 0) or None)
         warnings = retrieval["warnings"]
-        candidates = self._apply_filters(db, retrieval["results"], filters)
+        candidates = retrieval["results"]
         extracted["concepts"].extend(item["term"] for item in evidence_terms(candidates))
         authorities = []
         for candidate in candidates[:10]:
@@ -32,9 +37,14 @@ class LegalResearchService:
             paragraph = self._important_paragraph(doc, query)
             reasons = precedent_analysis_service.relevance_explanation(doc, query)
             principle = self._legal_principle(doc, paragraph)
+            local = candidate.get("origin") == "local"
+            text, kind = document_text(doc) if local else ("", "excerpt")
             authorities.append({
+                "reader_id": doc.id if local and text else None,
+                "has_full_text": bool(text and kind == "document"),
                 "id": provider_id(doc) or str(doc.id), "case_name": doc.case_name or doc.title,
                 "court": doc.court, "year": doc.year, "citation": doc.citation,
+                "docsize": candidate.get("docsize"), "date": doc.judgment_date, "category": doc.case_type or filters.get("legal_category") or doc.document_type,
                 "similarity_score": candidate["similarity"], "important_paragraph": paragraph,
                 "origin": candidate.get("origin"), "legal_principle": "" if candidate.get("origin") == "live" else principle, "why_relevant": self._why_relevant(reasons, query),
                 "source_citation": self._source(doc, paragraph["number"]), "why_this_result": reasons,
@@ -45,6 +55,7 @@ class LegalResearchService:
 
         return {
             "warnings": warnings,
+            "cache_sufficient": retrieval.get("cache_sufficient", False),
             "status": retrieval["status"] if authorities or retrieval["status"] != "found" else "insufficient",
             "research_summary": {
                 "legal_issue": extracted["legal_issue"],
@@ -83,10 +94,13 @@ class LegalResearchService:
                 continue
             if max_year and (not doc.year or doc.year > int(max_year)):
                 continue
-            act_section = f"{doc.acts_sections or ''} {doc.acts or ''}"
+            if not (filters.get("act") or filters.get("section")):
+                output.append(item)
+                continue
+            act_section = self._document_text(doc)
             if filters.get("act") and filters["act"].lower() not in act_section.lower():
                 continue
-            if filters.get("section") and filters["section"].lower() not in act_section.lower():
+            if filters.get("section") and not re.search(r"\b"+re.escape(str(filters["section"]).strip())+r"\b", act_section, re.I):
                 continue
             output.append(item)
         return output
@@ -103,11 +117,16 @@ class LegalResearchService:
     @classmethod
     def _matches_category(cls, doc: LegalDocument, category: str) -> bool:
         terms = words(category)
-        return bool(terms) and terms.issubset(words(cls._document_text(doc)))
+        content = words(cls._document_text(doc))
+        related = {"criminal": {"bail", "criminal", "ipc", "crpc"},
+                   "constitutional": {"constitution", "constitutional"},
+                   "family": {"family", "maintenance", "marriage", "divorce"},
+                   "property": {"property", "inheritance", "partition", "land"}}
+        return bool(terms) and all(related.get(term, {term}) & content for term in terms)
 
     @staticmethod
     def _document_text(doc: LegalDocument) -> str:
-        return " ".join(filter(None, [doc.acts_sections, doc.acts, doc.sections, doc.tags, doc.summary, doc.legal_issues if hasattr(doc, "legal_issues") else None]))
+        return " ".join(filter(None, [doc.title, doc.case_type, doc.description, doc.judgment_text, doc.extracted_text, doc.acts_sections, doc.acts, doc.sections, doc.tags, doc.summary, doc.legal_issues if hasattr(doc, "legal_issues") else None]))
 
     @staticmethod
     def _legal_principle(doc: LegalDocument, paragraph: dict[str, Any]) -> str:
@@ -145,7 +164,7 @@ class LegalResearchService:
 
     @staticmethod
     def _important_paragraph(doc: LegalDocument, query: str) -> dict[str, Any]:
-        text = doc.court_reasoning or doc.legal_issues or doc.summary or doc.judgment_text or ""
+        text = doc.court_reasoning or doc.legal_issues or doc.summary or doc.judgment_text or doc.extracted_text or ""
         terms = words(query)
         paragraphs = [p.strip() for p in re.split(r"\n\s*\n|\n(?=\d+[.)])", text) if p.strip()]
         best = max(paragraphs, key=lambda p: sum(t in p.lower() for t in terms), default=text)

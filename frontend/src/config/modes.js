@@ -50,7 +50,7 @@ export const MODES = {
       { id: 'argument-research', name: 'Argument Research', description: 'Research legal arguments and precedents', icon: '🗣️', status: 'coming-soon' },
       { id: 'case-brief-generator', name: 'Case Brief Generator', description: 'Generate case briefs and summaries', icon: '📋', status: 'coming-soon' },
     ] */ [
-      { id: 'advanced-research', name: 'Advanced Research', description: 'AI-powered legal research using Indian Kanoon judgments, acts and precedents.', icon: '🔍', path: '/lawyer/advanced-research' },
+      { id: 'advanced-research', name: 'Advanced Research', description: 'Search local and live judgments, acts and precedents with NyayaAI.', icon: '🔍', path: '/lawyer/advanced-research' },
       { id: 'argument-research', name: 'Argument Research', description: 'Generate arguments, supporting authorities and counter arguments.', icon: '🗣️', path: '/lawyer/argument-research' },
       { id: 'citation-finder', name: 'Citation Finder', description: 'Find supporting judgments and legal authorities for legal propositions.', icon: '📝', path: '/lawyer/citation-finder' },
       { id: 'case-brief-generation', name: 'Case Brief Generation', description: 'Convert lengthy judgments into structured advocate briefs.', icon: '📋', path: '/lawyer/case-brief-generation' },

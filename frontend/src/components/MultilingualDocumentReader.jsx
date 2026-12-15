@@ -1,6 +1,8 @@
+import KanoonAttribution from "./KanoonAttribution";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../context/LanguageContext";
+import DocumentIntelligence from "./DocumentIntelligence";
 import { getReaderDocument, downloadOriginalDocument } from "../services/documentReaderService";
 import { queueTextTranslation, translateResultText } from "../services/researchService";
 import { resultLanguage } from "../utils/resultLanguage";
@@ -14,7 +16,7 @@ const MODES = ["original", "translated", "sideBySide"];
 const NONE = {};
 const HEADER_FIELDS = ["display_title", "display_court"];
 
-function Reader({ source, withOriginalDownload, preferTranslated }) {
+function Reader({ source, examine, withOriginalDownload, preferTranslated }) {
   const { t } = useTranslation();
   const label = (key, values) => t(`documentReader.${key}`, values);
   const { language } = useLanguage();
@@ -40,7 +42,7 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
     /\p{L}/u.test(line) && resultLanguage(line) !== target), [source.text, target]);
   const mode = selectedMode || (preferTranslated && needsTranslation ? "translated" : "original");
   const metadata = useMemo(() => ({ title: source.title, court: source.court, citation: source.citation }), [source]);
-  const header = useLocalizedOutput(metadata, HEADER_FIELDS, withOriginalDownload && preferTranslated && mode !== "original", target);
+  const header = useLocalizedOutput(metadata, HEADER_FIELDS, withOriginalDownload && preferTranslated && mode !== "original", target, !!source.generated_pdf);
   const rows = useMemo(() => documentParagraphs(source.text,
     [...(source.reference_terms || []), ...protectedTerms]), [source, protectedTerms]);
   const segments = useMemo(() => rows.flatMap((row) => row.parts), [rows]);
@@ -89,7 +91,7 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
         const texts = [...new Set(batch.map(({ value }) => value.trim()).filter((body) =>
           body && !protectedValues.has(body) && resultLanguage(body) !== target))];
         const values = texts.length ? await queueTextTranslation(() => activeJob.current === job
-          ? translateResultText(texts, target, protectedTerms)
+          ? (source.generated_pdf ? translateResultText(texts, target, protectedTerms, true) : translateResultText(texts, target, protectedTerms))
           : null) : [];
         if (activeJob.current !== job || !values) break;
         const byText = new Map(texts.map((text, index) => [text, values[index]]));
@@ -159,15 +161,22 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
 
   return (
     <div className="space-y-4">
+      {source.provider === "indian_kanoon" && <KanoonAttribution />}
       {withOriginalDownload && <header className="space-y-2">
         <h1 className="text-xl font-bold" title={source.title}>{displayTitle}</h1>
-        <p className="text-sm text-gray-600">{[header.data.display_court, source.year, source.citation].filter(Boolean).join(" · ")}</p>
+        <p className="text-sm text-gray-600">{[header.data.display_court, source.date || source.year, source.citation].filter(Boolean).join(" · ")}</p>
         <SearchTranslationStatus status={header.status} t={t} />
         {header.status === "unavailable" && <button type="button" onClick={header.retry}>{t("legalSearchOutput.retry")}</button>}
         {/^https?:\/\//i.test(source.source_url || "") &&
           <a className="text-sm underline" href={source.source_url} target="_blank" rel="noreferrer">{label("source")}</a>}
       </header>}
-      {source.text_kind === "excerpt" && <p className="text-sm text-gray-600">{label("excerptOnly")}</p>}
+      {source.generated_pdf && source.text_kind === "document" && source.text.trim().length >= 10 && source.text.length <= 750000 &&
+        <DocumentIntelligence autoOpen={examine} key={target} language={target}
+          upload={{ review_text: source.text, uploaded_document: { title: source.title || "", category: source.category || "JUDGMENT" } }} />}
+      {/^[0-9]+$/.test(String(source.id)) && !source.generated_pdf && !!source.text.trim() && source.text_kind !== "excerpt" &&
+        <DocumentIntelligence autoOpen={examine} key={target} id={source.id} language={target} />}
+      {!source.text.trim() && <p role="status">{label("readerUnavailable")}</p>}
+      {!!source.text.trim() && source.text_kind === "excerpt" && <p className="text-sm text-gray-600">{label("excerptOnly")}</p>}
       <div className="flex flex-wrap gap-2" role="group" aria-label={label("view")}>
         {MODES.map((value) => (
           <button key={value} type="button" aria-pressed={mode === value}
@@ -261,7 +270,7 @@ function Reader({ source, withOriginalDownload, preferTranslated }) {
   );
 }
 
-export default function MultilingualDocumentReader({ id, fallbackText, standalone = false, preferTranslated = false }) {
+export default function MultilingualDocumentReader({ id, fallbackText, examine = false, standalone = false, preferTranslated = false }) {
   const { t } = useTranslation();
   const [source, setSource] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -282,7 +291,7 @@ export default function MultilingualDocumentReader({ id, fallbackText, standalon
   if (!source) return <p role="status" className="text-sm text-gray-600">{t("common.loading")}</p>;
   return (
     <div className="space-y-4">
-      <Reader key={source.id} source={source} withOriginalDownload={standalone} preferTranslated={preferTranslated} />
+      <Reader examine={examine} key={source.id} source={source} withOriginalDownload={standalone} preferTranslated={preferTranslated} />
     </div>
   );
 }

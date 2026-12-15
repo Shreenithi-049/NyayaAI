@@ -27,16 +27,21 @@ def analyze_upload(file, title, category, enable_ocr=True, focus=None):
             raise HTTPException(413, "PDF exceeds 50 MiB")
         if b"%PDF-" not in raw[:1024]:
             raise HTTPException(400, "Invalid PDF")
-        passages, missing = [], []
+        passages, missing, pages, ocr_pages = [], [], [], []
         with fitz.open(stream=raw, filetype="pdf") as pdf:
             if pdf.needs_pass or not pdf.is_pdf:
                 raise HTTPException(422, "An unlocked PDF is required")
             for page in pdf:
                 text = page.get_text()
-                if not text.strip() and enable_ocr and processor._tesseract_available:
-                    text = processor._ocr_page(page, page.number + 1, pdf, text, 200).text
+                if len(text.strip())<30 and enable_ocr and processor._tesseract_available:
+                    extracted = processor._ocr_page(page, page.number + 1, pdf, text, 200)
+                    text = extracted.text
+                    if extracted.ocr_text:
+                        ocr_pages.append(page.number+1)
                 if not text.strip():
                     missing.append(page.number + 1)
+                else:
+                    pages.append(f"--- Page {page.number+1} ---\n{text.strip()}")
                 for line in re.split(r"(?<=[.!?।])\s+|\n\s*\n", text):
                     line = " ".join(line.split())
                     if line:
@@ -64,7 +69,10 @@ def analyze_upload(file, title, category, enable_ocr=True, focus=None):
                     break
         if not checks:
             checks.append({"kind": "review", "page": selected[0][0], "excerpt": selected[0][1][:280]})
-        return {"uploaded_document": {"id": None, "title": title, "category": kind.value,
+        review_text = "\n\n".join(pages)
+        return {"review_text":review_text if len(review_text)<=750000 else None,
+                "review_too_large":len(review_text)>750000,"ocr_pages":ocr_pages,
+                "uploaded_document": {"id": None, "title": title, "category": kind.value,
                                      "summary": summary}, "similar_cases": [], "stored": False,
                 "recommendations": checks, "unreadable_pages": missing}
     except HTTPException:

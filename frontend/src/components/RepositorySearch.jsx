@@ -1,3 +1,4 @@
+import KanoonAttribution from "./KanoonAttribution";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -54,6 +55,7 @@ export default function RepositorySearch({ onResults }) {
       </form>
       <p className="text-xs text-slate-600">{label("scope")}</p>
       {error && <p role="alert">{t(error)}</p>}
+      {payload?.results?.some(row => row.origin === "live" || row.external_id) && <KanoonAttribution />}
       {payload && <>
         {payload.warnings.map(key => <p key={key} role="status">{t("legalSearchOutput."+key)}</p>)}
         {!payload.results.length && !payload.warnings.length && <p role="status">{t("legalSearchOutput."+payload.status)}</p>}

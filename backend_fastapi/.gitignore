@@ -1,5 +1,8 @@
 __pycache__/
 *.db
+*.db-shm
+*.db-wal
+module2_local/
 *.acquisition.db-*
 *.acquisition.db.lock.db-*
 *.py[cod]
@@ -20,6 +23,7 @@ alembic/versions/*.py
 !alembic/versions/20250115_01_add_extraction_metadata_and_processing_jobs.py
 !alembic/versions/20261211_01_add_phase4_ner_classification_metadata.py
 !alembic/versions/20261212_01_add_translation_cache.py
+!alembic/versions/20261214_01_document_intelligence.py
 
 *.db.public-cursor.json
 *.db.public-cursor.tmp

@@ -1,0 +1,151 @@
+"""Source-bound question answering and limited, auditable plain-language rewrites."""
+import re
+from app.services.module2 import EXHIBIT, PARTY, answer
+
+PLAIN = {
+    "in the instant case":"in this case", "in the present case":"in this case",
+    "in view of the fact that":"because", "in the event that":"if",
+    "for the aforesaid reasons":"for the reasons above", "aforesaid":"previously mentioned",
+    "hereinafter":"from this point on", "prior to":"before", "subsequent to":"after",
+    "in respect of":"about", "pursuant to":"under", "inter alia":"among other things",
+    "the impugned order":"the order being challenged", "the impugned judgment":"the judgment being challenged",
+    "is hereby dismissed":"is dismissed", "is hereby allowed":"is allowed",
+    "we are of the considered opinion that":"we conclude that",
+    "is quashed":"is set aside", "are quashed":"are set aside",
+}
+PATTERN = re.compile(r"\b(?:"+"|".join(map(re.escape,PLAIN))+r")\b",re.I)
+
+
+def simplify(text):
+    def replace(m):
+        value = PLAIN[m[0].lower()]
+        return value.capitalize() if m[0][0].isupper() else value
+    simple = PATTERN.sub(replace,text)
+    ruling = re.fullmatch(r"(?:The )?(appeal|petition|application) is (dismissed|allowed)[.]?",simple,re.I)
+    if ruling:
+        decision = "rejected" if ruling[2].lower()=="dismissed" else "granted"
+        return f"The court {decision} the {ruling[1].lower()}."
+    return simple
+
+
+def explanation(result):
+    sections = result["sections"]
+    items = []
+    used = set()
+    for key in ("issues","facts","obligations","statements","reasoning","findings","decision","granted"):
+        candidates = [sid for sid in sections.get(key,[]) if sid not in used]
+        if key=="decision":
+            candidates.reverse()
+        for sid in candidates:
+            raw = result["sources"][sid]
+            text = raw.get("pivot",raw["text"])
+            if len(text)<12 or len(text)>850 or text.startswith("--- Page"):
+                continue
+            simplified = simplify(text)
+            items.append(dict(source=sid,section=key,text=simplified,
+                              method="plain" if simplified!=text else "excerpt"))
+            used.add(sid)
+            break
+    return items
+
+
+def respond(result,question,previous=()):
+    """Select the requested event. Follow-ups can refer only to this document."""
+    refs = result["sources"]
+    q = question.strip().casefold()
+    numbers = {m[0].casefold() for m in EXHIBIT.finditer(question)}
+    party = re.search(r"\b("+PARTY+r")\b",q)
+    prior = {key for key in previous if key in refs}
+    if not numbers and not prior and re.search(r"\b(it|its|them|those)\b",q) and not party:
+        return [],"unknown"
+    follow = prior and re.search(r"\b(it|this|that|those|they|these|why|its|them)\b",q)
+    evidence = result["evidence"]
+    if numbers:
+        evidence = [e for e in evidence if (e["exhibit_number"] or "").casefold() in numbers]
+        if not evidence:
+            return [],"unknown"
+    elif follow:
+        related = [e for e in evidence if prior.intersection(e["sources"])]
+        evidence = related
+    event = None
+    for pattern,field in (
+        (r"\b(why|purpose|prove|establish)\b.*\b(submit\w*|produc\w*|tender\w*)\b|\bpurpose\b","purpose"),
+        (r"\b(reliance|relied|rely|relies|weight|insufficient)\b","reliance"),
+        (r"\b(admit\w*|admissib\w*|excluded)\b","admissibility"),
+        (r"\b(challeng\w*|disput\w*|object\w*)\b","objections"),
+        (r"\b(submit\w*|produced|filed|tendered|presented)\b","submissions"),
+        (r"\b(findings?|established)\b","findings"),
+        (r"\bissues?\b","issues")):
+        if re.search(pattern,q):
+            event = field
+            break
+    is_evidence = numbers or re.search(r"\b(evidence|exhibits?|testimony|documents)\b",q) or (
+        follow and any(prior.intersection(e["sources"]) for e in evidence))
+    if re.fullmatch(r"(?:what|which) evidence (?:supports|supported) (?:this|the) (?:decision|ruling|verdict)\??", q):
+        keys = [sid for item in result["evidence"] for status, sid in item["reliance"]
+                if status in ("relied", "partial")]
+        return list(dict.fromkeys(keys))[:5], "related" if keys else "unknown"
+    if re.fullmatch(r"(?:what|which) arguments (?:were|are) (?:presented|made|raised)\??", q):
+        keys = result["sections"].get("arguments", [])[:5]
+        return keys, "excerpt" if keys else "unknown"
+    if is_evidence:
+        keys = []
+        for e in evidence:
+            if party and event!="objections" and result["parties"].get(party[1],"-")!=e["submitted_by"]:
+                continue
+            if any(re.search(r"\b"+word+r"\b",q) and word!=e["type"] for word in
+                                  ("electronic","financial","contractual","physical","oral","expert")):
+                continue
+            if event in ("submissions","objections","reliance","admissibility"):
+                keys.extend(sid for actor,sid in e[event] if not party or event!="objections"
+                            or actor==result["parties"].get(party[1]))
+            elif event=="purpose":
+                if e["purpose"]:
+                    keys.append(e["purpose"])
+            elif event:
+                keys.extend(e[event])
+            else:
+                keys.extend(e["sources"])
+        if event or numbers or party:
+            return list(dict.fromkeys(keys))[:5],"event" if keys else "unknown"
+    if re.search(r"\b(why|reason\w*|basis|grounds?)\b",q):
+        pool = result["sections"].get("reasoning",[])
+        if pool:
+            ranked = answer(result,question)
+            chosen = [key for key in ranked if key in pool]
+            if not chosen and re.fullmatch(r"why did the court make (?:this|that|the) decision\??",q):
+                chosen = pool[-3:]
+            if not chosen and follow:
+                target = min(refs[key]["start"] for key in prior)
+                chosen = [key for key in pool if refs[key]["start"]<target][-1:]
+            if chosen:
+                return chosen[:3],"related"
+    if re.search(r"\b(final (?:decision|order|result|outcome)|decided?|outcome|verdict|ruling)\b",q):
+        keys = result["sections"].get("decision",[])
+        return (keys[-2:], "excerpt") if keys else ([], "unknown")
+    if re.search(r"\b(overview|summari[sz]e|case about|simple terms)\b",q):
+        return result.get("overview",[])[:5],"excerpt"
+    if re.search(r"\b(provisions?|statutes?|sections?|precedents?)\b",q) and not re.search(r"\d",q):
+        key = "precedents" if "precedent" in q else "provisions"
+        return result["sections"].get(key,[])[:4],"related"
+    matches = answer(result,question)
+    return matches,"related" if matches else "unknown"
+
+
+def short_answer(result,keys,basis):
+    """Compress only explicit, unambiguous events. Keep uncertain hits as excerpts."""
+    if not keys or basis not in ("event","excerpt"):
+        return []
+    statements = []
+    for sid in keys:
+        ref = result["sources"][sid]
+        text = ref.get("pivot",ref["text"])
+        if len(text)>850:
+            continue
+        brief = simplify(text)
+        if basis=="event" and any(sid in e["evaluation"] for e in result["evidence"]):
+            brief = re.sub(r"^(?:we|this court)\s+(?=did |admitted |relied |partly relied |rejected |excluded )",
+                           "The court ",brief,flags=re.I)
+        if brief!=text:
+            statements.append({"source":sid,"text":brief})
+    return statements

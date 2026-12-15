@@ -1,0 +1,72 @@
+{
+  "5": {
+    "seconds": 30.63,
+    "characters": 6717,
+    "entities": 101,
+    "sections": {
+      "background": 40,
+      "facts": 14,
+      "provisions": 4,
+      "arguments": 7,
+      "reasoning": 19,
+      "requested": 1,
+      "history": 1,
+      "issues": 2,
+      "ruling_candidates": 2,
+      "decision": 1
+    },
+    "role_predictions": 90,
+    "explanation_items": 4,
+    "decision_hit": true,
+    "target_in_rpc": true,
+    "offsets_verified": true
+  },
+  "44": {
+    "seconds": 3.31,
+    "characters": 6303,
+    "entities": 82,
+    "sections": {
+      "background": 28,
+      "provisions": 4,
+      "ruling_candidates": 3,
+      "reasoning": 16,
+      "facts": 15,
+      "arguments": 6,
+      "decision": 1
+    },
+    "role_predictions": 73,
+    "explanation_items": 3,
+    "decision_hit": true,
+    "target_in_rpc": true,
+    "offsets_verified": true
+  },
+  "34": {
+    "seconds": 3.89,
+    "characters": 6962,
+    "entities": 93,
+    "sections": {
+      "background": 73,
+      "reasoning": 24,
+      "issues": 2,
+      "facts": 12,
+      "provisions": 4,
+      "arguments": 2,
+      "requested": 1,
+      "history": 1,
+      "ruling_candidates": 1,
+      "decision": 1
+    },
+    "role_predictions": 137,
+    "explanation_items": 4,
+    "decision_hit": true,
+    "target_in_rpc": true,
+    "offsets_verified": true
+  },
+  "scan": {
+    "input": "rasterized English ruling excerpt from test index 5",
+    "status": "completed",
+    "original_page": 1,
+    "decision_recovered": true,
+    "new_private_records": 0
+  }
+}

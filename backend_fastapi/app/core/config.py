@@ -51,6 +51,7 @@ class Settings(BaseSettings):
 
     # Indian Kanoon API
     INDIAN_KANOON_API_TOKEN: str = ""
+    IK_FREE_ONLY_TOKEN_SHA256: str = ""
 
     # eCourtsIndia Partner API; never expose these values to the frontend.
     ECOURTS_API_TOKEN: str = ""

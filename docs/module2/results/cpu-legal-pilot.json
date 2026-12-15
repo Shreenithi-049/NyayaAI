@@ -1,0 +1,21 @@
+{
+  "system": "Windows",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+  "torch": "2.14.1+cpu",
+  "threads": 2,
+  "input": "roles.jsonl",
+  "passages": 100,
+  "characters": 17324,
+  "initial_peak_mib": 186.52734375,
+  "seconds": [
+    22.7387,
+    5.2576,
+    5.3511
+  ],
+  "checkpoints": {
+    "ner": "f1931ab32fa83ce16ea290d6489256bfef3b66c8ccd97a9b6295e3a709d1764e",
+    "roles": "bb462fa82f3641b5c2455b87c02e65939605b12cc9e28e01214b91cc7a2c3641"
+  },
+  "peak_working_set_mib": 449.18,
+  "median_seconds": 5.3511
+}

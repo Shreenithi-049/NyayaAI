@@ -3,6 +3,9 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher, get_close_matches
 from collections import Counter
 import re
+import json
+import os
+from pathlib import Path
 import unicodedata
 
 from app.services.legal_document_presentation import COURT_TYPES
@@ -35,6 +38,10 @@ def words(value):
 def expansions(plan, vocabulary):
     """Bound edit-distance correction and romanization to uncertain inputs."""
     if plan.strategy not in ("semantic", "multiple") or len(plan.query) > 240:
+        return []
+    # Do not transliterate English catalogue terms added by the planner.
+    if any(plan.query.startswith(prefix+" ") for prefix in
+           ("motor vehicle", "car theft", "vehicle theft", *(item[1] for item in SCENARIOS))):
         return []
     tokens = sorted(words(plan.query) - vocabulary)
     corrected = plan.query
@@ -247,3 +254,78 @@ def rank(plan, rows, limit, mini=None, eligible=None):
         if len(result) >= limit:
             break
     return result[:limit]
+
+CATALOGUE = json.loads(Path(__file__).with_name("legal_topics.json").read_text(encoding="utf8"))
+TOPICS = {domain: entry["issues"] for domain, entry in CATALOGUE.items()}
+VEHICLES = {"car", "cars", "vehicle", "vehicles", "automobile", "automobiles", "motorcar"}
+THEFT = {"theft", "stolen", "steal", "stole", "stealing", "thief"}
+# Each group must contribute evidence. The first phrase is for provider retrieval.
+SCENARIOS = [
+    (("tree", "fell fallen falling collapse collapsed"), "tree negligence", "property damage civil liability compensation hazardous tree"),
+    (("deepfake deepfakes",), "deepfake", "impersonation identity theft privacy"),
+    (("battery", "explosion exploded burst fire"), "battery explosion", "electric vehicle defective product liability"),
+    (("crypto cryptocurrency bitcoin", "stole theft stolen"), "cryptocurrency theft", "online fraud"),
+    (("ai algorithm automated", "hiring recruitment"), "recruitment discrimination", "algorithm employment discrimination"),
+    (("medical hospital", "leak leaked disclosed"), "medical confidentiality", "patient privacy medical records"),
+    (("employer workplace", "monitoring monitored surveillance"), "employee privacy", "employee surveillance private messages"),
+    (("pet dog cat", "injured hurt killed"), "animal cruelty", "pet injury compensation"),
+    (("gaming game", "account"), "gaming account", "identity theft"),
+    (("vehicle car", "seizure seized impounded"), "vehicle seizure", "notice natural justice"),
+]
+
+
+def discovery(plan):
+    q = plan.query
+    terms = words(q)
+    if plan.strategy not in ("semantic", "multiple") or plan.court or re.search(r"\d", q):
+        return q, "", ()
+    terms -= {"related", "regarding", "show", "find", "all", "involving", "judgements"}
+    if terms and terms <= VEHICLES:
+        return "motor vehicle", " ".join(TOPICS["motor vehicle"]), (VEHICLES,)
+    if terms & VEHICLES and terms & THEFT and terms <= VEHICLES | THEFT | {"someone", "was", "has", "been"}:
+        return "car theft" if "car" in terms else "vehicle theft", "stolen vehicle", (VEHICLES, THEFT)
+    for groups, phrase, concepts in SCENARIOS:
+        required = tuple(set(g.split()) for g in groups)
+        if all(terms & group for group in required):
+            return phrase, concepts, required
+    for domain, entry in CATALOGUE.items():
+        if q in (domain, domain+" law", *entry["aliases"]):
+            return q, entry["case_type"]+" "+entry["terminology"], ()
+    return q, "", ()
+
+
+def research_intent(plan):
+    phrase, concepts, required = discovery(plan)
+    try:
+        cap = min(12, max(0, int(os.getenv("NYAYA_EXPANSION_TERMS", "6"))))
+    except ValueError:
+        cap = 0
+    hints = " ".join(concepts.split()[:cap])
+    text = " " + " ".join((plan.query, phrase, concepts)).casefold() + " "
+    topics = {domain: [t for t in items if re.search(r"\b"+re.escape(t.casefold())+r"s?\b", text)]
+              for domain, items in TOPICS.items()}
+    for domain, entry in CATALOGUE.items():
+        if plan.query in (domain, domain+" law", *entry["aliases"]):
+            topics[domain] = [entry["case_type"], entry["terminology"]]
+    return dict(provider=phrase if cap else plan.query, hints=hints, evidence=required,
+                topics={k:v for k,v in topics.items() if v})
+
+
+def relevant(intent, row):
+    if not intent["evidence"]:
+        return True
+    tokens = words(" ".join(str(row.get(k) or "") for k in ("title","matched_snippet","description")))
+    if intent["provider"] == "tree negligence":
+        return "tree" in tokens and bool(tokens & {"fell","fallen","falling","negligence","damage","collapsed"})
+    return all(tokens & group for group in intent["evidence"])
+
+
+def diversify(rows):
+    first, rest, seen = [], [], set()
+    for row in rows:
+        tokens = words(str(row.get("title"))+" "+str(row.get("matched_snippet")))
+        issue = next((i for i,g in enumerate((THEFT, {"seized","seizure"}, {"licence","license"},
+            {"insurance","insurer"}, {"loan"}, {"drunk","alcohol"}, {"accident","collision"})) if tokens & g), -1)
+        (rest if issue in seen else first).append(row)
+        seen.add(issue)
+    return first + rest

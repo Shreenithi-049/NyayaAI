@@ -30,7 +30,7 @@ function planFor(item, language, titleOnly) {
   const texts = [...new Set(fields.flatMap(([, parts]) => parts.map((part) => part.trim()))
     .filter((text) => /\p{L}/u.test(text) && !protectedTerms.includes(text) && resultLanguage(text) !== language))];
   if (!texts.length) return null;
-  return { fields, texts, protectedTerms, key: JSON.stringify([language, fields, protectedTerms]) };
+  return { fields, texts, protectedTerms, transient: item.origin === "live", key: JSON.stringify([language, fields, protectedTerms]) };
 }
 
 export function useSearchResultTranslation(items, language, enabled, titleOnly = false) {
@@ -53,7 +53,7 @@ export function useSearchResultTranslation(items, language, enabled, titleOnly =
       const values = [];
       for (let i = 0; i < plan.texts.length; i += 3) {
         const batch = await queueTextTranslation(() => wanted.current.has(plan.key)
-          ? translateResultText(plan.texts.slice(i, i + 3), language, plan.protectedTerms)
+          ? translateResultText(plan.texts.slice(i, i + 3), language, plan.protectedTerms, ...(plan.transient ? [true] : []))
           : null);
         if (!batch) return null;
         values.push(...batch);

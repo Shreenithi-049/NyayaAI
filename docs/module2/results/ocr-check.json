@@ -1,0 +1,23 @@
+{
+  "en": {
+    "original": "The appeal is dismissed.",
+    "recovered": "The appeal is dismissed.",
+    "status": "completed",
+    "exact_match": true,
+    "normalized_match": true
+  },
+  "hi": {
+    "original": "अपील खारिज की जाती है।",
+    "recovered": "अपील खारिज की जाती है।",
+    "status": "completed",
+    "exact_match": true,
+    "normalized_match": true
+  },
+  "ta": {
+    "original": "மேல்முறையீடு தள்ளுபடி செய்யப்படுகிறது.",
+    "recovered": "மேல்முறையீடு கள்ளுபடி செய்யப்படுதிறது.",
+    "status": "completed",
+    "exact_match": false,
+    "normalized_match": false
+  }
+}

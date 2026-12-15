@@ -273,6 +273,7 @@ element={
 <Route path="/citizen/ask-question" element={<ProtectedRoute><CitizenAskQuestionPage /></ProtectedRoute>} />
 <Route path="/citizen/legal-research" element={<ProtectedRoute><CitizenLegalResearchPage /></ProtectedRoute>} />
 <Route path="/citizen/legal-repository" element={<ProtectedRoute><CitizenLegalRepositoryPage /></ProtectedRoute>} />
+<Route path="/examine-pdf" element={<ProtectedRoute><CitizenCaseAnalysisPage /></ProtectedRoute>} />
 <Route path="/citizen/case-analysis" element={<ProtectedRoute><CitizenCaseAnalysisPage /></ProtectedRoute>} />
 <Route path="/citizen/legal-draft-generator" element={<CitizenRoute><LegalDraftGeneratorPage /></CitizenRoute>} />
 

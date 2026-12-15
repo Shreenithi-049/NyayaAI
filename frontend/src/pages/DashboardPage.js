@@ -4,7 +4,6 @@ import { useAuth } from "../hooks/useAuth";
 import { useMode } from "../context/ModeContext";
 import { useTranslation } from "react-i18next";
 import { getDashboard } from "../services/dashboardService";
-import { getCount } from "../services/documentService";
 import {
   BookOpen, Search, Brain, CheckCircle, Users,
   ArrowRight, LayoutDashboard, MessageCircle, Scale, FileText
@@ -131,7 +130,17 @@ function getFeatureColor(featureId) {
   return colors[featureId] || 'bg-blue-50 text-blue-600';
 }
 
-function LawyerDashboard({ user, documentCount, mode }) {
+function DocumentActions({ citizen = false }) {
+  const { t } = useTranslation();
+  return <div className="flex flex-wrap gap-3 mb-4">
+    <Link className="btn-outline px-4 py-2" to={citizen ? "/citizen/legal-repository" : "/repository"}>
+      {t("lawyer.tools.results.browse")}
+    </Link>
+    <Link className="btn-primary px-4 py-2" to="/examine-pdf">{t("lawyer.tools.results.privatePdf")}</Link>
+  </div>;
+}
+
+function LawyerDashboard({ user, mode }) {
   const { t } = useTranslation();
   const lawyerRole = t("common.roles.lawyer");
   const lawyerActions = [
@@ -169,7 +178,7 @@ function LawyerDashboard({ user, documentCount, mode }) {
       <div>
         <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.overview")}</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard icon={BookOpen} label={t("common.legalDocuments")}  value={documentCount} sub={t("common.repositoryRecords")}   color="bg-blue-50 text-blue-600" />
+          <StatCard icon={BookOpen} label={t("common.legalDocuments")}  value={t("common.hybrid")} sub={t("common.discoverySources")}   color="bg-blue-50 text-blue-600" />
           <StatCard icon={Users}    label={t("common.role")}            value={lawyerRole}        sub={t("common.role")}                color="bg-purple-50 text-purple-600" />
           <StatCard icon={Search}   label={t("common.research")}        value={t("common.active")} sub={t("common.caseSearchEnabled")} color="bg-emerald-50 text-emerald-600" />
           <StatCard icon={Brain}    label={t("common.aiSupport")}       value={t("common.ready")}  sub={t("common.decisionAssistance")} color="bg-amber-50 text-amber-600" />
@@ -177,6 +186,7 @@ function LawyerDashboard({ user, documentCount, mode }) {
       </div>
       <div>
         <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.quickActions")}</h2>
+        <DocumentActions />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {lawyerActions.map((action) => <ActionCard key={action.title} {...action} />)}
         </div>
@@ -190,7 +200,6 @@ export default function DashboardPage() {
   const { mode } = useMode();
   const { t } = useTranslation();
   const [dashboard, setDashboard] = useState(null);
-  const [documentCount, setDocumentCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -199,28 +208,6 @@ export default function DashboardPage() {
       .then((r) => setDashboard(r.data))
       .catch(() => setDashboard({ role, dashboard_name: "Dashboard", features: [] }))
       .finally(() => setLoading(false));
-    let active = true;
-    let pending = false;
-    const updateCount = async () => {
-      if (pending || document.hidden) return;
-      pending = true;
-      try {
-        const response = await getCount();
-        if (active) setDocumentCount(response.data.data);
-      } catch {
-        // Retain the previous successful count while the server is unavailable.
-      } finally {
-        pending = false;
-      }
-    };
-    updateCount();
-    const timer = setInterval(updateCount, 60000);
-    document.addEventListener("visibilitychange", updateCount);
-    return () => {
-      active = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", updateCount);
-    };
   }, []);
 
   if (loading) {
@@ -279,7 +266,7 @@ export default function DashboardPage() {
           : feature;
       });
 
-  if (user?.role === "LAWYER") return <LawyerDashboard user={user} documentCount={documentCount} mode={mode} />;
+  if (user?.role === "LAWYER") return <LawyerDashboard user={user} mode={mode} />;
 
   return (
     <div className="space-y-8">
@@ -320,7 +307,7 @@ export default function DashboardPage() {
       <div>
         <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.overview")}</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard icon={BookOpen} label={t("common.legalDocuments")}  value={documentCount} sub={t("common.repositoryRecords")}    color="bg-blue-50 text-blue-600" />
+          <StatCard icon={BookOpen} label={t("common.legalDocuments")}  value={t("common.hybrid")} sub={t("common.discoverySources")}    color="bg-blue-50 text-blue-600" />
           <StatCard icon={Users}    label={t("common.role")}            value={roleLabel}                                            color="bg-purple-50 text-purple-600" />
           <StatCard icon={Search}   label={t("common.research")}        value={t("common.active")} sub={t("common.caseSearchEnabled")} color="bg-emerald-50 text-emerald-600" />
           <StatCard icon={Brain}    label={t("common.aiSupport")}       value={t("common.ready")}  sub={t("common.decisionAssistance")} color="bg-amber-50 text-amber-600" />
@@ -330,6 +317,7 @@ export default function DashboardPage() {
       {/* Quick actions */}
       <div>
         <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.quickActions")}</h2>
+        {(isCivilian || isJudge) && <DocumentActions citizen={isCivilian} />}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {quickActions.map((feature) => {
             const Icon  = getFeatureIcon(feature.id);

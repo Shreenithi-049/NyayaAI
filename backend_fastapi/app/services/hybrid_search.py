@@ -1,5 +1,6 @@
 """Federated public legal search. Provider snippets never become local judgments."""
 import re
+from app.services.query_intelligence import research_intent, relevant, diversify
 from time import monotonic
 
 from app.models.legal_document import LegalDocument, DocumentCategory
@@ -14,6 +15,9 @@ from app.services.ik_transport import allowance, SourceUnavailable
 
 # Preserve case numbers, party names and qualifiers outside translated expressions.
 TERMS = {
+    "car theft": ("கார் திருட்டு", "कार चोरी", "कार की चोरी"),
+    "vehicle theft": ("வாகன திருட்டு", "वाहन चोरी"),
+    "deepfake": ("deep fake", "deep-fake", "डीपफेक", "டீப்ஃபேக்"),
     "land fraud": ("நில மோசடி","நிலமோசடி","nila mosadi","nilam mosadi","zameen fraud","zameen ki dhokhadhadi","जमीन धोखाधड़ी","जमीन की धोखाधड़ी"),
     "property dispute": ("சொத்து தகராறு","சொத்து பிரச்சனை","sothu prachanai","sothu thagararu","sampatti vivad","zameen ka vivad","संपत्ति विवाद"),
     "domestic violence": ("குடும்ப வன்முறை","kutumba vanmurai","kudumba vanmurai","gharelu hinsa","घरेलू हिंसा"),
@@ -75,28 +79,55 @@ def _matches(row, kind, start, end, court):
     return not (start or end) or bool(year and (start or 1) <= int(year) <= (end or 9999))
 
 
+def sufficient(rows, plan, page, limit):
+    """Require several independent strong matches, or an exact identifier."""
+    if page or not rows:
+        return False
+    if any(r.get("match_kind") in {"citation", "case_number", "caption"}
+           or (r.get("match_kind") == "title" and normalize(r.get("title")) == plan.query)
+           for r in rows):
+        return True
+    terms = words(plan.query) - {"under", "against", "rights"}
+    strong = set()
+    for row in rows:
+        text = words(" ".join(str(row.get(k) or "") for k in ("title", "matched_snippet", "description")))
+        overlap = len(terms & text)
+        sim = row.get("similarity_score") or 0
+        if (row.get("match_kind") == "provision" or sim >= .72
+                or (sim >= .55 and overlap >= min(2, max(1, len(terms))))):
+            strong.add(row.get("external_id") or row.get("id"))
+    return len(strong) >= min(5, limit)
+
+
 def retrieve(db, query, *, source="all", page=0, limit=10, court="", start=None, end=None,
-             kind="all", local_rows=None):
+             kind="all", local_rows=None, accept=None, qualifiers=""):
     q = english_query(query)
     plan = understand(q, court=court, start=start or 0, end=end or 9999, decisions=kind=="judgment")
+    intent = research_intent(plan)
+    provider = intent["provider"]
+    if intent["hints"]:
+        q = provider
+        plan = understand(q, court=court, start=start or 0, end=end or 9999, decisions=kind=="judgment")
     warnings, saved, external = [], [], []
     provider_range, more = None, False
     if source != "live":
         try:
             if local_rows is None:
-                local_rows = local.retrieve(db, q, top_k=50, court=court, start=start or 0,
+                local_rows = local.retrieve(db, (q+" "+intent["hints"]).strip(), top_k=50, court=court, start=start or 0,
                                             end=end or 9999, decisions=kind=="judgment")["results"]
             for row in local_rows:
-                if _matches(row,kind,start,end,court):
+                if _matches(row,kind,start,end,court) and relevant(intent,row):
                     entry = dict(row, origin="local", reader_id=row["id"])
                     legacy = re.fullmatch(r"https://(?:www\.)?indiankanoon\.org/doc/([1-9][0-9]*)/?", row.get("source") or row.get("source_url") or "")
                     if legacy:
                         entry.update(doc_id=legacy[1], external_id=legacy[1], source_url=legacy[0])
-                    saved.append(entry)
+                    if accept is None or accept(entry):
+                        saved.append(entry)
         except (RuntimeError, OSError, MemoryError):
             warnings.append("modelUnavailable")
-    if source != "local" and not plan.ambiguous:
-        filters = []
+    cache_hit = source == "all" and sufficient(saved, plan, page, limit)
+    if source != "local" and not plan.ambiguous and not cache_hit:
+        filters = [qualifiers] if qualifiers else []
         if start:
             filters.append(f"fromdate:01-01-{start}")
         if end:
@@ -118,11 +149,11 @@ def retrieve(db, query, *, source="all", page=0, limit=10, court="", start=None,
             numbers = re.findall(r"\d+",provider_range.replace(",",""))
             more = int(numbers[1]) < int(numbers[2]) if len(numbers)==3 else len(hits)>=10
             candidates = [remote_row(h) for h in hits]
-            candidates = [r for r in candidates if _matches(r,kind,start,end,court)]
+            candidates = [r for r in candidates if _matches(r,kind,start,end,court) and relevant(intent,r)]
             sims = [0.] * len(candidates)
             if candidates:
                 try:
-                    vectors = encoder.embed_batch([q] + [(r["title"]+" "+(r["description"] or ""))[:800] for r in candidates])
+                    vectors = encoder.embed_batch([q] + [(r["title"]+" "+(r["description"] or ""))[:360] for r in candidates])
                     sims = vectors[1:] @ vectors[0]
                 except (ValueError, RuntimeError, MemoryError, OSError):
                     warnings.append("modelUnavailable")
@@ -131,16 +162,21 @@ def retrieve(db, query, *, source="all", page=0, limit=10, court="", start=None,
                 if not match:
                     if plan.citation or plan.provisions or plan.caption or plan.number:
                         continue
-                    if not words(q).intersection(words(row["title"]+" "+(row["description"] or ""))):
+                    terms = words(q) - {"against", "under"}
+                    overlap = terms & words(row["title"]+" "+(row["description"] or ""))
+                    if not overlap or (len(terms) >= 3 and len(overlap) < 2 and sim < .50):
                         continue
                     match = (.25 + max(0,float(sim))*.4, "provider")
                 row.update(retrieval_score=match[0]+.025/(pos+1), match_kind=match[1],
                            similarity=round(float(sim)*100,2), similarity_score=float(sim))
-                external.append(row)
+                if accept is None or accept(row):
+                    external.append(row)
     offset = page*limit
     page_local = saved[offset:offset+limit]
     results = merge_research(page_local, external, limit+len(external))
-    return dict(success=True, query=query, provider_query=q, results=results, page=page,
+    if provider == "motor vehicle":
+        results = diversify(results)
+    return dict(success=True, query=query, topics=intent["topics"], cache_sufficient=cache_hit, provider_query=q, results=results, page=page,
                 provider_range=provider_range, has_next=page<999 and (more or len(saved)>offset+limit),
                 warnings=sorted(set(warnings)), strategy=plan.strategy, issues=list(plan.parts),
                 concepts=evidence_terms(results), status="found" if results else "clarify" if plan.ambiguous
@@ -152,6 +188,7 @@ def evidence_document(db, row):
         return repo.get_official_by_id(db, row["id"])
     return LegalDocument(title=row["title"], case_name=row["title"], court=row["court"],
         source="indian_kanoon", external_id=row["doc_id"], year=row.get("year"), citation=row.get("citation"),
+        judgment_date=row.get("date"), document_type=row.get("display_document_type"),
         document_url=row["source_url"], judgment_text=row.get("description") or "",
         category=DocumentCategory.JUDGMENT)
 

@@ -109,6 +109,14 @@ export default function CitizenCaseAnalysisPage() {
             <p className="text-xs text-gray-400 mt-0.5">{t("citizen.caseAnalysisPage.uploadStepDescription")}</p>
           </div>
           <div
+            role="button" tabIndex={0}
+            aria-label={t("citizen.caseAnalysisPage.clickToBrowse")}
+            onKeyDown={e => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInputRef.current.click();
+              }
+            }}
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={(e) => { e.preventDefault(); setDragging(false); processFile(e.dataTransfer.files[0]); }}

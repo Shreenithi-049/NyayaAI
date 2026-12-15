@@ -187,6 +187,8 @@
     "quickActions": "त्वरित कार्रवाइयाँ",
     "availableFeatures": "उपलब्ध सुविधाएँ",
     "legalDocuments": "कानूनी दस्तावेज़",
+    "hybrid": "संयुक्त खोज",
+    "discoverySources": "स्थानीय और लाइव खोज",
     "repositoryRecords": "संग्रह के अभिलेख",
     "caseSearchEnabled": "मामलों की खोज सक्षम है",
     "decisionAssistance": "निर्णय में सहायता",
@@ -849,6 +851,13 @@
         "allYears": "सभी वर्ष सीमाएँ"
       },
       "results": {
+        "match": "मिलान",
+        "viewJudgment": "निर्णय देखें",
+        "viewExcerpt": "अंश देखें",
+        "examine": "दस्तावेज़ जाँचें",
+        "unavailable": "निर्णय का पाठ स्थानीय रूप से उपलब्ध नहीं है। डैशबोर्ड से निजी PDF की जाँच करें।",
+        "browse": "निर्णय खोजें",
+        "privatePdf": "निजी PDF की जाँच करें",
         "aiLegalSummary": "AI कानूनी सारांश",
         "legalIssue": "कानूनी समस्या",
         "legalPosition": "विधिक स्थिति",

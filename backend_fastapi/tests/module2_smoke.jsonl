@@ -1,0 +1,10 @@
+{"split":"train","group":"fixture0","text":"The claim was filed by Anita in March.","spans":[[23,28,"PERSON"]],"role":"FAC"}
+{"split":"train","group":"fixture1","text":"Dev delivered goods on Monday.","spans":[[0,3,"PERSON"]],"role":"FAC"}
+{"split":"train","group":"fixture2","text":"The tenant Ravi paid rent.","spans":[[11,15,"PERSON"]],"role":"FAC"}
+{"split":"train","group":"fixture3","text":"The appeal of Mira is allowed.","spans":[[14,18,"PERSON"]],"role":"RPC"}
+{"split":"train","group":"fixture4","text":"We dismiss the petition of Ali.","spans":[[27,30,"PERSON"]],"role":"RPC"}
+{"split":"train","group":"fixture5","text":"The claim of Kiran is rejected.","spans":[[13,18,"PERSON"]],"role":"RPC"}
+{"split":"dev","group":"fixture6","text":"Leela sold a house.","spans":[[0,5,"PERSON"]],"role":"FAC"}
+{"split":"dev","group":"fixture7","text":"The appeal filed by John is dismissed.","spans":[[20,24,"PERSON"]],"role":"RPC"}
+{"split":"test","group":"fixture8","text":"Rani purchased the shares.","spans":[[0,4,"PERSON"]],"role":"FAC"}
+{"split":"test","group":"fixture9","text":"We allow the petition of Mohan.","spans":[[25,30,"PERSON"]],"role":"RPC"}

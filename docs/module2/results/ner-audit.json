@@ -1,0 +1,117 @@
+{
+  "repo": "InLegalNER",
+  "revision": "2e32a46e6714424979db8677b39dbc0aa7e308e7",
+  "splits": {
+    "test": {
+      "input": 4501,
+      "examples": 4501,
+      "labels": {
+        "OTHER_PERSON": 1109,
+        "PROVISION": 1220,
+        "STATUTE": 975,
+        "PRECEDENT": 650,
+        "ORG": 914,
+        "WITNESS": 413,
+        "COURT": 1221,
+        "DATE": 1112,
+        "RESPONDENT": 1113,
+        "JUDGE": 590,
+        "GPE": 721,
+        "CASE_NUMBER": 667,
+        "PETITIONER": 862,
+        "LAWYER": 1798
+      },
+      "domains": {
+        "civil": 469,
+        "tax": 877,
+        "motorvehicles": 473,
+        "financial": 478,
+        "criminal": 1004,
+        "land&property": 345,
+        "industrial&labour": 431,
+        "constitution": 424
+      },
+      "sha256": "a8917a82557bacda91f0744bde158b52eaadcb02d3052e0a70ed003ba4737590"
+    },
+    "dev": {
+      "input": 1074,
+      "examples": 1065,
+      "duplicate_or_blank": 9,
+      "labels": {
+        "STATUTE": 217,
+        "PRECEDENT": 175,
+        "JUDGE": 172,
+        "GPE": 182,
+        "OTHER_PERSON": 275,
+        "DATE": 220,
+        "PROVISION": 255,
+        "CASE_NUMBER": 120,
+        "COURT": 293,
+        "ORG": 159,
+        "PETITIONER": 211,
+        "WITNESS": 58,
+        "RESPONDENT": 315,
+        "LAWYER": 589
+      },
+      "domains": {
+        "criminal": 217,
+        "financial": 118,
+        "tax": 193,
+        "constitution": 114,
+        "industrial&labour": 105,
+        "civil": 115,
+        "land&property": 88,
+        "motorvehicles": 124
+      },
+      "sha256": "10df6cfd58957db6273efbf056f773badd72c82c69f1975b121a987b3007f48f"
+    },
+    "train": {
+      "input": 10995,
+      "examples": 10991,
+      "duplicate_or_blank": 4,
+      "labels": {
+        "ORG": 1440,
+        "OTHER_PERSON": 2653,
+        "WITNESS": 881,
+        "GPE": 1398,
+        "STATUTE": 1804,
+        "DATE": 1885,
+        "PROVISION": 2383,
+        "COURT": 2365,
+        "PRECEDENT": 1351,
+        "CASE_NUMBER": 1040,
+        "PETITIONER": 3066,
+        "JUDGE": 2321,
+        "RESPONDENT": 3858,
+        "LAWYER": 3501
+      },
+      "domains": {
+        "tax": 2465,
+        "criminal": 2524,
+        "financial": 369,
+        "civil": 1291,
+        "motorvehicles": 1390,
+        "constitution": 1293,
+        "industrial&labour": 1250,
+        "land&property": 353,
+        "madras high court": 8,
+        "delhi high court": 5,
+        "bombay high court": 6,
+        "rajasthan high court": 1,
+        "rajasthan high court - jodhpur": 8,
+        "kerala high court": 10,
+        "madhya pradesh high court": 4,
+        "karnataka high court": 2,
+        "patna high court - orders": 5,
+        "chattisgarh high court": 2,
+        "sikkim high court": 2,
+        "gauhati high court": 2,
+        "uttarakhand high court": 2,
+        "jammu & kashmir high court": 1,
+        "high court of meghalaya": 2
+      },
+      "sha256": "8cf1ba0d066580952c5d2ea69ae94a2090db01ee2b7d2eab6b09c3147d794e7b"
+    }
+  },
+  "version": "88330a58ccaf412610e8916b2fc0d30b3e40707cd37f3b2a94c345b5109c0634"
+}

@@ -46,8 +46,13 @@ def read_document(
     external = key.startswith("ik-") and key[3:].isdigit()
     if external:
         from app.services.hybrid_search import full_document, SourceUnavailable
+        from app.repositories.document_repository import get_by_external_id
+        stored = get_by_external_id(db, key[3:]) if isinstance(db, Session) else None
+        if stored and stored.judgment_text and _can_read(stored, user):
+            doc, external = stored, False
         try:
-            doc = full_document(key[3:])
+            if external:
+                doc = full_document(key[3:])
         except SourceUnavailable as error:
             raise HTTPException(503, str(error)) from None
     else:
@@ -71,6 +76,9 @@ def read_document(
         "court": doc.court,
         "citation": doc.citation,
         "year": doc.year,
+        "date": doc.judgment_date,
+        "provider": "indian_kanoon" if external or doc.source == "indian_kanoon" else None,
+        "category": doc.category.value if doc.category else "JUDGMENT",
         "source_url": doc.document_url,
         "text": text,
         "reference_terms": reference_terms(text),

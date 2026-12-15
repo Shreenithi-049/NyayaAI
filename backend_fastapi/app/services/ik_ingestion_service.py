@@ -26,6 +26,8 @@ def save_metadata(db, tid, metadata, hit=None, *, pdf=False):
         state, doc = Repository.publish(db, tid, {}, body)
         if state in ("inserted", "updated"):
             doc.summary = generate_summary(doc.judgment_text)
+            if metadata.get("judges") and not doc.judges:
+                doc.judges = metadata["judges"]
         if pdf and not doc.pdf_path:
             revision = document_repository.content_hash(doc.judgment_text)[:16]
             path = generate_pdf_from_text(doc.title, doc.judgment_text, f"{doc.external_id}_{revision}")

@@ -29,6 +29,7 @@ from app.api import (
     transliteration,
     translation,
     document_reader,
+    module2,
 )
 
 from app.services.background_processor import background_processor
@@ -164,6 +165,7 @@ app.include_router(
 app.include_router(citizen_chat.router, prefix=API_PREFIX)
 app.include_router(translation.router, prefix=API_PREFIX)
 app.include_router(document_reader.router, prefix=API_PREFIX)
+app.include_router(module2.router, prefix=API_PREFIX)
 
 app.include_router(
     research.router,
