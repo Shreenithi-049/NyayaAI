@@ -1,9 +1,11 @@
 {
   "hybrid": {
+    "openCourt": "Open court judgments",
+    "includeArchive": "Include all judgments",
     "source": "All sources",
     "kind": "All document types",
     "local": "Local index",
-    "live": "Indian Kanoon · online",
+    "live": "Live Legal Search",
     "judgment": "Judgments",
     "act": "Acts",
     "statutory_provision": "Sections and articles",
@@ -13,13 +15,13 @@
     "end": "To year",
     "previous": "Previous",
     "next": "Next",
-    "scope": "Repository totals count local records only. Online results depend on provider access. Opening a result may use API credits."
+    "scope": "Search covers local documents and live research. Opening a live result may use API credits."
   },
   "repoStats": {
     "sources": "By source",
-    "dattam_supreme": "Dattam Labs · Supreme Court",
-    "dattam_high": "Dattam Labs · High Courts",
-    "indian_kanoon": "Indian Kanoon",
+    "dattam_supreme": "Supreme Court records",
+    "dattam_high": "High Court records",
+    "indian_kanoon": "Legal research archive",
     "publicPdf": "Extracted text · Original PDF",
     "title": "Repository statistics",
     "indexed": "Indexed",
@@ -73,6 +75,9 @@
     }
   },
   "documentReader": {
+    "sourceInfo": "Source and licence",
+    "findText": "Find in document",
+    "jump": "Jump to section",
     "heading": "Document reader",
     "open": "Read document",
     "original": "Original",
@@ -104,7 +109,7 @@
   },
   "legalSearchOutput": {
     "liveDisabled": "Live search is disabled. Only local search is available.",
-    "budgetReached": "The approved Indian Kanoon allowance has been reached.",
+    "budgetReached": "The approved live search allowance has been reached.",
     "courtRecords": "Related court records",
     "identityLimit": "The court lists these names for individual cases. Identity and registration are unverified. These are not lawyer recommendations.",
     "recordNames": "Names listed by the court",
@@ -357,7 +362,7 @@
   },
   "citizen": {
     "askQuestion": "Ask Question",
-    "askQuestionDesc": "Chat with AI about your legal doubts",
+    "askQuestionDesc": "Ask about everyday topics, legal research or NyayaAI.",
     "legalResearch": "Legal Research",
     "legalResearchDesc": "Search cases, acts and judgments",
     "legalRepository": "Legal Repository",
@@ -442,6 +447,11 @@
       "emptyDescription": "No documents in this category yet."
     },
     "questionPage": {
+      "local": "Document questions use available passages. General chat uses an external model. Keep sensitive details out of general questions.",
+      "copyFailed": "Select text to copy",
+      "copied": "Copied",
+      "copy": "Copy",
+      "reset": "New conversation / Clear",
       "chatQuota": "The chat provider’s API quota is exhausted. Ask the administrator to check API billing and usage limits.",
       "chatResponseLanguage": "Answer language",
       "chatAutoLanguage": "Automatic",
@@ -450,11 +460,11 @@
       "chatunavailable": "The assistant is temporarily unavailable.",
       "chatBusy": "The assistant has reached a request limit. Wait a moment and try again.",
       "chatRetry": "Retry",
-      "eyebrow": "AI Legal Assistant",
+      "eyebrow": "Conversation",
       "title": "Ask Your Legal Question",
-      "description": "Get citizen-friendly answers backed by Indian legal documents",
+      "description": "Ask about everyday topics, legal research or NyayaAI.",
       "disclaimer": "This information is for general legal awareness and not a substitute for professional legal advice.",
-      "initialMessage": "Hello! I am your AI legal assistant. Ask me any legal question and I will search the Indian legal database to provide relevant information, applicable laws, and court judgments.\n\nFor example:\n• \"What are my rights after arrest?\"\n• \"How do I file a consumer complaint?\"\n• \"What is Article 21 of the Constitution?\"",
+      "initialMessage": "Hello! What would you like help with today?",
       "noResultsAnswer": "I searched the Indian legal database for \"{{query}}\" but could not find directly matching documents. Please try rephrasing your question or consult a legal professional for guidance.",
       "foundAnswerIntro": "Based on the Indian legal database, here is what I found regarding \"{{query}}\":",
       "mostRelevantDocument": "The most relevant document is \"{{title}}\"",
@@ -464,7 +474,7 @@
       "documentsFound": "{{count}} relevant legal documents were found. The sources below contain applicable acts, sections, and court judgments.",
       "situationAdvice": "For your specific situation, please consult a qualified legal professional who can provide advice tailored to your circumstances.",
       "relevantSources": "Relevant Sources",
-      "placeholder": "Ask your legal question... (Enter to send)",
+      "placeholder": "Ask a question…",
       "send": "Send question"
     },
     "caseAnalysisPage": {
@@ -731,7 +741,7 @@
   },
   "lawyer": {
     "advancedResearch": "Advanced Research",
-    "advancedResearchDesc": "AI-powered legal research using Indian Kanoon judgments, acts and precedents.",
+    "advancedResearchDesc": "Research judgments, legislation and precedents.",
     "argumentResearch": "Argument Research",
     "argumentResearchDesc": "Generate arguments, supporting authorities and counter arguments.",
     "citationFinder": "Citation Finder",
@@ -774,7 +784,7 @@
       "findSimilarCases": "Find Similar Cases",
       "runAnalysis": "Run analysis",
       "yourLegalQuery": "Your legal query",
-      "searchingMessage": "Searching Indian Kanoon, comparing facts, and extracting source-grounded outcomes…",
+      "searchingMessage": "Searching legal sources and comparing relevant facts…",
       "sourceLabel": "Source",
       "courtUnavailable": "Court unavailable",
       "yearUnavailable": "Year unavailable",
@@ -1257,7 +1267,6 @@
       "added": "Added to Repository",
       "addSuccess": "Case added successfully to Legal Repository.",
       "addFailed": "Failed to add case to repository.",
-      "viewOnIndianKanoon": "View on Indian Kanoon",
       "actsSectionsMentioned": "Acts and Sections Mentioned",
       "factsOfCase": "Facts of the Case",
       "legalIssuesInvolved": "Legal Issues Involved",

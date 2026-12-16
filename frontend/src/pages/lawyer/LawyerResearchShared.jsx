@@ -1,4 +1,5 @@
-import KanoonAttribution from "../../components/KanoonAttribution";
+import { caseReaderId } from "../../utils/documentReader";
+import KanoonAttribution, { containsProviderData } from "../../components/KanoonAttribution";
 import { Link } from "react-router-dom";
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,9 +23,9 @@ const CASE_TYPE_KEYS = {
   Other: "other",
 };
 
-const Source = ({ source, t }) => source && (
+const Source = ({ source, t, link = true }) => source && (
   <p className="mt-3 text-xs text-navy-500">
-    {t("lawyer.tools.sourceLabel")}: {source.display_title || source.case_name} · {source.display_court || source.court || t("lawyer.tools.courtUnavailable")} · {source.year || t("lawyer.tools.yearUnavailable")}{source.paragraph_number ? ` · ¶${source.paragraph_number}` : ""}{source.indian_kanoon_id ? <a className="underline" href={`/research/case/${source.indian_kanoon_id}`}> · Indian Kanoon {source.indian_kanoon_id}</a> : ""}
+    {t("lawyer.tools.sourceLabel")}: {source.display_title || source.case_name} · {source.display_court || source.court || t("lawyer.tools.courtUnavailable")} · {source.year || t("lawyer.tools.yearUnavailable")}{source.paragraph_number ? ` · ¶${source.paragraph_number}` : ""}{link && caseReaderId(source.indian_kanoon_id) ? <a className="underline" href={`/documents/${caseReaderId(source.indian_kanoon_id)}/read`}> · {t("documentReader.open")}</a> : ""}
   </p>
 );
 
@@ -144,6 +145,7 @@ function LocalizedResults({ type, result, t }) {
     !!result.relevant_judgments?.some(item => item.origin === "live"));
   return <>
     <OutputLanguageControl output={localizedOutput} />
+    {containsProviderData(result) && <KanoonAttribution />}
     <Results type={type} result={localizedOutput.data} t={t} />
   </>;
 }
@@ -318,7 +320,7 @@ function SimilarityCard({ item, t }) {
 }
 
 function SimilaritySource({ item, t }) {
-  return <p className="mt-3 text-xs text-navy-500">{t("lawyer.tools.sourceLabel")}: {item.display_title || item.case_name} · {item.display_court || item.court || t("lawyer.tools.courtUnavailable")} · {item.year || t("lawyer.tools.yearUnavailable")}{item.indian_kanoon_id ? ` · Indian Kanoon ${item.indian_kanoon_id}` : ""}</p>;
+  return <p className="mt-3 text-xs text-navy-500">{t("lawyer.tools.sourceLabel")}: {item.display_title || item.case_name} · {item.display_court || item.court || t("lawyer.tools.courtUnavailable")} · {item.year || t("lawyer.tools.yearUnavailable")}{caseReaderId(item.indian_kanoon_id) ? <Link className="underline" to={`/documents/${caseReaderId(item.indian_kanoon_id)}/read`}> · {t("documentReader.open")}</Link> : ""}</p>;
 }
 
 function CitationBuilder({ form, setForm, t }) {
@@ -469,7 +471,6 @@ function AdvancedResults({ result, t }) {
   const r = (key) => t(`lawyer.tools.results.${key}`);
   return (
     <div className="space-y-5">
-      {result.relevant_judgments?.some(item => item.source_citation?.indian_kanoon_id) && <KanoonAttribution />}
       <RetrievalNotice result={result} t={t} />
       <Panel title={r("aiLegalSummary")} t={t}>
         <p><b>{r("legalIssue")}:</b> {summary.legal_issue}</p>
@@ -487,7 +488,7 @@ function AdvancedResults({ result, t }) {
           {item.legal_principle && <p className="mt-3 text-sm"><b>{r("legalPrinciple")}:</b> {item.legal_principle}</p>}
           <p className="mt-2 text-sm"><b>{r("whyRelevant")}:</b> {item.why_relevant || item.why_this_result?.join(" · ")}</p>
           <p className="mt-2 text-sm text-gray-700 whitespace-pre-line"><b>{r("importantParagraph")}:</b> {item.important_paragraph.number ? "¶" + item.important_paragraph.number + ": " : ""}{item.important_paragraph.text}</p>
-          <Source source={item.source_citation} t={t} />
+          <Source source={item.source_citation} t={t} link={false} />
           {item.origin === "local" && Number.isSafeInteger(item.reader_id) && item.reader_id > 0 ? (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link className="btn-outline px-4 py-2" to={`/documents/${item.reader_id}/read`}>
@@ -501,7 +502,7 @@ function AdvancedResults({ result, t }) {
             <div className="mt-4 flex flex-wrap gap-3">
             <Link className="btn-outline px-4 py-2"
                   to={`/documents/ik-${item.source_citation.indian_kanoon_id}/read`}>
-              {r("viewJudgment")} · Indian Kanoon
+              {r("viewJudgment")}
             </Link>
             <Link className="btn-primary px-4 py-2" to={`/documents/ik-${item.source_citation.indian_kanoon_id}/read?examine=1`}>
               {r("examine")}

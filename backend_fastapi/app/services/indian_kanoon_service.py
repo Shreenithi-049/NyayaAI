@@ -6,7 +6,7 @@ Docs: https://api.indiankanoon.org/documentation/
 
 import re
 import base64
-import html
+from app.services.legal_plaintext import plain
 from app.services.ik_transport import request, SourceUnavailable
 
 
@@ -33,10 +33,10 @@ def search_judgments(query, page_num=0, *, report_failure=False):
             if not re.fullmatch("[1-9][0-9]*",tid):
                 continue
             published = str(doc.get("publishdate") or "")
-            results.append(dict(title=html.unescape(_strip_html(doc.get("title") or "")),
+            results.append(dict(title=_strip_html(doc.get("title") or ""),
                 court=doc.get("docsource") or "", date=published, year=_extract_year(published),
                 citation=_citation(doc), doc_id=tid, document_url=f"https://indiankanoon.org/doc/{tid}/",
-                snippet=html.unescape(_strip_html(doc.get("headline") or "")), docsize=doc.get("docsize"),
+                snippet=_strip_html(doc.get("headline") or ""), docsize=doc.get("docsize"),
                 provider_range=data.get("found")))
         if docs and not results:
             raise SourceUnavailable("sourceUnavailable")
@@ -57,7 +57,7 @@ def fetch_document_metadata(doc_id, *, report_failure=False):
             raise SourceUnavailable("sourceUnavailable")
         text = _clean_judgment_html(data["doc"])
         published = str(data.get("publishdate") or "")
-        return dict(doc_id=tid, title=html.unescape(_strip_html(data.get("title") or "")),
+        return dict(doc_id=tid, title=_strip_html(data.get("title") or ""),
                     court=data.get("docsource") or "", date=published, year=_extract_year(published),
                     citation=_citation(data), judges=_extract_bench_from_text(text),
                     author=_extract_author_from_text(text), judgment_text=text, tags="",
@@ -83,42 +83,13 @@ def fetch_document_pdf_bytes(doc_id):
         return None
 
 
-def _strip_html(html: str) -> str:
-    """Remove all HTML tags."""
-    return re.sub(r"<[^>]+>", "", html or "").strip()
+def _strip_html(value: str) -> str:
+    return plain(value or "", inline=True)
 
 
-def _clean_judgment_html(html: str) -> str:
-    """
-    Convert IK judgment HTML to clean readable plain text.
-    Preserves paragraph breaks and removes navigation/header noise.
-    """
-    if not html:
-        return ""
+def _clean_judgment_html(value: str) -> str:
+    return plain(value or "")
 
-    # Replace block elements with newlines before stripping
-    text = re.sub(r"<br\s*/?>", "\n", html, flags=re.IGNORECASE)
-    text = re.sub(r"</p>|</div>|</li>|</tr>", "\n", text, flags=re.IGNORECASE)
-    text = re.sub(r"<[^>]+>", "", text)
-
-    # Decode common HTML entities
-    text = (text
-            .replace("&nbsp;", " ")
-            .replace("&amp;", "&")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-            .replace("&quot;", '"')
-            .replace("&#39;", "'"))
-
-    # Collapse excessive blank lines
-    text = re.sub(r"\n{4,}", "\n\n\n", text)
-    # Collapse excessive spaces
-    text = re.sub(r"[ \t]{3,}", "  ", text)
-
-    return text.strip()
-
-
-# ── Metadata helpers ──────────────────────────────────────────────────────────
 
 def _extract_year(date_str: str) -> int | None:
     if not date_str:

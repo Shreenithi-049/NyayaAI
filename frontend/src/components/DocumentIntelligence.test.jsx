@@ -4,6 +4,18 @@ import api from "../api/axios";
 
 jest.mock("../api/axios", () => ({ post: jest.fn() }));
 
+test("citizens can inspect procedural history and see when a role used translation", async () => {
+  api.post.mockResolvedValueOnce({ data: {
+    mode: "hybrid", role: "CIVILIAN", sections: { history: ["S0"] },
+    sources: { S0: { text: "निर्णय", start: 0, end: 6, predicted_role: "RLC", role_from_translation: true } },
+    parties: {}, evidence: [], entities: [],
+  } });
+  render(<DocumentIntelligence id={7} language="en" />);
+  fireEvent.click(screen.getByText("Examine document"));
+  expect(await screen.findByText(/Procedural history/)).toBeTruthy();
+  expect(screen.getByText(/Model prediction from English translation/)).toBeTruthy();
+});
+
 test.each([
   ["CIVILIAN", "en", "Examine document", "The appeal is dismissed."],
   ["LAWYER", "ta", "ஆவணத்தை ஆய்வு செய்", "மேல்முறையீடு தள்ளுபடி செய்யப்படுகிறது."],

@@ -36,6 +36,8 @@ class ChatSource(BaseModel):
     citation: str | None
     url: str | None
     excerpt: str
+    reader_id: str | None = None
+    quotes: list[str] = Field(default_factory=list)
 
 
 class ChatParagraph(BaseModel):
@@ -47,4 +49,6 @@ class CitizenChatResponse(BaseModel):
     language: Language
     status: Literal["general", "clarification", "supported", "limited", "unavailable"]
     paragraphs: list[ChatParagraph]
+    links: dict[str, str] = Field(default_factory=dict)
+    suggestions: list[str] = Field(default_factory=list)
     sources: list[ChatSource] = Field(default_factory=list)

@@ -38,9 +38,19 @@ def citizen_chat(
     db: Session = Depends(get_db),
     user: User = Depends(_require_citizen),
 ) -> CitizenChatResponse:
+    return _respond(request, db, user)
+
+
+@router.post("/assistant", response_model=CitizenChatResponse)
+def assistant(request: CitizenChatRequest, db: Session = Depends(get_db),
+              user: User = Depends(require_role(Role.CIVILIAN, Role.LAWYER, Role.JUDGE))):
+    return _respond(request, db, user)
+
+
+def _respond(request, db, user):
     _check_rate_limit(user.id)
     try:
-        return answer_turn(db, request)
+        return answer_turn(db, request, user.role.value)
     except ChatModelQuotaExceeded:
         raise HTTPException(status_code=429, detail="Chat provider API quota is exhausted.") from None
     except ChatModelThrottled:

@@ -66,7 +66,7 @@ def models(version):
 
 
 def passages(text):
-    for match in re.finditer(r"\S.*?(?=(?<!\bEx\.)(?<!\bNo\.)(?<!\bRs\.)(?<=[.!?।])\s+|(?<=:)[ \t]+(?-i:ORDER)\b|\n|$)", text, re.I):
+    for match in re.finditer(r"\S.*?(?=(?<!\bEx\.)(?<!\bNo\.)(?<!\bRs\.)(?<!\bv\.)(?<!\bvs\.)(?<!\bMr\.)(?<!\bDr\.)(?<=[.!?।])\s+|(?<=:)[ \t]+(?-i:ORDER)\b|\n|$)", text, re.I):
         for start in range(match.start(), match.end(), 900):
             yield start, text[start:min(start+900,match.end())]
 
@@ -79,8 +79,10 @@ def analyze(text, kind, language="en", pivot=None, predictor=None, deadline=None
     markers = [(m.start(),m[1]) for m in re.finditer(r"(?m)^---\s*Page\s+(\d+)\s*---\s*$", text)]
     predictions = {}
     if predictor:
-        inputs = [(start,line) for start,line in passages(text)
-                  if not pivot or pivot.get(f"S{start}",line)==line]
+        # A translated sentence keeps its source ID, but not its character offsets.
+        inputs = [(start, (pivot or {}).get(f"S{start}", line))
+                  for start, line in passages(text)
+                  if judicial or not pivot or pivot.get(f"S{start}", line) == line]
         if inputs:
             predictions = predictor(inputs,judicial=judicial,deadline=deadline)
     for start, original in passages(text):
@@ -93,7 +95,7 @@ def analyze(text, kind, language="en", pivot=None, predictor=None, deadline=None
             refs[sid]["page_marker"] = markers[marker][1]
         line = pivot.get(sid, original) if pivot else original
         def add(section):
-            if sid not in sections[section]:
+            if not sections[section] or sections[section][-1] != sid:
                 sections[section].append(sid)
         for label, regex in ENTITIES.items():
             for m in re.finditer(regex, original, re.I):
@@ -103,8 +105,14 @@ def analyze(text, kind, language="en", pivot=None, predictor=None, deadline=None
                 if label in ("provision","statute"):
                     add("provisions")
         if start in predictions:
-            for ent in predictions[start]["entities"]:
+            if line != original:
+                refs[sid]["role_from_translation"] = True
+            for ent in predictions[start]["entities"] if line == original else ():
                 a,b = ent["start"],ent["end"]
+                if ent["entity_group"] in ("PROVISION", "STATUTE"):
+                    add("provisions")
+                if judicial and ent["entity_group"] == "PRECEDENT":
+                    add("precedents")
                 matched = next((e for e in reversed(entities[-50:]) if e["start"]==start+a
                                 and e["end"]==start+b and e["type"].upper()==ent["entity_group"]),None)
                 if matched:
@@ -137,6 +145,8 @@ def analyze(text, kind, language="en", pivot=None, predictor=None, deadline=None
         court = judicial and not argument and re.match(r"^(?:we|the court|this court|i)\b", lower)
         hypothetical = re.search(r"\b(if|may|might|would|should|could|unless|whether)\b",lower)
         if judicial and not argument:
+            if re.match(r"^(?:\d+[.)]\s*)?(?:the )?(?:cases?|appeals?|petitions?) (?:is|are) remitted to\b", lower):
+                add("decision")
             if re.match(r"^(?:facts?|background)\b", lower):
                 add("facts")
             if re.search(r"\b(?:appealed against|trial court|lower court)\b",lower):

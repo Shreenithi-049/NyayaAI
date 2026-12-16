@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from types import SimpleNamespace
 
 from fastapi import FastAPI
@@ -15,6 +16,55 @@ from app.models.user import Role
 
 
 class DocumentReaderTests(unittest.TestCase):
+    def test_legacy_fallback_validates_identity_and_never_imports(self):
+        from app.services import hybrid_search as hybrid
+        engine = create_engine("sqlite://")
+        LegalDocument.__table__.create(engine)
+        LegalEntity.__table__.create(engine)
+        with Session(engine) as db:
+            row = LegalDocument(title="<b>Example</b> v Respondent", source_file="ik_21.json",
+                                file_type="API", file_path="", category=DocumentCategory.JUDGMENT,
+                                source="https://indiankanoon.org/doc/21/", description="Short excerpt")
+            db.add(row)
+            db.commit()
+            user = SimpleNamespace(role=Role.LAWYER, email="lawyer@example.test")
+            payload = {"tid": 21, "title": "Example v Respondent", "doc":
+                       "<p>First &amp; second</p><script>bad()</script><p>Closing order</p>"}
+            with patch.object(hybrid.ik, "request", return_value=payload) as request:
+                result = document_reader.read_document(str(row.id), db, user)
+                request.assert_called_once_with("doc/21/")
+                self.assertEqual(result["text"], "First & second\n\nClosing order")
+                self.assertEqual(result["text_kind"], "document")
+                self.assertTrue(result["generated_pdf"])
+                self.assertIsNone(row.judgment_text)
+                self.assertFalse(db.dirty)
+                from app.api.research import download_case_pdf
+                response = download_case_pdf("21", db, user)
+                self.assertTrue(response.body.startswith(b"%PDF"))
+                self.assertEqual(response.headers["Cache-Control"], "no-store")
+                self.assertIsNone(row.pdf_path)
+            for invalid in [dict(payload, tid=22), dict(payload, title="Unrelated case"),
+                            dict(payload, doc="Short excerpt"), dict(payload, doc="")]:
+                with patch.object(hybrid.ik, "request", return_value=invalid):
+                    fallback = document_reader.read_document(str(row.id), db, user)
+                    self.assertEqual(fallback["text_kind"], "excerpt")
+                    self.assertEqual(fallback["title"], "Example v Respondent")
+                    self.assertEqual(fallback["warning"], "sourceUnavailable")
+            with patch.object(hybrid.ik, "request", side_effect=hybrid.SourceUnavailable("budgetReached")):
+                self.assertEqual(document_reader.read_document(str(row.id), db, user)["warning"], "budgetReached")
+            row.judgment_text = "Complete body."
+            db.commit()
+            with patch.object(hybrid, "full_document") as fetch:
+                self.assertEqual(document_reader.read_document("ik-21", db, user)["text"], "Complete body.")
+                fetch.assert_not_called()
+
+    def test_encoded_highlights_and_comparison_signs(self):
+        from app.services.legal_plaintext import plain
+        self.assertEqual(plain("&lt;b&gt;A&lt;/b&gt; &amp; B &#167; 2"), "A & B § 2")
+        malformed = "&lt;BLOCKQUOTE Provided that the following words survive.\n<p>Later order.</p>"
+        self.assertIn("Provided that the following words survive.", plain(malformed))
+        self.assertEqual(plain("2 < 4 and 6 > 5"), "2 < 4 and 6 > 5")
+
     def test_reader_requires_owner_for_private_text_and_retains_references(self):
         engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
         LegalDocument.__table__.create(engine)

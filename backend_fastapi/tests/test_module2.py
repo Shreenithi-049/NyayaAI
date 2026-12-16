@@ -16,6 +16,21 @@ TEXT = ("Issue 1: Whether payment was made?\n"
 
 
 class Tests(unittest.TestCase):
+    def test_private_indic_review_reuses_english_translation(self):
+        from unittest.mock import patch
+        from app.api.module2 import PrivateRequest, Response, private_review
+        user = SimpleNamespace(id=1, role=Role.CIVILIAN)
+        for text in ("निर्णय\nअपील खारिज की जाती है।", "தீர்ப்பு\nமேல்முறையீடு தள்ளுபடி செய்யப்படுகிறது."):
+            request = PrivateRequest(text=text, category="JUDGMENT")
+            with patch("app.api.module2.translate_document", return_value=["Judgment", "The appeal is dismissed."]) as translate, \
+                    patch("app.api.module2.engine.models", return_value=None):
+                result = private_review(request, Response(), user)
+            translate.assert_called_once()
+            self.assertEqual(result["kind"], "judgment")
+            row = result["sources"][result["sections"]["decision"][0]]
+            self.assertEqual(row["display"], row["pivot"])
+            self.assertEqual(row["text"], text.splitlines()[1])
+
     def test_pdf_reader_boundary(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
@@ -118,6 +133,12 @@ class Tests(unittest.TestCase):
             get = db.get
             db.get = lambda cls,key,**kw:doc if cls==LegalDocument else get(cls,key,**kw)
             assert status(2,db,user)["status"]=="uncached"
+            from unittest.mock import Mock, patch
+            with patch("app.api.module2.engine.models", return_value=Mock(side_effect=TimeoutError)):
+                fallback = examine(2,Request(),db,user)
+                self.assertEqual(fallback["mode"], "rules")
+                self.assertTrue(fallback["sections"]["decision"])
+                self.assertEqual(status(2,db,user)["status"], "uncached")
             assert examine(2,Request(),db,user)["evidence"]
             assert status(2,db,user)["status"]=="ready"
             assert examine(2,Request(question="receipt"),db,user)["matches"]

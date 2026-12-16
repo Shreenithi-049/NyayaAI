@@ -1,5 +1,6 @@
+import KanoonAttribution, { hasProviderData } from "../../components/KanoonAttribution";
 import RepositoryStats from "../../components/RepositoryStats";
-import OpenCourtSource from "../../components/OpenCourtSource";
+import OpenCourtSource, { openCourt } from "../../components/OpenCourtSource";
 import RepositorySearch from "../../components/RepositorySearch";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,9 +13,10 @@ import {
   Building2, Tag, AlertCircle, FolderOpen, Hash
 } from "lucide-react";
 
-const CATEGORIES = ["ALL", "ACT", "LANDMARK_CASE", "JUDGMENT"];
+const CATEGORIES = ["OPEN", "ALL", "ACT", "LANDMARK_CASE", "JUDGMENT"];
 
 const CATEGORY_META = {
+  OPEN:          { icon: Gavel },
   ALL:           { labelKey: "allDocuments", icon: BookOpen, color: "text-navy-600",   bg: "bg-navy-50"   },
   ACT:           { labelKey: "acts", icon: FileText, color: "text-blue-600",   bg: "bg-blue-50"   },
   LANDMARK_CASE: { labelKey: "landmarkCases", icon: Scale,    color: "text-purple-600", bg: "bg-purple-50" },
@@ -90,7 +92,7 @@ export default function CitizenLegalRepositoryPage() {
   const { t } = useTranslation();
   const [matches, setMatches] = useState(null);
   const [documents, setDocuments] = useState([]);
-  const [activeTab, setActiveTab] = useState("ALL");
+  const [activeTab, setActiveTab] = useState("OPEN");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -103,8 +105,9 @@ export default function CitizenLegalRepositoryPage() {
 
   const byId = new Map(documents.map(doc => [doc.id, doc]));
   const listed = matches ? matches.map(id => byId.get(id)).filter(Boolean) : documents;
-  const filtered = activeTab === "ALL" ? listed : listed.filter((d) => d.category === activeTab);
-  const countFor = (cat) => cat === "ALL" ? listed.length : listed.filter((d) => d.category === cat).length;
+  const open = listed.filter(doc => openCourt(doc) && !hasProviderData(doc));
+  const categoryRows = cat => cat === "OPEN" ? open : cat === "ALL" ? listed : listed.filter(doc => doc.category === cat);
+  const filtered = categoryRows(activeTab);
 
   return (
     <div className="space-y-6">
@@ -117,7 +120,7 @@ export default function CitizenLegalRepositoryPage() {
           </div>
           <h1 className="text-3xl font-normal text-white">{t("citizen.repositoryPage.title")}</h1>
           <p className="text-navy-200 text-sm mt-1">
-            {loading ? t("citizen.repositoryPage.loading") : t("citizen.repositoryPage.documentCount", { count: documents.length })}
+            {loading ? t("citizen.repositoryPage.loading") : t("hybrid.scope")}
           </p>
         </div>
       </div>
@@ -125,7 +128,7 @@ export default function CitizenLegalRepositoryPage() {
       <RepositoryStats />
       <RepositorySearch onResults={setMatches} />
       <div className="flex flex-wrap gap-2 border-b border-[#ded9ce] pb-5">
-        {CATEGORIES.map((cat) => {
+        {CATEGORIES.filter(cat => cat !== "OPEN" || matches === null).map((cat) => {
           const meta = CATEGORY_META[cat];
           const Icon = meta.icon;
           const active = activeTab === cat;
@@ -140,9 +143,9 @@ export default function CitizenLegalRepositoryPage() {
               }`}
             >
               <Icon size={14} />
-              {t(`citizen.repositoryPage.${meta.labelKey}`)}
+              {t(cat === "OPEN" ? "hybrid.openCourt" : `citizen.repositoryPage.${meta.labelKey}`)}
               <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${active ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"}`}>
-                {countFor(cat)}
+                {categoryRows(cat).length}
               </span>
             </button>
           );
@@ -171,6 +174,7 @@ export default function CitizenLegalRepositoryPage() {
         </div>
       )}
 
+      {!loading && matches === null && filtered.some(hasProviderData) && <KanoonAttribution />}
       {!loading && matches === null && filtered.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((doc) => <DocumentCard key={doc.id} doc={doc} t={t} />)}

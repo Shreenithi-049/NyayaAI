@@ -1,4 +1,4 @@
-import KanoonAttribution from "../components/KanoonAttribution";
+import KanoonAttribution, { hasProviderData } from "../components/KanoonAttribution";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -32,7 +32,7 @@ function ResultCard({ caseItem, display, onOpen, t }) {
   const summary = display.summary || (caseItem.summary !== (caseItem.description || caseItem.matched_snippet) ? caseItem.summary : null);
   const strength = caseItem.decision_support?.precedent_strength?.toUpperCase();
   const cfg = STRENGTH_CONFIG[strength] || STRENGTH_CONFIG.MEDIUM;
-  const docId = caseItem.doc_id || caseItem.external_id;
+  const docId = caseItem.reader_id || caseItem.doc_id || caseItem.external_id;
 
   return (
     <div className="card p-6 space-y-4">
@@ -282,7 +282,7 @@ export default function ResearchPage() {
       )}
 
       {/* Results count */}
-      {results?.some(row => row.origin === "live" || row.external_id) && <KanoonAttribution />}
+      {results?.some(hasProviderData) && <KanoonAttribution />}
       {!loading && searched && results.length > 0 && (
         <p className="text-sm text-gray-500 font-medium">
           {t("research.page.resultCount", { count: results.length, query: submittedQuery })}
@@ -308,7 +308,7 @@ export default function ResearchPage() {
             </button>
           )}
           {results.map((caseItem, i) => (
-            <ResultCard key={caseItem.doc_id || caseItem.id || i} caseItem={caseItem} display={rows[i]} onOpen={handleOpen} t={t} />
+            <ResultCard key={caseItem.doc_id || caseItem.id || i} caseItem={caseItem} display={rows[i]} onOpen={caseItem.reader_id ? id => navigate(`/documents/${id}/read`) : handleOpen} t={t} />
           ))}
         </div>
       )}

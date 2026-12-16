@@ -53,11 +53,41 @@ def respond(result,question,previous=()):
     """Select the requested event. Follow-ups can refer only to this document."""
     refs = result["sources"]
     q = question.strip().casefold()
+    parts = [part.strip() for part in re.split(r"\?\s+|\s+and\s+(?=(?:who|what|why|which|how)\b)", q) if part.strip()]
+    if len(parts) > 1:
+        combined = []
+        for part in parts[:4]:
+            hits, _ = respond(result, part, previous)
+            combined.extend(hits[:2])
+        return list(dict.fromkeys(combined))[:5], "related" if combined else "unknown"
     numbers = {m[0].casefold() for m in EXHIBIT.finditer(question)}
     party = re.search(r"\b("+PARTY+r")\b",q)
     prior = {key for key in previous if key in refs}
     if not numbers and not prior and re.search(r"\b(it|its|them|those)\b",q) and not party:
         return [],"unknown"
+    if prior and re.search(r"\b(passages?|paragraphs?|sources?|supporting (?:text|evidence))\b", q) and re.search(r"\b(answer|support|this|that|those|previous)\b", q):
+        return list(dict.fromkeys(k for k in previous if k in refs))[:5], "excerpt"
+    if not numbers and not re.search(r"\d", q):
+        topic = re.fullmatch(
+            r"(?:(?:what (?:is|was|are|were)|explain|summari[sz]e|show me) )?"
+            r"(?:the )?(?:key |material )?(facts|procedural history|case history|legal reasoning|reasoning)"
+            r"(?: (?:of|in) (?:this|the) case)?[.?]?", q)
+        if topic:
+            section = topic[1].split()[-1]
+            hits = result["sections"].get(section, [])[:5]
+            return hits, "excerpt" if hits else "unknown"
+        if re.fullmatch(r"(?:what (?:are|were) (?:the )?)?arguments\??", q):
+            return result["sections"].get("arguments", [])[:5], "excerpt"
+        if re.search(r"\b(final judg[e]?ment|final disposition)\b", q) and "why" not in q:
+            return result["sections"].get("decision", [])[-2:], "excerpt"
+        if re.search(r"\b(explain (?:this|the) (?:judg[e]?ment|case)|summary|important points)\b", q):
+            return result.get("overview", [])[:5], "excerpt"
+        for pattern, labels in ((r"\bparties\b", {"party","petitioner","respondent"}),
+                                (r"\bjudges?\b", {"judge"}), (r"\bwhich court\b", {"court"})):
+            if re.search(pattern, q):
+                keys = [e["source"] for e in result.get("entities", [])
+                        if e["type"].lower() in labels and e["source"] in refs]
+                return list(dict.fromkeys(keys))[:5], "related"
     follow = prior and re.search(r"\b(it|this|that|those|they|these|why|its|them)\b",q)
     evidence = result["evidence"]
     if numbers:

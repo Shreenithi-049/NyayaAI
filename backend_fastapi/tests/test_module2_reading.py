@@ -10,6 +10,36 @@ TEXT = ("The plaintiff produced Exhibit P1, an invoice to prove payment. "
 
 
 class ReadingTests(unittest.TestCase):
+    def test_translated_role_preserves_original_offsets(self):
+        original = "अपील खारिज की जाती है।"
+        def predict(rows, **kwargs):
+            self.assertEqual(rows, [(0, "The appeal is dismissed.")])
+            return {0: {"role": "RPC", "entities": [
+                {"entity_group": "COURT", "start": 0, "end": 10}]}}
+        result = analyze(original, "judgment", "hi", {"S0": "The appeal is dismissed."}, predict)
+        source = result["sources"]["S0"]
+        self.assertEqual(source["text"], original)
+        self.assertTrue(source["role_from_translation"])
+        self.assertEqual(source["predicted_role"], "RPC")
+        self.assertFalse(any(e["method"] == "model" for e in result["entities"]))
+
+    def test_ner_references_are_searchable_without_role_match(self):
+        def predict(rows, **kwargs):
+            self.assertEqual(rows, [(0, "A v. B applied IPC.")])
+            return {0: {"role": "NONE", "entities": [
+                {"entity_group": "PRECEDENT", "start": 0, "end": 6},
+                {"entity_group": "STATUTE", "start": 15, "end": 18}]}}
+        result = analyze("A v. B applied IPC.", "judgment", predictor=predict)
+        for section in ("provisions", "precedents"):
+            self.assertEqual(result["sections"][section], ["S0"])
+
+    def test_topic_questions_require_matching_passages(self):
+        result = analyze("Facts: the contract expired.\nThe trial court dismissed the suit.", "judgment")
+        ids, basis = respond(result, "What was the procedural history?")
+        self.assertEqual(basis, "excerpt")
+        self.assertEqual([result["sources"][i]["text"] for i in ids], ["The trial court dismissed the suit."])
+        self.assertEqual(respond(result, "Explain the legal reasoning."), ([], "unknown"))
+
     def setUp(self):
         self.result = analyze(TEXT,"judgment")
 

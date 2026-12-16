@@ -77,7 +77,9 @@ export const getModeForRole = (role) => {
 
 // Get features for a role
 export const getRoleFeatures = (role) => {
-  if (role === 'JUDGE') return JUDGE_NAV_FEATURES;
+  const assistant = { id: 'citizen-ask-question', name: 'NyayaAI Intelligent Assistant', path: '/citizen/ask-question' };
+  if (role === 'JUDGE') return [...JUDGE_NAV_FEATURES, assistant];
+  if (role === 'LAWYER') return [...ROLE_FEATURES.LAWYER, assistant];
   return ROLE_FEATURES[role] || ROLE_FEATURES.CIVILIAN;
 };
 

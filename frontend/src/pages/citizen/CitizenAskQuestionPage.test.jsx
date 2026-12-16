@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import api from "../../api/axios";
 import CitizenAskQuestionPage from "./CitizenAskQuestionPage";
 import { sendCitizenChat } from "../../services/citizenChatService";
 
+jest.mock("../../api/axios", () => ({ post: jest.fn() }));
 jest.mock("../../context/LanguageContext", () => ({ useLanguage: () => ({ language: "en" }) }));
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key) => key, i18n: { resolvedLanguage: "en" } }),
@@ -27,13 +29,14 @@ test("sends completed history and renders the server's citation metadata", async
     language: "en", status: "general", paragraphs: [{ text: "First answer", source_ids: [] }], sources: [],
   }).mockResolvedValueOnce({
     language: "ta", status: "supported", paragraphs: [{ text: "இரண்டாவது பதில்", source_ids: ["S1"] }],
-    sources: [{ id: "S1", title: "Example v Example", citation: "Sample 1", url: "https://example.com" }],
+    sources: [{ id: "S1", quotes: ["Exact source words"], title: "Example v Example", citation: "Sample 1", url: "https://example.com" }],
   });
   render(<CitizenAskQuestionPage />);
   submit("First question");
   await screen.findByText("First answer");
   submit("What about remedies?");
   expect(await screen.findByText("Sample 1")).toBeTruthy();
+  expect(screen.getByText("Exact source words")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Example v Example" }).getAttribute("href")).toBe("https://example.com");
   expect(sendCitizenChat.mock.calls[1][0]).toEqual({
     question: "What about remedies?", locale: "en",
@@ -52,4 +55,23 @@ test("retries a failed turn without duplicating the question", async () => {
   await waitFor(() => expect(sendCitizenChat).toHaveBeenCalledTimes(2));
   await screen.findByText("citizen.questionPage.chatlimited");
   expect(screen.getAllByText("Retry this question")).toHaveLength(1);
+});
+
+test("keeps private passages and local turns out of a topic switch and resets history", async () => {
+  api.post.mockResolvedValueOnce({ data: { matches: { S1: { start: 0, end: 6, text: "Secret" } } } });
+  sendCitizenChat.mockResolvedValue({ language: "en", status: "general", paragraphs: [{ text: "Hello", source_ids: [] }], sources: [] });
+  const upload = { review_text: "Secret text", uploaded_document: { category: "JUDGMENT", title: "Private" } };
+  render(<CitizenAskQuestionPage documentContext={{ upload, language: "en" }} />);
+  submit("What is the decision?");
+  await screen.findAllByText("Secret");
+  expect(sendCitizenChat).not.toHaveBeenCalled();
+  submit("Hi");
+  await screen.findByText("Hello");
+  expect(sendCitizenChat.mock.calls[0][0]).toEqual({ question: "Hi", history: [], locale: "en" });
+  expect(screen.queryByText("citizen.questionPage.disclaimer")).toBeNull();
+  fireEvent.click(screen.getByText("citizen.questionPage.reset"));
+  expect(screen.queryByText("Secret")).toBeNull();
+  submit("Hello");
+  await waitFor(() => expect(sendCitizenChat).toHaveBeenCalledTimes(2));
+  expect(sendCitizenChat.mock.calls[1][0].history).toEqual([]);
 });

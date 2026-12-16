@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import api from "../api/axios";
 
+const Assistant = lazy(() => import("../pages/citizen/CitizenAskQuestionPage"));
+
 const copy = {
+  translatedRole: ["Model prediction from English translation", "ஆங்கில மொழிபெயர்ப்பின் அடிப்படையில் மாதிரி கணிப்பு", "अंग्रेज़ी अनुवाद पर आधारित मॉडल का अनुमान"],
+  sampled: ["Selected passages are shown. Questions search the entire available text.", "தேர்ந்தெடுத்த பகுதிகள் காட்டப்படுகின்றன. கேள்விகளுக்கு முழு உரையிலும் தேடப்படும்.", "चुने हुए अंश दिखाए गए हैं। सवालों के लिए पूरे पाठ में खोज होती है।"],
   open: ["Examine document","ஆவணத்தை ஆய்வு செய்","दस्तावेज़ जाँचें"],
   busy: ["Examining passages…","பகுதிகள் ஆய்வு செய்யப்படுகின்றன…","अंशों की जाँच जारी है…"],
   error: ["Analysis or translation unavailable. Retry.","ஆய்வு அல்லது மொழிபெயர்ப்பு கிடைக்கவில்லை. மீண்டும் முயலவும்.","विश्लेषण या अनुवाद उपलब्ध नहीं है। फिर प्रयास करें।"],
@@ -70,8 +74,9 @@ const copy = {
   refresh: ["Reprocess","மீண்டும் ஆய்வு செய்","फिर जाँचें"],
 };
 
-export default function DocumentIntelligence({ id, language, upload, autoOpen = false }) {
+export default function DocumentIntelligence({ id, language, upload, transient = false, autoOpen = false }) {
   const openButton = useRef(null);
+  const [chatOpen, setChatOpen] = useState(false);
   const started = useRef(false);
   useEffect(() => {
     if (!autoOpen || started.current) return;
@@ -97,7 +102,7 @@ export default function DocumentIntelligence({ id, language, upload, autoOpen = 
       if (upload) Object.assign(payload, { text: upload.review_text, category: upload.uploaded_document.category,
         title: upload.uploaded_document.title.slice(0,500), ocr: !!upload.ocr_pages?.length,
         incomplete: !!upload.unreadable_pages?.length });
-      const path = upload ? "/documents/intelligence/private" : `/documents/${id}/intelligence`;
+      const path = upload ? "/documents/intelligence/private" : `/documents/${id}/${transient ? "reader-intelligence" : "intelligence"}`;
       const response = await api.post(path, payload, { timeout: 120000 });
       if (question) {
         setMatches(response.data.matches);
@@ -110,13 +115,14 @@ export default function DocumentIntelligence({ id, language, upload, autoOpen = 
   }
   const passage = ([key, row]) => <div key={key} className="my-2 border-l-2 pl-3 break-words">
     <p>{row.display || row.text}</p>
-    {row.predicted_role && <small>{t("model")} · {row.predicted_role}</small>}
+    {row.predicted_role && <small>{t(row.role_from_translation ? "translatedRole" : "model")} · {row.predicted_role}</small>}
     <details><summary>{t("original")} · {row.start}–{row.end}
       {row.page_marker && " · " + t("page") + " " + row.page_marker}</summary><blockquote>{row.text}</blockquote></details>
   </div>;
   const render = key => passage([key, data.sources[key]]);
   const citizen = data?.role === "CIVILIAN";
-  const order = citizen ? ["decision","obligations","statements","facts","issues","arguments","reasoning","granted","requested","interim"] :
+  const order = citizen ? ["decision","obligations","statements","facts","issues","arguments","reasoning","granted","requested","interim",
+    "background","history","provisions","precedents","findings","ruling_candidates"] :
     ["background","obligations","statements","history","facts","issues","provisions","arguments","precedents","reasoning","findings","interim","decision","requested","granted","ruling_candidates"];
   const names = Object.entries(data?.parties || {});
   const partyLabel = name => name ? name.replace(/^\w+/, word => copy[word] ? t(word) : word) : t("empty");
@@ -126,6 +132,7 @@ export default function DocumentIntelligence({ id, language, upload, autoOpen = 
     </button>
     {error && <p role="alert">{t("error")}</p>}
     {data && <>
+      {data.sampled && <p>{t("sampled")}</p>}
       <p>{t(data.mode)} {data.incomplete && t("incomplete")}</p>
       {["ocr","mixed"].includes(data.method) && <p className="text-amber-800">{t("ocr")}</p>}
       {!!data.explanation?.length && <details open={citizen}>
@@ -137,6 +144,12 @@ export default function DocumentIntelligence({ id, language, upload, autoOpen = 
         </div>)}
       </details>}
       {citizen && <p>{t("caution")}</p>}
+      {["CIVILIAN", "LAWYER", "JUDGE"].includes(data.role) && <details onToggle={event => setChatOpen(event.currentTarget.open)}>
+        <summary className="cursor-pointer font-semibold text-navy-700">NyayaAI Intelligent Assistant</summary>
+        {chatOpen && <Suspense fallback={t("busy")}>
+          <Assistant key={id || "private"} documentContext={{ id, upload, language, transient, entities: data.entities }} />
+        </Suspense>}
+      </details>}
       <form className="flex flex-wrap gap-2" onSubmit={event => {
         event.preventDefault();
         const q = event.currentTarget.elements.question.value.trim();

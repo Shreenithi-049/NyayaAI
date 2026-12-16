@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { caseReaderId } from "../../utils/documentReader";
+import KanoonAttribution from "../../components/KanoonAttribution";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import OutputLanguageControl from "../../components/OutputLanguageControl";
 import { useLocalizedOutput } from "../../hooks/useLocalizedOutput";
@@ -29,7 +31,13 @@ function JudgmentPicker({ label, value, onChange, t }) {
   const [items, setItems] = useState([]);
   const [submitted, setSubmitted] = useState("");
   const [warning, setWarning] = useState("");
-  const output = useLocalizedOutput(items, JUDICIAL_REPORT_PROSE);
+  const [showAll, setShowAll] = useState(false);
+  // The judicial endpoint assigns local-* keys to independently sourced court records.
+  const browsed = useMemo(() => {
+    if (submitted || showAll) return items;
+    return items.filter(item => /^local-[1-9]\d*$/.test(item.id));
+  }, [items, submitted, showAll]);
+  const output = useLocalizedOutput(browsed, JUDICIAL_REPORT_PROSE);
 
   useEffect(() => {
     let active = true;
@@ -50,10 +58,21 @@ function JudgmentPicker({ label, value, onChange, t }) {
         <button type="button" className="btn-secondary mt-2" onClick={() => setSubmitted(query.trim())}>{t("common.search")}</button>
         {warning && <p role="status">{t("legalSearchOutput."+warning)}</p>}
       </div>
+      {!submitted && items.some(item => /^\d+$/.test(item.id)) &&
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={showAll} onChange={event => {
+            setShowAll(event.target.checked);
+            if (!event.target.checked && /^\d+$/.test(value)) onChange("");
+          }} />
+          {t("hybrid.includeArchive")}
+        </label>}
+      {browsed.some(item => /^\d+$/.test(item.id)) && <KanoonAttribution />}
       <select className="input-field mt-3" value={value || ""} onChange={(event) => onChange(event.target.value)}>
         <option value="">{t("judge.ui.comparison.selectPlaceholder")}</option>
         {output.data.map((item) => <option key={item.id} value={item.id}>{item.display_title || item.title} · {item.display_court || item.court || t("judge.ui.courtUnavailable")} · {item.year || ""}</option>)}
       </select>
+      {caseReaderId(value) && <a className="text-sm underline" target="_blank" rel="noreferrer"
+        href={`/documents/${caseReaderId(value)}/read`}>{t("documentReader.open")}</a>}
       <OutputLanguageControl output={output} />
     </div>
   );
@@ -181,10 +200,11 @@ export function JudgePrecedentAnalysisPage() {
       {result && (
         <>
           {result.warnings?.map(w => <p role="status" key={w}>{t("legalSearchOutput."+w)}</p>)}
+          {result.precedents.some(item => item.external_id || /^\d+$/.test(item.doc_id)) && <KanoonAttribution />}
           {result.precedents.length ? <div className="grid gap-4">{result.precedents.map((precedent) => (
             <div className="card p-5" key={precedent.id}>
               <div className="flex justify-between gap-4">
-                <div><h2 className="font-bold text-navy-700"><a className="underline" href={`/research/case/${precedent.doc_id || precedent.external_id || ("local-"+precedent.id)}`}>{precedent.display_title || precedent.title}</a></h2><p className="text-sm text-gray-500">{precedent.display_court || precedent.court} · {precedent.year} · {precedent.citation}</p></div>
+                <div><h2 className="font-bold text-navy-700"><a className="underline" href={`/documents/${precedent.reader_id || caseReaderId(precedent.doc_id || precedent.external_id) || precedent.id}/read`}>{precedent.display_title || precedent.title}</a></h2><p className="text-sm text-gray-500">{precedent.display_court || precedent.court} · {precedent.year} · {precedent.citation}</p></div>
                 <span className="badge bg-gold-50 text-gold-700">{precedent.relevance_score}% {t("judge.ui.precedents.relevance")}</span>
               </div>
               <p className="text-sm text-navy-600 mt-3">{precedent.ratio}</p>

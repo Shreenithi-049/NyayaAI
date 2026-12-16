@@ -1,3 +1,11 @@
+// A numeric case key belongs to the provider. A numeric reader ID is local.
+export function caseReaderId(key) {
+  const value = String(key || "");
+  if (/^local-[1-9]\d*$/.test(value)) return value.slice(6);
+  if (/^ik-[1-9]\d*$/.test(value)) return value;
+  return /^[1-9]\d*$/.test(value) ? "ik-" + value : null;
+}
+
 const SEGMENT_LENGTH = 600;
 const PARAGRAPH_BREAK = /\r?\n[ \t]*\r?\n|\r?\n(?=[ \t]*\d+[.)][ \t])|\r?\n(?=[ \t]*(?:page|பக்கம்|पृष्ठ)\s+\d+)/i;
 const SOURCE_MARKER = /^([ \t]*)(?:(?:\[?\d+(?:\.\d+)*[.)\]]|(?:page|பக்கம்|पृष्ठ)\s+\d+(?:\s*(?:of|\/)\s*\d+)?)(?:[ \t]+|(?=\r?\n|$)))/iu;

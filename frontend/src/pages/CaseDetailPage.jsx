@@ -1,6 +1,6 @@
-import KanoonAttribution from "../components/KanoonAttribution";
+import KanoonAttribution, { hasProviderData } from "../components/KanoonAttribution";
 import { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import OutputLanguageControl from "../components/OutputLanguageControl";
 import { useLocalizedOutput } from "../hooks/useLocalizedOutput";
@@ -13,7 +13,7 @@ import {
   ArrowLeft, Download, BookPlus, Search, Scale, Building2,
   Calendar, Hash, User, FileText, AlertCircle, CheckCircle,
   Brain, TrendingUp, Gavel, BookOpen, Lightbulb, ChevronDown,
-  ChevronUp, ExternalLink, Tag, Loader,
+  ChevronUp, Tag, Loader,
 } from "lucide-react";
 
 const STRENGTH = {
@@ -212,7 +212,8 @@ export default function CaseDetailPage() {
     }
   };
 
-  const handleOpenSimilar = (docId) => navigate(`/research/case/${docId}`);
+  const fromCitizenResearch = useLocation().state?.fromCitizenResearch;
+  const handleOpenSimilar = (docId) => navigate(`/research/case/${docId}`, { state: { fromCitizenResearch } });
 
   const has = (v) => v && String(v).trim().length > 0;
 
@@ -254,7 +255,7 @@ export default function CaseDetailPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-5 pb-10">
-      {(caseData.external_id || String(caseData.id).startsWith("ik-")) && <KanoonAttribution />}
+      {hasProviderData(caseData) && <KanoonAttribution textOnly={fromCitizenResearch} />}
 
       <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-navy-600 transition-colors">
         <ArrowLeft size={15} /> {t("research.caseDetail.backToSearch")}
@@ -263,12 +264,6 @@ export default function CaseDetailPage() {
       {/* ── Hero card ──────────────────────────────────────────────────────── */}
       <div className="card p-7 space-y-5">
         <OutputLanguageControl output={localizedOutput} />
-        {caseData.source === "indian_kanoon" && (
-          <span className="badge bg-blue-50 text-blue-600 border border-blue-100 text-[10px]">
-            Indian Kanoon
-          </span>
-        )}
-
         <h1 className="text-xl font-bold text-navy-600 leading-snug" title={caseData.title}>
           {displayLegalTitle(caseData.title, caseData.display_title, t)}
         </h1>
@@ -344,16 +339,8 @@ export default function CaseDetailPage() {
             <Search size={15} /> {t("research.similarCases")}
           </Link>
 
-          {has(caseData.document_url) && (
-            <a
-              href={caseData.document_url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-navy-600 transition-colors px-3 py-2.5"
-            >
-              <ExternalLink size={14} /> {t("research.caseDetail.viewOnIndianKanoon")}
-            </a>
-          )}
+          {caseData.id && <Link className="btn-outline px-5 py-2.5 rounded-xl text-sm"
+            to={`/documents/${caseData.id}/read`}>{t("documentReader.open")}</Link>}
         </div>
 
         {addMsg && (
@@ -417,7 +404,7 @@ export default function CaseDetailPage() {
       <Section icon={FileText} title={t(sourceOutput.statutory_text && !caseData.statutory_text
         ? "legalSearchOutput.statutoryText" : "documentReader.heading")}
         defaultOpen={Boolean(sourceOutput.statutory_text && !caseData.statutory_text)} hasContent={has(caseData.judgment_text)}>
-        <MultilingualDocumentReader key={caseData.id} id={caseData.id} fallbackText={caseData.judgment_text}
+        <MultilingualDocumentReader attributed={hasProviderData(caseData)} textAttribution={fromCitizenResearch} key={caseData.id} id={caseData.id} fallbackText={caseData.judgment_text}
           preferTranslated={!localizedOutput.showOriginal} />
       </Section>
 

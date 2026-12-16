@@ -19,6 +19,60 @@ from app.services.chat_model_service import ChatModelOverloaded, ChatModelQuotaE
 
 
 class CitizenChatTests(unittest.TestCase):
+    def test_guidance_survives_bounded_empty_search_and_filters_links(self):
+        plan = service.AssistantPlan(
+            intent="legal", language="en", mixed=True, topics=["reader", "citation"],
+            reply="Open the reader.", guidance="Check the condition of the tree.",
+            suggestions=[], query="falling tree", related_query="property damage",
+        )
+        with patch.object(service, "generate_chat_output", return_value=plan), patch.object(
+            service, "_retrieve_sources", return_value=[]
+        ) as search:
+            response = service.answer_turn(None, CitizenChatRequest(question="Tree damage and Module 2"))
+        self.assertEqual(search.call_count, 2)
+        self.assertTrue(search.call_args.kwargs["local_only"])
+        self.assertEqual(response.status, "limited")
+        self.assertIn("tree", response.paragraphs[1].text)
+        self.assertNotIn("/lawyer/citation-finder", response.links.values())
+        self.assertFalse(response.sources)
+
+    def test_real_id_with_fabricated_quote_is_rejected(self):
+        plan = service.TurnPlan(intent="legal", language="en", query="appeal", reply="")
+        source = service.ChatSource(id="S1", title="Record", court=None, citation=None, url=None,
+                                    excerpt="The appeal was dismissed.")
+        answer = service.LegalAnswer(paragraphs=[
+            dict(text="Allowed", source_ids=["S1"], quotes=["The appeal was allowed."]),
+            dict(text="Dismissed", source_ids=["S1"], quotes=[source.excerpt]),
+        ])
+        with patch.object(service, "generate_chat_output", side_effect=[plan, answer]), patch.object(
+            service, "_retrieve_sources", return_value=[source]
+        ):
+            response = service.answer_turn(None, CitizenChatRequest(question="Outcome?"))
+        self.assertEqual([p.text for p in response.paragraphs], ["Dismissed"])
+        self.assertEqual(response.sources[0].quotes, [source.excerpt])
+
+    def test_mixed_language_guidance_uses_local_translation(self):
+        with patch("app.services.cached_translation_service.translation_service.translate_batch",
+                   return_value=["सामान्य जानकारी"]) as translate:
+            self.assertEqual(service._localize_guidance("General information", "hi"), "सामान्य जानकारी")
+            self.assertEqual(service._localize_guidance("தமிழ்", "ta"), "தமிழ்")
+            translate.assert_called_once()
+
+    def test_assistant_role_from_auth_only(self):
+        app = FastAPI()
+        app.include_router(citizen_chat.router)
+        app.dependency_overrides[citizen_chat.get_db] = lambda: None
+        client = TestClient(app)
+        with patch.object(service, "generate_chat_output", side_effect=ChatModelUnavailable):
+            for role, path in [(Role.CIVILIAN, "/citizen/legal-research"), (Role.LAWYER, "/lawyer/citation-finder"),
+                               (Role.JUDGE, "/judge/judgment-comparison"), (Role.POLICE, None)]:
+                app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=99, role=role)
+                res = client.post("/citizen/assistant", json={"question": "My dashboard features", "role": "LAWYER"})
+                if path:
+                    self.assertIn(path, res.json()["links"].values())
+                else:
+                    self.assertEqual(res.status_code, 403)
+
     def test_general_questions_bypass_retrieval(self):
         with patch.object(service, "generate_chat_output", side_effect=[
             service.TurnPlan(intent="general", language="en", query="", reply="An explanation of AI."),
@@ -42,9 +96,9 @@ class CitizenChatTests(unittest.TestCase):
         outputs = [
             service.TurnPlan(intent="legal", language="ta", query="property encroachment remedies", reply=""),
             service.LegalAnswer(paragraphs=[
-                {"text": "Supported text", "source_ids": ["S1"]},
-                {"text": "Invented citation", "source_ids": ["S2"]},
-                {"text": "Unsupported claim", "source_ids": []},
+                {"text": "Supported text", "source_ids": ["S1"], "quotes": [source.excerpt]},
+                {"text": "Invented citation", "source_ids": ["S2"], "quotes": [source.excerpt]},
+                {"text": "Unsupported claim", "source_ids": [], "quotes": []},
             ]),
         ]
         with patch.object(service, "generate_chat_output", side_effect=outputs) as model, patch.object(

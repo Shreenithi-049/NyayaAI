@@ -1,4 +1,4 @@
-import KanoonAttribution from "../../components/KanoonAttribution";
+import KanoonAttribution, { hasProviderData } from "../../components/KanoonAttribution";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,7 @@ function ResultCard({ item, display, onOpen, t }) {
   const title = displayLegalTitle(item.title, display.title, t);
   const description = display.description || item.description || item.matched_snippet;
   const summary = display.summary || (item.summary !== (item.description || item.matched_snippet) ? item.summary : null);
-  const docId = item.doc_id || item.external_id;
+  const docId = item.reader_id || item.doc_id || item.external_id;
   return (
     <div
       className={`card p-5 space-y-3 transition-colors ${docId ? "cursor-pointer hover:border-gold-400" : ""}`}
@@ -185,7 +185,9 @@ export default function CitizenLegalResearchPage() {
         </div>
       )}
 
-      {results?.some(row => row.origin === "live" || row.external_id) && <KanoonAttribution />}
+      {results?.some(hasProviderData) && (
+        <KanoonAttribution textOnly />
+      )}
       {!loading && searched && results.length > 0 && (
         <p className="text-sm text-gray-500 font-medium">
           {t("citizen.researchPage.resultsFound", { count: results.length, query: submittedQuery })}
@@ -207,7 +209,8 @@ export default function CitizenLegalResearchPage() {
             </button>
           )}
           {results.map((item, i) => (
-            <ResultCard key={item.doc_id || item.id || i} item={item} display={rows[i]} t={t} onOpen={(id) => navigate(`/research/case/${id}`)} />
+            <ResultCard key={item.doc_id || item.id || i} item={item} display={rows[i]} t={t} onOpen={(id) =>
+              navigate(item.reader_id ? `/documents/${id}/read` : `/research/case/${id}`, { state: { fromCitizenResearch: true } })} />
           ))}
         </div>
       )}

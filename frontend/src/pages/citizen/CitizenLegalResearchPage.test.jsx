@@ -103,7 +103,9 @@ test("rapid language switching preserves order, query, source metadata and navig
   await screen.findByRole("heading", { name: "Hindi " + first.title });
   expect(translateResultText).toHaveBeenCalledTimes(3);
   fireEvent.click(screen.getAllByRole("button", { name: "legalSearchOutput.viewDocument" })[0]);
-  expect(mockNavigate).toHaveBeenCalledWith("/research/case/local-7");
+  expect(mockNavigate).toHaveBeenCalledWith("/research/case/local-7", {
+    state: { fromCitizenResearch: true },
+  });
 });
 
 test("keeps source content visible if translation fails", async () => {

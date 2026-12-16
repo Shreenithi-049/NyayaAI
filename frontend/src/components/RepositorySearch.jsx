@@ -1,4 +1,4 @@
-import KanoonAttribution from "./KanoonAttribution";
+import KanoonAttribution, { hasProviderData } from "./KanoonAttribution";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -55,7 +55,7 @@ export default function RepositorySearch({ onResults }) {
       </form>
       <p className="text-xs text-slate-600">{label("scope")}</p>
       {error && <p role="alert">{t(error)}</p>}
-      {payload?.results?.some(row => row.origin === "live" || row.external_id) && <KanoonAttribution />}
+      {payload?.results?.some(hasProviderData) && <KanoonAttribution />}
       {payload && <>
         {payload.warnings.map(key => <p key={key} role="status">{t("legalSearchOutput."+key)}</p>)}
         {!payload.results.length && !payload.warnings.length && <p role="status">{t("legalSearchOutput."+payload.status)}</p>}
@@ -71,7 +71,7 @@ export default function RepositorySearch({ onResults }) {
           <button className="disabled:opacity-40" disabled={busy || !payload.page} onClick={() => search(payload.page-1)}>{label("previous")}</button>
           <span>{payload.page+1}</span>
           <button className="disabled:opacity-40" disabled={busy || !payload.has_next} onClick={() => search(payload.page+1)}>{label("next")}</button>
-          {payload.provider_range && <small>Indian Kanoon · {payload.provider_range}</small>}
+          {payload.provider_range && <small>{payload.provider_range}</small>}
         </div>
       </>}
     </section>

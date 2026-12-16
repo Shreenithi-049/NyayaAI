@@ -89,14 +89,14 @@ def _translate_misses(pending, texts, sources, target, glossary, protected_terms
 
 def _work(bind, user_id, metadata, index_keys, texts, sources, target, glossary, terms, deadline):
     check_deadline(deadline)
-    if bind is None:
-        return _translate_misses(index_keys, texts, sources, target, glossary, terms, deadline)
-    # An earlier queued request may have translated overlapping inputs.
-    stored = _read(bind, user_id, metadata)
+    # Translate misses by hash, including ephemeral requests that bypass storage.
+    stored = {} if bind is None else _read(bind, user_id, metadata)
     pending = {key: index for index, key in index_keys.items() if key not in stored}
     if pending:
         completed = _translate_misses(pending, texts, sources, target, glossary, terms, deadline)
         check_deadline(deadline)
+        if bind is None:
+            return completed
         timestamp = datetime.now(timezone.utc)
         _write(bind, [
             {**metadata[key], "translated_text": text, "created_at": timestamp}

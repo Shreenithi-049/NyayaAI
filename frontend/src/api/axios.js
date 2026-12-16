@@ -1,4 +1,5 @@
 import axios from "axios";
+import { normalizeLegalResponse } from "../utils/legalText";
 
 
 const api = axios.create({
@@ -77,4 +78,5 @@ api.interceptors.response.use(
 
 
 
+api.interceptors.response.use(normalizeLegalResponse);
 export default api;

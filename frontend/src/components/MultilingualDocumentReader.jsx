@@ -1,4 +1,5 @@
 import KanoonAttribution from "./KanoonAttribution";
+import OpenCourtSource from "./OpenCourtSource";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLanguage } from "../context/LanguageContext";
@@ -16,12 +17,13 @@ const MODES = ["original", "translated", "sideBySide"];
 const NONE = {};
 const HEADER_FIELDS = ["display_title", "display_court"];
 
-function Reader({ source, examine, withOriginalDownload, preferTranslated }) {
+function Reader({ source, attributed, textAttribution, examine, withOriginalDownload, preferTranslated }) {
   const { t } = useTranslation();
   const label = (key, values) => t(`documentReader.${key}`, values);
   const { language } = useLanguage();
   const [override, setOverride] = useState("");
   const [selectedMode, setMode] = useState(null);
+  const [find, setFind] = useState("");
   const [page, setPage] = useState(0);
   const [outputs, setOutputs] = useState({});
   const [running, setRunning] = useState(null);
@@ -49,6 +51,12 @@ function Reader({ source, examine, withOriginalDownload, preferTranslated }) {
   const protectedValues = useMemo(() => new Set([...(source.reference_terms || []), ...protectedTerms]), [source, protectedTerms]);
   const visible = useMemo(() => rows.slice(page * ROWS_PER_VIEW, (page + 1) * ROWS_PER_VIEW), [page, rows]);
   const pageCount = Math.ceil(rows.length / ROWS_PER_VIEW);
+  const matches = useMemo(() => {
+    const needle = find.trim().toLocaleLowerCase();
+    if (!needle) return [];
+    return [...new Set(rows.filter(row => row.original.toLocaleLowerCase().includes(needle))
+      .map(row => Math.floor(row.index / ROWS_PER_VIEW)))];
+  }, [find, rows]);
   const translated = outputs[target] || NONE;
   const firstTitle = rows[0]?.original === source.title ? translated[rows[0]?.parts[0]?.key] : null;
   const displayTitle = displayLegalTitle(source.title,
@@ -161,20 +169,18 @@ function Reader({ source, examine, withOriginalDownload, preferTranslated }) {
 
   return (
     <div className="space-y-4">
-      {source.provider === "indian_kanoon" && <KanoonAttribution />}
+      {!attributed && source.provider === "indian_kanoon" && <KanoonAttribution textOnly={textAttribution} />}
       {withOriginalDownload && <header className="space-y-2">
         <h1 className="text-xl font-bold" title={source.title}>{displayTitle}</h1>
-        <p className="text-sm text-gray-600">{[header.data.display_court, source.date || source.year, source.citation].filter(Boolean).join(" · ")}</p>
+        <p className="text-sm text-gray-600">{[header.data.display_court, source.date || source.year, source.case_number, source.citation].filter(Boolean).join(" · ")}</p>
         <SearchTranslationStatus status={header.status} t={t} />
         {header.status === "unavailable" && <button type="button" onClick={header.retry}>{t("legalSearchOutput.retry")}</button>}
-        {/^https?:\/\//i.test(source.source_url || "") &&
-          <a className="text-sm underline" href={source.source_url} target="_blank" rel="noreferrer">{label("source")}</a>}
+        <OpenCourtSource doc={{ document_url: source.source_url }} />
+        {source.judges && <p className="text-sm text-gray-600">{source.judges}</p>}
       </header>}
-      {source.generated_pdf && source.text_kind === "document" && source.text.trim().length >= 10 && source.text.length <= 750000 &&
-        <DocumentIntelligence autoOpen={examine} key={target} language={target}
-          upload={{ review_text: source.text, uploaded_document: { title: source.title || "", category: source.category || "JUDGMENT" } }} />}
-      {/^[0-9]+$/.test(String(source.id)) && !source.generated_pdf && !!source.text.trim() && source.text_kind !== "excerpt" &&
-        <DocumentIntelligence autoOpen={examine} key={target} id={source.id} language={target} />}
+      {source.text_kind === "document" && source.text.trim().length >= 10 &&
+        <DocumentIntelligence autoOpen={examine} key={target} id={source.id} language={target}
+          transient={source.generated_pdf || source.text.length > 750000} />}
       {!source.text.trim() && <p role="status">{label("readerUnavailable")}</p>}
       {!!source.text.trim() && source.text_kind === "excerpt" && <p className="text-sm text-gray-600">{label("excerptOnly")}</p>}
       <div className="flex flex-wrap gap-2" role="group" aria-label={label("view")}>
@@ -234,11 +240,25 @@ function Reader({ source, examine, withOriginalDownload, preferTranslated }) {
           <span>{label("original")}</span><span>{label("translated")}</span>
         </div>
       )}
+      {rows.length > 0 && <div className="flex flex-wrap gap-2 items-center text-sm">
+        {pageCount > 1 && <label>{label("jump")} <input className="border rounded p-1 w-24" type="number"
+          min={1} max={pageCount} key={page} defaultValue={page + 1}
+          onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }}
+          onBlur={event => {
+            const number = event.target.valueAsNumber;
+            if (Number.isInteger(number) && number >= 1 && number <= pageCount) setPage(number - 1);
+            else event.target.value = page + 1;
+          }} /> / {pageCount}</label>}
+        <input type="search" className="border p-1 rounded" placeholder={label("findText")} aria-label={label("findText")}
+          value={find} onChange={event => setFind(event.target.value)} />
+        {find.trim() && <button className="underline" disabled={!matches.length}
+          onClick={() => setPage(matches.find(n => n > page) ?? matches[0])}>{label("next")} ({matches.length})</button>}
+      </div>}
       {visible.map((row, index) => {
         const ready = row.parts.every((part) => Object.hasOwn(translated, part.key));
         const partial = row.parts.some((part) => Object.hasOwn(translated, part.key));
         return (
-          <div key={row.index} className="space-y-2">
+          <div key={row.index} className={find.trim() && row.original.toLocaleLowerCase().includes(find.trim().toLocaleLowerCase()) ? "space-y-2 bg-amber-50" : "space-y-2"}>
             {row.page && row.page !== visible[index - 1]?.page && <h3 className="text-sm font-semibold">{label("sourcePage", { number: row.page })}</h3>}
             <div className={mode === "sideBySide" ? "grid gap-3 sm:grid-cols-2" : ""}>
               {mode !== "translated" && <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{row.original}</p>}
@@ -270,28 +290,39 @@ function Reader({ source, examine, withOriginalDownload, preferTranslated }) {
   );
 }
 
-export default function MultilingualDocumentReader({ id, fallbackText, examine = false, standalone = false, preferTranslated = false }) {
+export default function MultilingualDocumentReader({ id, attributed = false, textAttribution, fallbackText, examine = false, standalone = false, preferTranslated = false }) {
   const { t } = useTranslation();
   const [source, setSource] = useState(null);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, retry] = useState(0);
+  const [loadFailed, setLoadFailed] = useState("");
+  const again = <button className="btn-outline px-3 py-1" onClick={() => retry(n => n + 1)}>{t("citizen.questionPage.chatRetry")}</button>;
 
   useEffect(() => {
     let active = true;
+    setSource(null);
+    setLoadFailed("");
     getReaderDocument(id).then((result) => { if (active) setSource(result); })
-      .catch(() => { if (active) setLoadFailed(true); });
+      .catch(error => {
+        const reason = error.response?.data?.detail || error.response?.data?.message;
+        if (active) setLoadFailed(["budgetReached", "liveDisabled", "sourceUnavailable"].includes(reason)
+          ? "legalSearchOutput." + reason : "documentReader.readerUnavailable");
+      });
     return () => { active = false; };
-  }, [id]);
+  }, [id, attempt]);
 
   if (loadFailed) return (
     <div className="space-y-2">
-      <p className="text-sm text-gray-600" role="status">{t("documentReader.readerUnavailable")}</p>
+      <p className="text-sm text-gray-600" role="status">{t(loadFailed)}</p>{again}
       {fallbackText && <p className="whitespace-pre-wrap break-words text-sm">{fallbackText}</p>}
     </div>
   );
   if (!source) return <p role="status" className="text-sm text-gray-600">{t("common.loading")}</p>;
   return (
     <div className="space-y-4">
-      <Reader examine={examine} key={source.id} source={source} withOriginalDownload={standalone} preferTranslated={preferTranslated} />
+      {source.warning && <div role="alert" className="text-sm text-amber-800">
+        {t("legalSearchOutput." + source.warning)} {again}
+      </div>}
+      <Reader attributed={attributed} textAttribution={textAttribution} examine={examine} key={source.id} source={source} withOriginalDownload={standalone} preferTranslated={preferTranslated} />
     </div>
   );
 }

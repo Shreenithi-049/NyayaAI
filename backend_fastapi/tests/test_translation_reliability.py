@@ -8,6 +8,15 @@ from app.services.translation_service import TranslationBusy, TranslationTimedOu
 
 
 class TranslationReliabilityTests(unittest.TestCase):
+    def test_transient_translation_deduplicates_without_storage(self):
+        with patch.object(cache, "_read") as read, patch.object(cache, "_write") as write, patch.object(
+                cache.translation_service, "translate_batch", return_value=["अनुवाद"]) as translate:
+            self.assertEqual(cache.translate_cached(None, 1, ["Example", "Example"], "hi", "en"),
+                             ["अनुवाद", "अनुवाद"])
+            translate.assert_called_once()
+            read.assert_not_called()
+            write.assert_not_called()
+
     def test_translation_coalesces_duplicates_and_bounds_distinct_work(self):
         started = Event()
         release = Event()

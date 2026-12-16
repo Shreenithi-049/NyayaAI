@@ -27,6 +27,15 @@ beforeEach(() => {
   getReaderDocument.mockResolvedValue(source);
 });
 
+test("Citizen research uses text attribution while other reader visits retain the logo", async () => {
+  getReaderDocument.mockResolvedValue({ ...source, provider: "indian_kanoon" });
+  const { rerender } = render(<MultilingualDocumentReader id={7} textAttribution />);
+  expect(await screen.findByText("Powered by Indian Kanoon")).toBeTruthy();
+  expect(screen.queryByAltText("Powered by Indian Kanoon")).toBeNull();
+  rerender(<MultilingualDocumentReader id={7} />);
+  expect(screen.getByAltText("Powered by Indian Kanoon")).toBeTruthy();
+});
+
 test("StrictMode starts the embedded reader and reselecting the site language keeps the job alive", async () => {
   const title = "Section 19 in Test Act";
   getReaderDocument.mockResolvedValue({ ...source, title, text: title + "\n\n19. Residence orders",

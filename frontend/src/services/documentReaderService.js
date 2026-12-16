@@ -1,7 +1,7 @@
 import api from "../api/axios";
 
 export async function getReaderDocument(id) {
-  const response = await api.get(`/documents/${encodeURIComponent(id)}/reader`, { timeout: 30000 });
+  const response = await api.get(`/documents/${encodeURIComponent(id)}/reader`, { timeout: 60000 });
   return response.data;
 }
 

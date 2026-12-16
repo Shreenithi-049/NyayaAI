@@ -9,6 +9,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db, SessionLocal
+from app.api.document_reader import resolve_document, _body
+from app.services.legal_plaintext import plain
 from app.services import hybrid_search
 from app.services import search_growth
 from typing import Literal
@@ -80,7 +82,7 @@ def get_case_detail(
     doc = _get_document_by_case_key(db, external_id)
 
     # ── Case already fully processed ─────────────────────────────────────────
-    if doc and doc.judgment_text:
+    if doc and _body(doc)[1] == "document":
         similar = _get_similar(db, doc)
         detail = _doc_to_detail(doc)
         detail["ai_analysis"] = (
@@ -100,18 +102,12 @@ def get_case_detail(
         detail["similar_cases"] = _get_similar(db, doc)
         return {"success": True, "data": detail}
 
-    external_id = document_repository.normalize_tid(external_id)
-    if not external_id:
-        raise HTTPException(status_code=404, detail="Unknown provider ID")
-    try:
-        external = hybrid_search.full_document(external_id)
-    except indian_kanoon_service.SourceUnavailable as error:
-        if doc:
-            return {"success": True, "data": _doc_to_detail(doc), "warnings": [str(error)]}
-        raise HTTPException(503, str(error)) from None
-    if not external:
-        raise HTTPException(404, "Provider text unavailable")
-    return {"success": True, "data": {**_doc_to_detail(external), "similar_cases": [], "ai_analysis": None}}
+    tid = document_repository.normalize_tid(external_id)
+    if not tid:
+        raise HTTPException(404, "Unknown provider ID")
+    external, _, _, _, warning = resolve_document("ik-" + tid, db, current_user)
+    return {"success": True, "data": {**_doc_to_detail(external), "similar_cases": [], "ai_analysis": None},
+            "warnings": [warning] if warning else []}
 
 
 @router.get("/case/{external_id}/download")
@@ -127,20 +123,21 @@ def download_case_pdf(
     """
     doc = _get_document_by_case_key(db, external_id)
 
-    if not doc and document_repository.normalize_tid(external_id):
+    tid = document_repository.provider_id(doc) if doc else document_repository.normalize_tid(external_id)
+    if tid and (not doc or _body(doc)[1] != "document"):
+        # An excerpt row must not trigger a persistent PDF write or a misleading excerpt download.
         from io import BytesIO
         from fastapi.responses import Response
         from app.services.pdf_download_service import _generate_pdf
-        try:
-            external = hybrid_search.full_document(external_id)
-        except indian_kanoon_service.SourceUnavailable as error:
-            raise HTTPException(503, str(error)) from None
-        if external:
-            output = BytesIO()
-            if not _generate_pdf(output, external.title, external.judgment_text):
-                raise HTTPException(503, "Could not generate document copy")
-            return Response(output.getvalue(), media_type="application/pdf",
-                            headers={"Content-Disposition": f'attachment; filename="IK-{external.external_id}.pdf"'})
+        external, body, scope, _, warning = resolve_document("ik-" + tid, db, current_user)
+        if warning or scope != "document":
+            raise HTTPException(503, warning or "Full text unavailable")
+        output = BytesIO()
+        if not _generate_pdf(output, plain(external.title, inline=True), body):
+            raise HTTPException(503, "Could not generate document copy")
+        return Response(output.getvalue(), media_type="application/pdf",
+                        headers={"Cache-Control": "no-store",
+                                 "Content-Disposition": f'attachment; filename="judgment-{tid}.pdf"'})
     if not doc:
         return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -169,8 +166,8 @@ def download_case_pdf(
         )
 
     # Generate PDF from judgment_text (fallback - always available for processed cases)
-    title = doc.title or external_id
-    judgment_text = doc.judgment_text or doc.extracted_text or doc.description or ""
+    title = plain(doc.title, inline=True) or external_id
+    judgment_text, _ = _body(doc)
     
     if not judgment_text.strip():
         return JSONResponse(
@@ -321,7 +318,7 @@ def _doc_to_detail(doc: LegalDocument) -> dict:
     return {
         "id":             doc.id,
         "external_id":    doc.external_id,
-        "title":          doc.title,
+        "title":          plain(doc.title, inline=True),
         "court":          doc.court,
         "year":           doc.year,
         "date":           doc.judgment_date,
