@@ -17,6 +17,21 @@ def upload(text):
 
 
 class PrivacyTests(unittest.TestCase):
+    def test_unreadable_documents_then_recovery(self):
+        with fitz.open() as pdf:
+            pdf.new_page()
+            blank = pdf.tobytes()
+            locked = pdf.tobytes(encryption=fitz.PDF_ENCRYPT_AES_256, owner_pw="test-owner", user_pw="test-reader")
+        for data in (b"",b"%PDF-broken",blank,locked):
+            file = UploadFile(filename="input.pdf",file=io.BytesIO(data))
+            with self.assertRaises(HTTPException) as error:
+                analyze_upload(file,"Test","JUDGMENT",enable_ocr=False)
+            self.assertIn(error.exception.status_code,(400,422))
+            self.assertTrue(file.file.closed)
+        result = analyze_upload(upload("Only this scan should be visible."),"Test","JUDGMENT",enable_ocr=False)
+        self.assertFalse(result["stored"])
+        self.assertIn("Only this scan",result["review_text"])
+
     def test_both_routes_process_only_current_pdf(self):
         db, tasks = Mock(), Mock()
         for func, extra in [(document_service.upload, {}),

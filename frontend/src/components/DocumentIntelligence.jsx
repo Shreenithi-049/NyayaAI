@@ -36,7 +36,8 @@ const copy = {
   reasoning: ["Reasoning","காரணங்கள்","तर्क"],
   findings: ["Findings","நீதிமன்றக் கண்டறிதல்கள்","निष्कर्ष"],
   requested: ["Relief sought","கோரிய நிவாரணம்","माँगी गई राहत"],
-  obligations: ["Contractual obligations","ஒப்பந்தக் கடமைகள்","अनुबंध के दायित्व"],
+  deadlines: ["Deadlines","காலக்கெடுகள்","समय सीमाएँ"],
+  obligations: ["Obligations","கடமைகள்","दायित्व"],
   statements: ["Statements and demands","கூற்றுகளும் கோரிக்கைகளும்","कथन और माँगें"],
   insufficient: ["Found insufficient","போதுமானதாக இல்லை","अपर्याप्त पाया गया"],
   purpose: ["Stated purpose","கூறப்பட்ட நோக்கம்","बताया गया उद्देश्य"],
@@ -121,9 +122,9 @@ export default function DocumentIntelligence({ id, language, upload, transient =
   </div>;
   const render = key => passage([key, data.sources[key]]);
   const citizen = data?.role === "CIVILIAN";
-  const order = citizen ? ["decision","obligations","statements","facts","issues","arguments","reasoning","granted","requested","interim",
+  const order = citizen ? ["decision","obligations","deadlines","statements","facts","issues","arguments","reasoning","granted","requested","interim",
     "background","history","provisions","precedents","findings","ruling_candidates"] :
-    ["background","obligations","statements","history","facts","issues","provisions","arguments","precedents","reasoning","findings","interim","decision","requested","granted","ruling_candidates"];
+    ["background","obligations","deadlines","statements","history","facts","issues","provisions","arguments","precedents","reasoning","findings","interim","decision","requested","granted","ruling_candidates"];
   const names = Object.entries(data?.parties || {});
   const partyLabel = name => name ? name.replace(/^\w+/, word => copy[word] ? t(word) : word) : t("empty");
   return <section className="rounded-xl border bg-white p-4 text-sm space-y-3" aria-busy={busy}>

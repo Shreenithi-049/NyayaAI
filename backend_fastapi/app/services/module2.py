@@ -67,12 +67,23 @@ def models(version):
 
 def passages(text):
     for match in re.finditer(r"\S.*?(?=(?<!\bEx\.)(?<!\bNo\.)(?<!\bRs\.)(?<!\bv\.)(?<!\bvs\.)(?<!\bMr\.)(?<!\bDr\.)(?<=[.!?।])\s+|(?<=:)[ \t]+(?-i:ORDER)\b|\n|$)", text, re.I):
-        for start in range(match.start(), match.end(), 900):
-            yield start, text[start:min(start+900,match.end())]
+        if re.fullmatch(r"---\s*Page\s+\d+\s*---", match[0].strip()):
+            continue
+        start = match.start()
+        while start < match.end():
+            end = min(start + 900, match.end())
+            if end < match.end() and not text[end].isspace():
+                boundary = text.rfind(" ", start + 600, end)
+                if boundary > start:
+                    end = boundary
+            yield start, text[start:end]
+            start = end
+            while start < match.end() and text[start].isspace():
+                start += 1
 
 
 def analyze(text, kind, language="en", pivot=None, predictor=None, deadline=None):
-    judicial = kind in {"judgment","order"}
+    judicial = kind in {"judgment","order","appeal"}
     refs, inventory, parties, entities = {}, {}, {}, []
     sections = defaultdict(list)
     issues = {}
@@ -108,7 +119,10 @@ def analyze(text, kind, language="en", pivot=None, predictor=None, deadline=None
             if line != original:
                 refs[sid]["role_from_translation"] = True
             for ent in predictions[start]["entities"] if line == original else ():
-                a,b = ent["start"],ent["end"]
+                a,b = ent.get("start"),ent.get("end")
+                if (type(a) is not int or type(b) is not int or not 0 <= a < b <= len(line)
+                        or not line[a:b].strip() or not ent.get("entity_group")):
+                    continue
                 if ent["entity_group"] in ("PROVISION", "STATUTE"):
                     add("provisions")
                 if judicial and ent["entity_group"] == "PRECEDENT":
@@ -122,11 +136,21 @@ def analyze(text, kind, language="en", pivot=None, predictor=None, deadline=None
             if judicial:
                 role = predictions[start]["role"]
                 refs[sid]["predicted_role"] = role
-                if role in ROLES:
+                if role in ROLES and len(re.findall(r"[^\W\d_]+", line)) >= 4:
                     add(ROLES[role])
         lower = line.lower()
-        if kind == "contract" and re.search(r"\b(shall|must|agrees to|obligated to)\b",lower):
+        duty = re.search(r"\b(shall|must|agrees? to|required to|obligated to|directed to|ordered to|called upon to)\b", lower)
+        due_date = re.search(r"\b(?:within|no later than|on or before|by|before|not later than)\s+(?:the\s+)?(?:\d+|[a-z]+(?:[- ]\w+)?\s+(?:days?|weeks?|months?|hours?))\b", lower)
+        reported = re.search(r"\b(alleged|argued|submitted|contended|claimed|sought|prayed|whether)\b",lower)
+        if not reported and duty and (kind in ("contract","legal_notice") or
+                                     judicial and re.search(r"\b(directs?|directed|ordered)\b",lower)):
             add("obligations")
+            if due_date:
+                add("deadlines")
+        if kind in ("legal_notice","petition") and re.search(r"\b(?:request(?:s|ed)?|pray(?:s|ed)?|demand(?:s|ed)?|seek(?:s)?|called upon)\b",lower):
+            add("requested")
+            if due_date:
+                add("deadlines")
         if kind in ("legal_notice","petition","affidavit") and re.search(r"\b(demand|declare|affirm|notify|request)\b",lower):
             add("statements")
         issue = ISSUE.search(line)
@@ -134,7 +158,7 @@ def analyze(text, kind, language="en", pivot=None, predictor=None, deadline=None
             add("issues")
             if issue:
                 issues.setdefault(issue[1], []).append(sid)
-        argument = re.search(r"\b(alleged|argued|submitted that|contended|claimed|asserted|according to|urged|sought|prayed)\b", lower)
+        argument = re.search(r"\b(alleged|argued|submitted that|contended|claimed|asserted|according to|urged|sought|prayed|argues|submits that|contends|alleges)\b", lower)
         if argument:
             for section in ("facts","findings","decision","ruling_candidates","reasoning"):
                 if sid in sections.get(section,()):
@@ -250,8 +274,8 @@ def analyze(text, kind, language="en", pivot=None, predictor=None, deadline=None
         for _,sid in e["admissibility"]+e["reliance"]:
             if sid not in e["sources"] or re.sub(r"\s+","",e["exhibit_number"].casefold()) not in re.sub(r"\s+","",refs[sid]["text"].casefold()):
                 raise ValueError("Invalid exhibit reference")
-    priorities = ("issues","facts","findings","decision","granted") if judicial else ("obligations","statements","requested")
-    overview = list(dict.fromkeys(sections[k][0] for k in priorities if k in sections))
+    priorities = ("issues","facts","arguments","reasoning","findings","decision","granted","deadlines") if judicial else ("obligations","deadlines","statements","requested")
+    overview = list(dict.fromkeys(sections[k][-1 if k=="decision" else 0] for k in priorities if k in sections))
     return dict(kind=kind, sources=refs, entities=entities, sections=sections,overview=overview,
                 evidence=list(inventory.values()), parties=parties,
                 mode="hybrid" if predictions else "rules", pivot=bool(pivot))

@@ -85,6 +85,7 @@ export function useLocalizedOutput(data, fields, enabled = true, target, private
   const displayData = useMemo(() => fields.includes("display_title") ? withDisplayNames(data) : data, [data, fields]);
   const plan = useMemo(() => planOutput(displayData, fields, language), [displayData, fields, language]);
   const [showOriginal, setShowOriginal] = useState(false);
+  useEffect(() => { setShowOriginal(false); }, [language]);
   const [snapshot, setSnapshot] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const cache = useRef({ source: null, locales: new Map() });

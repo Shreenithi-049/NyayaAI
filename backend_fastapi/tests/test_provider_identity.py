@@ -144,7 +144,7 @@ class IdentityTests(unittest.TestCase):
     def test_legacy_excerpt_keeps_provider_reference_in_role_search(self):
         from app.api import judge
         from app.services.legal_research_service import LegalResearchService
-        with self.sessions() as db, patch.object(judge, "search_judgments", return_value=[]), patch.object(
+        with self.sessions() as db, patch.object(judge.hybrid_search.ik, "search_judgments", return_value=[]), patch.object(
                 judge.semantic_search_service, "search", return_value=[{"id": 1}]):
             doc = fixture("Public judgment", "257876", legacy=True)
             doc.description = "Provider excerpt"

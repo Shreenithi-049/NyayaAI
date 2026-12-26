@@ -28,6 +28,23 @@ const assert = require("node:assert/strict");
       await page.locator("input[type=password]").fill(process.env.TEST_PASSWORD);
       await page.locator("button[type=submit]").click();
       await page.waitForURL("**/dashboard",{timeout:25000});
+      if (role === "civilian") {
+        for (const locale of ["ta","hi","en"]) {
+          await page.evaluate(lang=>localStorage.setItem("nyayaai_language",lang),locale);
+          await page.reload();
+          const nav = page.locator("div[role=navigation]");
+          await nav.waitFor({timeout:20000});
+          await page.waitForFunction(lang=>document.documentElement.lang===lang,locale);
+          const links = await nav.locator("a").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")));
+          assert.equal(new Set(links).size,6);
+          for (const target of links) {
+            await nav.locator('a[href="'+target+'"]').click({timeout:12000});
+            await page.waitForURL(url=>url.pathname===target,{timeout:10000});
+            await page.goto("/dashboard");
+          }
+          console.log("Citizen navigation",locale,"six routes passed");
+        }
+      }
       const lawyer = role === "lawyer";
       const path = lawyer ? "/lawyer/advanced-research" : role === "civilian" ? "/citizen/legal-repository" : "/repository";
       const link = href => page.locator('a[href="'+href+'"]').filter({visible:true}).last();

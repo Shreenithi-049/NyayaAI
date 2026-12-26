@@ -1,0 +1,62 @@
+{
+  "STATUTE": {
+    "missed": 5,
+    "overlapping_boundary": 4,
+    "extra": 4,
+    "no_overlap": 1
+  },
+  "PRECEDENT": {
+    "missed": 4,
+    "overlapping_boundary": 4,
+    "extra": 10
+  },
+  "ORG": {
+    "missed": 7,
+    "overlapping_boundary": 5,
+    "extra": 9,
+    "no_overlap": 1,
+    "wrong_label_same_span": 1
+  },
+  "PROVISION": {
+    "missed": 1,
+    "no_overlap": 1,
+    "extra": 1
+  },
+  "RESPONDENT": {
+    "missed": 1,
+    "overlapping_boundary": 1,
+    "extra": 1
+  },
+  "OTHER_PERSON": {
+    "extra": 7,
+    "missed": 4,
+    "no_overlap": 1,
+    "overlapping_boundary": 2,
+    "wrong_label_same_span": 1
+  },
+  "COURT": {
+    "missed": 2,
+    "overlapping_boundary": 2,
+    "extra": 2
+  },
+  "WITNESS": {
+    "missed": 2,
+    "overlapping_boundary": 2,
+    "extra": 3
+  },
+  "CASE_NUMBER": {
+    "extra": 2,
+    "missed": 1,
+    "overlapping_boundary": 1
+  },
+  "GPE": {
+    "extra": 7,
+    "missed": 1,
+    "overlapping_boundary": 1
+  },
+  "DATE": {
+    "missed": 3,
+    "overlapping_boundary": 3,
+    "extra": 5
+  }
+}

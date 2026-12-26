@@ -1,0 +1,161 @@
+{
+  "judgment": {
+    "text": "Facts: The delivery took place on Monday. Whether the goods arrived on time? The buyer contends that delivery was late. We find delivery was timely because the receipt records Monday. The appeal is dismissed.",
+    "sections": {
+      "facts": [
+        "S15"
+      ],
+      "issues": [
+        "S57"
+      ],
+      "arguments": [
+        "S92"
+      ],
+      "findings": [
+        "S135"
+      ],
+      "reasoning": [
+        "S135"
+      ],
+      "decision": [
+        "S199"
+      ]
+    },
+    "explanation": [
+      {
+        "source": "S199",
+        "section": "decision",
+        "text": "The court rejected the appeal.",
+        "method": "plain"
+      },
+      {
+        "source": "S57",
+        "section": "issues",
+        "text": "Whether the goods arrived on time?",
+        "method": "excerpt"
+      },
+      {
+        "source": "S15",
+        "section": "facts",
+        "text": "Facts: The delivery took place on Monday.",
+        "method": "excerpt"
+      },
+      {
+        "source": "S92",
+        "section": "arguments",
+        "text": "The buyer contends that delivery was late.",
+        "method": "excerpt"
+      },
+      {
+        "source": "S135",
+        "section": "reasoning",
+        "text": "We find delivery was timely because the receipt records Monday.",
+        "method": "excerpt"
+      }
+    ],
+    "question": "What was the final decision?",
+    "hits": [
+      "S199"
+    ],
+    "followup": [
+      "S199"
+    ],
+    "pages": [
+      "3"
+    ]
+  },
+  "contract": {
+    "text": "The buyer shall pay within 14 days. The supplier must retain the receipt.",
+    "sections": {
+      "obligations": [
+        "S15",
+        "S51"
+      ],
+      "deadlines": [
+        "S15"
+      ]
+    },
+    "explanation": [
+      {
+        "source": "S15",
+        "section": "deadlines",
+        "text": "The buyer shall pay within 14 days.",
+        "method": "excerpt"
+      },
+      {
+        "source": "S51",
+        "section": "obligations",
+        "text": "The supplier must retain the receipt.",
+        "method": "excerpt"
+      }
+    ],
+    "question": "What deadlines apply?",
+    "hits": [
+      "S15"
+    ],
+    "followup": [
+      "S15"
+    ],
+    "pages": [
+      "3"
+    ]
+  },
+  "petition": {
+    "text": "The petitioner requests an extension of time. The petitioner alleges that records were unavailable.",
+    "sections": {
+      "requested": [
+        "S15"
+      ],
+      "arguments": [
+        "S61"
+      ]
+    },
+    "explanation": [
+      {
+        "source": "S61",
+        "section": "arguments",
+        "text": "The petitioner alleges that records were unavailable.",
+        "method": "excerpt"
+      },
+      {
+        "source": "S15",
+        "section": "requested",
+        "text": "The petitioner requests an extension of time.",
+        "method": "excerpt"
+      }
+    ],
+    "question": "What deadlines apply?",
+    "hits": [],
+    "followup": [],
+    "pages": []
+  },
+  "legal_notice": {
+    "text": "The sender demands payment within ten days. The contract was signed last year.",
+    "sections": {
+      "requested": [
+        "S15"
+      ],
+      "deadlines": [
+        "S15"
+      ]
+    },
+    "explanation": [
+      {
+        "source": "S15",
+        "section": "deadlines",
+        "text": "The sender demands payment within ten days.",
+        "method": "excerpt"
+      }
+    ],
+    "question": "What deadlines apply?",
+    "hits": [
+      "S15"
+    ],
+    "followup": [
+      "S15"
+    ],
+    "pages": [
+      "3"
+    ]
+  }
+}

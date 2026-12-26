@@ -25,7 +25,7 @@ export async function askDocument({ id, upload, language, transient }, question,
   const path = upload ? "/documents/intelligence/private" : `/documents/${id}/${transient ? "reader-intelligence" : "intelligence"}`;
   const { data } = await api.post(path, payload, { timeout: 120000 });
   const sources = Object.entries(data.matches).map(([key, row]) => ({
-    id: key, title: `${key} · ${row.start}–${row.end}`, excerpt: row.text,
+    id: key, title: [row.page_marker, key, `${row.start}–${row.end}`].filter(Boolean).join(" · "), excerpt: row.text,
   }));
   const paragraphs = sources.map(({ id }) => ({
     text: data.answer?.find(item => item.source === id)?.text || data.matches[id].display || data.matches[id].text,

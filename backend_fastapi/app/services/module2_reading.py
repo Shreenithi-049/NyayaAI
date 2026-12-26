@@ -32,14 +32,19 @@ def explanation(result):
     sections = result["sections"]
     items = []
     used = set()
-    for key in ("issues","facts","obligations","statements","reasoning","findings","decision","granted"):
+    for key in ("decision","deadlines","obligations","issues","facts","arguments","statements","requested","reasoning","findings","granted","provisions"):
         candidates = [sid for sid in sections.get(key,[]) if sid not in used]
         if key=="decision":
             candidates.reverse()
         for sid in candidates:
             raw = result["sources"][sid]
             text = raw.get("pivot",raw["text"])
-            if len(text)<12 or len(text)>850 or text.startswith("--- Page"):
+            if len(re.findall(r"[^\W\d_]+", text)) < 4 or len(text)<12 or len(text)>850 or text.startswith("--- Page"):
+                continue
+            if re.fullmatch(r"[\W\d]*(?:(?:INR|Rs|rupees|lakh|crore|only|and|of)\b[\W\d]*)+", text, re.I):
+                continue
+            if not re.search(r"[.!?।]\s*$", text) and not re.search(
+                    r"\b(is|are|was|were|shall|must|whether|held|find|agreed|directed|ordered|allowed|dismissed)\b", text, re.I):
                 continue
             simplified = simplify(text)
             items.append(dict(source=sid,section=key,text=simplified,
@@ -60,9 +65,20 @@ def respond(result,question,previous=()):
             hits, _ = respond(result, part, previous)
             combined.extend(hits[:2])
         return list(dict.fromkeys(combined))[:5], "related" if combined else "unknown"
+    prior = {key for key in previous if key in refs}
+    if re.fullmatch(r"(?:on )?(?:what|which) page(?: is (?:this|that))?[?. ]*", q):
+        hits = list(dict.fromkeys(k for k in previous if k in refs and refs[k].get("page_marker")))[:5]
+        return hits, "excerpt" if hits else "unknown"
+    if prior and re.search(r"\b(?:what|which) page\b", q):
+        return list(dict.fromkeys(k for k in previous if k in refs and refs[k].get("page_marker")))[:5], "excerpt"
+    for pattern, section in ((r"(?:what|which|when|any|show|list|explain).{0,20}(?:deadlines?|time limits?|due dates?)|when (?:is|must|should)", "deadlines"),
+                             (r"(?:what|which|list|explain).{0,20}(?:obligations|duties|must i do)", "obligations"),
+                             (r"(?:what|which|list|explain).{0,20}(?:arguments|submissions)", "arguments")):
+        if re.fullmatch(pattern+r"(?: apply| are there| exist)?[?. ]*", q):
+            hits = result["sections"].get(section, [])[:5]
+            return hits, "excerpt" if hits else "unknown"
     numbers = {m[0].casefold() for m in EXHIBIT.finditer(question)}
     party = re.search(r"\b("+PARTY+r")\b",q)
-    prior = {key for key in previous if key in refs}
     if not numbers and not prior and re.search(r"\b(it|its|them|those)\b",q) and not party:
         return [],"unknown"
     if prior and re.search(r"\b(passages?|paragraphs?|sources?|supporting (?:text|evidence))\b", q) and re.search(r"\b(answer|support|this|that|those|previous)\b", q):

@@ -126,7 +126,10 @@ export default function CitizenLegalRepositoryPage() {
       </div>
 
       <RepositoryStats />
-      <RepositorySearch onResults={setMatches} />
+      <RepositorySearch onResults={ids => {
+        setMatches(ids);
+        setActiveTab(ids === null ? "OPEN" : "ALL");
+      }} />
       <div className="flex flex-wrap gap-2 border-b border-[#ded9ce] pb-5">
         {CATEGORIES.filter(cat => cat !== "OPEN" || matches === null).map((cat) => {
           const meta = CATEGORY_META[cat];

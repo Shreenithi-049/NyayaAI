@@ -7,8 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.repositories.document_repository import official_documents, get_by_external_id, get_official_by_id
 from app.models.legal_document import LegalDocument
+from app.models.legal_entity import LegalEntity
 from app.services.case_processing_service import process_judgment
 from app.services.query_intelligence import words, references
+from app.services import judicial_evidence as evidence, hybrid_search
 from app.services.legal_research_service import legal_research_service
 from app.services.semantic_search_service import semantic_search_service
 
@@ -26,7 +28,10 @@ class CaseBriefService:
         preferred_court = self._clean(payload.get("preferred_court"))
         start_year = self._year(payload.get("start_year"))
         end_year = self._year(payload.get("end_year"))
+        if start_year and end_year and start_year > end_year:
+            raise ValueError("Start year exceeds end year.")
         extracted = self._extract_input(facts, issue, law)
+        issue = hybrid_search.english_query(issue)
         query = "\n".join(filter(None, [issue, facts, law]))
 
         # Keep submitted case facts local. Public issue discovery uses advanced research.
@@ -34,16 +39,26 @@ class CaseBriefService:
             court=preferred_court if preferred_court and preferred_court != "All Courts" else "",
             start=start_year or 0, end=end_year or 9999)
         cases = []
-        query_terms = self._terms(" ".join([facts, issue, law]))
+        seen = set()
         for candidate in candidates:
             doc = db.get(LegalDocument, candidate["id"])
             if not doc or not self._within_years(doc.year, start_year, end_year):
                 continue
             if preferred_court and preferred_court != "All Courts" and preferred_court.lower() not in (doc.court or "").lower():
                 continue
-            score = self._score(doc, candidate["similarity"], query_terms, law, case_type)
-            cases.append(self._case_result(doc, score, facts, issue, law))
-        cases.sort(key=lambda item: item["similarity_score"], reverse=True)
+            if case_type and case_type != "Other" and not legal_research_service._matches_category(doc,case_type):
+                continue
+            identity = doc.external_id or doc.id
+            if identity in seen:
+                continue
+            paragraph = evidence.passage(f"{issue} {law}",doc.judgment_text or doc.extracted_text or "")
+            if not paragraph:
+                continue
+            seen.add(identity)
+            cases.append(self._case_result(doc, paragraph, facts, issue, law))
+        # Prefer factual overlap only among decisions with issue evidence.
+        cases.sort(key=lambda row: len(words(facts) & words(" ".join(
+            line for line in row["similar_facts"] if line != self.INSUFFICIENT))), reverse=True)
         cases = cases[:10]
         favorable = sum(item["favorability"] == "Favorable" for item in cases)
         unfavorable = sum(item["favorability"] == "Unfavorable" for item in cases)
@@ -52,17 +67,16 @@ class CaseBriefService:
                 "overall_research_insight": self._insight(cases, favorable, unfavorable),
                 "research_note": "Research analysis only. It is not a prediction of the outcome in the current case."}
 
-    def _case_result(self, doc: LegalDocument, score: float, facts: str, issue: str, law: str) -> dict[str, Any]:
+    def _case_result(self, doc: LegalDocument, paragraph: dict, facts: str, issue: str, law: str) -> dict[str, Any]:
         text = self._clean(doc.judgment_text or doc.extracted_text or "")
         reasoning = self._clean(doc.court_reasoning or "") or self._extract_sentences(text, r"reason|therefore|held|conclude")
-        outcome = self._outcome(doc.final_decision or text)
-        paragraph = self._paragraph(doc.judgment_text or doc.extracted_text or "", issue, law)
+        outcome = self._outcome(doc.judgment_text or doc.extracted_text or "")
         similar, different = self._fact_comparison(facts, self._clean(doc.case_facts or ""))
         favorability = self._favorability(outcome, facts)
         source = legal_research_service._source(doc, paragraph["number"])
         return {"case_name": doc.case_name or doc.title, "court": doc.court or self.INSUFFICIENT, "year": doc.year,
                 "judges": doc.judges, "citation": doc.citation, "indian_kanoon_id": doc.external_id,
-                "similarity_score": score, "similarity_explanation": self._similarity_explanation(score),
+                "similarity_explanation": ", ".join(paragraph["terms"] + evidence.identities(issue+" "+law)),
                 "outcome": outcome, "court_reasoning": reasoning or self.INSUFFICIENT,
                 "relevant_paragraphs": [paragraph] if paragraph["text"] else [], "similar_facts": similar,
                 "distinguishing_facts": different, "favorability": favorability,
@@ -83,71 +97,47 @@ class CaseBriefService:
                 "positions": cls.INSUFFICIENT}
 
     @staticmethod
-    def _score(doc: LegalDocument, semantic: float, terms: set[str], law: str, case_type: str) -> float:
-        text = " ".join(filter(None, [doc.case_facts, doc.legal_issues, doc.acts_sections, doc.court_reasoning, doc.summary])).lower()
-        overlap = len(terms & words(text)) / max(1, len(terms)) * 100
-        statutory = 100 if law and any(part.lower() in text for part in re.findall(r"[\w]+", law) if len(part) > 3) else (50 if not law else 0)
-        authority = 100 if "supreme court" in (doc.court or "").lower() else 75 if "high court" in (doc.court or "").lower() else 50
-        type_match = 100 if case_type and case_type.lower() in text else 50
-        return round(min(100, semantic * 0.45 + overlap * 0.25 + statutory * 0.12 + authority * 0.1 + type_match * 0.08), 2)
+    def _outcome(text):
+        return evidence.disposition(text) or "Outcome could not be reliably extracted."
 
     @classmethod
-    def _paragraph(cls, text: str, issue: str, law: str) -> dict[str, Any]:
-        paragraphs = [cls._clean(p) for p in re.split(r"\n\s*\n", text) if cls._clean(p)]
-        terms = cls._terms(f"{issue} {law}")
-        best = max(paragraphs, key=lambda p: len(terms & set(cls._terms(p))), default="")
-        number = None
-        match = re.match(r"(?:paragraph\s*)?(\d{1,4})[.)\s-]", best, re.I)
-        if match:
-            number = int(match.group(1))
-        return {"number": number, "text": best, "source_text_available": bool(best)}
+    def _fact_comparison(cls, current, judgment):
+        shared, different = [], []
+        for line in evidence.propositions(judgment):
+            overlap = words(line) & words(current)
+            if len(overlap) >= 2:
+                shared.append(line)
+            elif len(words(line)) >= 3:
+                different.append(line)
+        return shared[:3] or [cls.INSUFFICIENT], different[:3] or [cls.INSUFFICIENT]
 
     @staticmethod
-    def _outcome(text: str) -> str:
-        patterns = [(r"bail\s+(?:is\s+)?granted", "Bail granted"), (r"bail\s+(?:is\s+)?rejected|bail\s+denied", "Bail rejected"),
-                    (r"petition\s+(?:is\s+)?allowed", "Petition allowed"), (r"petition\s+(?:is\s+)?dismissed", "Petition dismissed"),
-                    (r"appeal\s+(?:is\s+)?allowed", "Appeal allowed"), (r"appeal\s+(?:is\s+)?dismissed", "Appeal dismissed"),
-                    (r"conviction\s+(?:is\s+)?upheld", "Conviction upheld"), (r"conviction\s+(?:is\s+)?set aside", "Conviction set aside"), (r"matter\s+(?:is\s+)?remanded", "Matter remanded")]
-        for pattern, result in patterns:
-            if re.search(pattern, text or "", re.I):
-                return result
-        return "Outcome could not be reliably extracted."
-
-    @classmethod
-    def _fact_comparison(cls, current: str, judgment: str) -> tuple[list[str], list[str]]:
-        if not judgment:
-            return [cls.INSUFFICIENT], [cls.INSUFFICIENT]
-        current_terms, judgment_terms = cls._terms(current), cls._terms(judgment)
-        shared = sorted(current_terms & judgment_terms)[:8]
-        different = sorted((judgment_terms - current_terms))[:6]
-        return ([f"Shared factual/legal concepts: {', '.join(shared)}."] if shared else [cls.INSUFFICIENT],
-                [f"Judgment-only concepts requiring factual distinction: {', '.join(different)}."] if different else [cls.INSUFFICIENT])
-
-    @staticmethod
-    def _favorability(outcome: str, facts: str) -> str:
-        if outcome == "Outcome could not be reliably extracted.": return "Neutral"
-        seeking = any(word in facts.lower() for word in ("bail", "allow", "quash", "acquit", "relief"))
-        if seeking and any(word in outcome.lower() for word in ("granted", "allowed", "set aside")): return "Favorable"
-        if seeking and any(word in outcome.lower() for word in ("rejected", "dismissed", "upheld")): return "Unfavorable"
-        return "Partially Favorable"
+    def _favorability(outcome, facts):
+        sought = re.search(r"\b(?:seek(?:s|ing)?|prays for) (?:the )?(bail|dismissal of (?:the )?(?:appeal|petition))", facts,re.I)
+        if not sought or "part" in outcome.lower():
+            return "Neutral"
+        if sought[1].lower()=="bail" and "bail" in outcome.lower():
+            return "Favorable" if "granted" in outcome.lower() else "Unfavorable" if re.search("denied|rejected",outcome,re.I) else "Neutral"
+        if sought[1].split()[-1].lower() in outcome.lower():
+            return "Favorable" if "dismissed" in outcome.lower() else "Unfavorable" if "allowed" in outcome.lower() else "Neutral"
+        return "Neutral"
 
     @staticmethod
     def _favorability_reason(status: str, outcome: str) -> str:
-        return f"Classified from the extracted outcome '{outcome}' and the stated case facts; this is not a prediction."
+        if status == "Neutral":
+            return "The available order and requested relief do not establish a clear comparison."
+        comparison = "aligns with" if status=="Favorable" else "conflicts with"
+        return f"The recorded disposition {comparison} the requested relief. Order excerpt: {outcome}"
 
     @staticmethod
     def _insight(cases: list[dict], favorable: int, unfavorable: int) -> dict[str, Any]:
         favorable_terms = sorted({term for item in cases if item["favorability"] == "Favorable" for term in item["similar_facts"]})
         unfavorable_terms = sorted({term for item in cases if item["favorability"] == "Unfavorable" for term in item["similar_facts"]})
-        return {"highly_similar_cases": sum(item["similarity_score"] >= 70 for item in cases), "favorable_cases": favorable,
+        return {"highly_similar_cases": None, "favorable_cases": favorable,
             "unfavorable_cases": unfavorable, "common_factors_favorable": " ".join(favorable_terms) or CaseBriefService.INSUFFICIENT,
             "common_factors_unfavorable": " ".join(unfavorable_terms) or CaseBriefService.INSUFFICIENT,
             "important_factual_distinctions": " ".join(sorted({term for item in cases for term in item["distinguishing_facts"]})) or CaseBriefService.INSUFFICIENT,
             "important_legal_distinctions": "; ".join(sorted({item["court_reasoning"][:180] for item in cases})) or CaseBriefService.INSUFFICIENT}
-
-    @staticmethod
-    def _similarity_explanation(score: float) -> str:
-        return "High similarity based on combined semantic retrieval, factual/legal term overlap, statutory fit, court authority, and case type." if score >= 70 else "Similarity is based on combined retrieval and available document metadata; verify the full judgment."
 
     @staticmethod
     def _terms(text: str) -> set[str]: return words(text)
@@ -168,12 +158,27 @@ class CaseBriefService:
         return " ".join(sentence.strip() for sentence in re.split(r"(?<=[.!?])\s+", text) if re.search(pattern, sentence, re.I))[:1500]
 
     def generate(self, db: Session, case_id: str) -> dict:
-        doc = get_by_external_id(db, case_id) or (get_official_by_id(db, int(case_id)) if str(case_id).isdigit() else None)
+        match = re.fullmatch(r"(?:(ik|local)-)?([1-9][0-9]{0,17})", str(case_id))
+        if not match:
+            return {"error": "Invalid judgment identifier."}
+        namespace, number = match.groups()
+        external = get_by_external_id(db, number) if namespace != "local" else None
+        local = get_official_by_id(db, int(number)) if namespace != "ik" else None
+        if external and local and external.id != local.id:
+            return {"error":"Choose the repository or provider identifier.", "ambiguous":True}
+        doc = external or local
         if not doc:
             return {"error": "Judgment not found in the repository."}
-        parts = process_judgment(doc.judgment_text or doc.extracted_text or "")
-        source = legal_research_service._source(doc, 1)
-        return {"case_information": {"case_name": doc.case_name or doc.title, "court": doc.court, "year": doc.year,
+        body = doc.judgment_text or doc.extracted_text or ""
+        parts = process_judgment(body)
+        rows = (db.query(LegalEntity).filter(LegalEntity.document_id==doc.id)
+                .order_by(LegalEntity.start_offset,LegalEntity.id).limit(250).all())
+        entities = [dict(value=e.entity_text,kind=e.entity_type,page=e.page_number,
+                         offset=e.start_offset,language=e.source_language,
+                         method=e.extraction_method,uncertain=e.is_uncertain,
+                         verification=e.verification_status) for e in rows if e.entity_text in body]
+        source = legal_research_service._source(doc, None)
+        return {"entities":entities, "ner_status":doc.ner_status, "case_information": {"case_name": doc.case_name or doc.title, "court": doc.court, "year": doc.year,
                                      "citation": doc.citation, "indian_kanoon_id": doc.external_id},
                 "facts": parts["case_facts"] or doc.case_facts or "Not identified.",
                 "legal_issues": parts["legal_issues"] or doc.legal_issues or "Not identified.",
@@ -181,10 +186,10 @@ class CaseBriefService:
                 "law_applied": parts["acts_sections"] or doc.acts_sections or doc.acts or "Not identified.",
                 "precedents": {"followed": [], "distinguished": []},
                 "court_reasoning": parts["court_reasoning"] or doc.court_reasoning or "Not identified.",
-                "ratio_decidendi": (parts["court_reasoning"] or doc.court_reasoning or doc.summary or "Not identified.")[:1200],
+                "ratio_decidendi": "Requires review of the reasoning and material facts.",
                 "obiter_dicta": "Not identified from the extracted judgment text.",
-                "final_decision": parts["final_decision"] or doc.final_decision or "Not identified.",
-                "source_citation": source, "confidence_score": 85.0 if doc.judgment_text or doc.extracted_text else 45.0}
+                "final_decision": self._outcome(doc.judgment_text or doc.extracted_text or ""),
+                "source_citation": source}
 
 
 case_brief_service = CaseBriefService()

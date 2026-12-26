@@ -52,6 +52,11 @@ class AssistantPlan(TurnPlan):
 
 
 PLAN_PROMPT = """You are NyayaAI Intelligent Assistant. Use history as context, never evidence.
+Answer the latest turn first. On follow-ups, use facts already supplied and give only the
+new step or detail requested. Never repeat the previous introduction, disclaimer or checklist.
+For a practical question lead with the most useful immediate action, explain why, and identify
+what to preserve or whom to approach if relevant. Do not invent missing facts. When a material
+fact would change the answer, ask one focused question after giving any safe common steps.
 Resolve pronouns and implicit subjects, retaining earlier facts until a topic switch. Answer every
 part, even when categories overlap. Use response_language first, then an explicit request, then
 the user's language including Tamil, Hindi, romanized or mixed input, then locale. Preserve names.
@@ -124,7 +129,7 @@ def _retrieve_sources(db: Session, query: str, *, local_only=False) -> list[Chat
         and hit["similarity_score"] >= threshold
         and hit["matched_snippet"].strip() != hit["title"].strip()
     ]
-    if not local_only and not candidates and hybrid_search.allowance():
+    if not local_only and not candidates and (hybrid_search.allowance() or hybrid_search.free_account()):
         live = hybrid_search.retrieve(db, query, source="live")["results"]
     if not candidates and not live:
         return []
@@ -187,6 +192,7 @@ def _offline(request, role, catalog):
 
 def _orientation(text):
     # Keep authority-like and quantified claims out of the uncited channel.
+    text = "\n".join(line for line in text.splitlines() if not re.search(r"https?://|₹|\b(?:guaranteed|entitled to|will win)\b", line, re.I))
     if re.search(r"https?://|₹|\bv[s]?\.\s|\b(?:must|will win|will receive|have the right to)\b|(?:section|article)\s*\d|\d{3,}|\b(?:section|article|versus|SCC|AIR|guaranteed|entitled to|must pay)\b|धारा|अनुच्छेद|பிரிவு", text, re.I):
         return ""
     return text.strip()
@@ -200,9 +206,10 @@ def _localize_guidance(text, language):
     from app.services.cached_translation_service import translation_service
     try:
         translated = translation_service.translate_batch([text], language, "auto", deadline=monotonic() + 15)[0]
-        if re.search(script, translated):
+        if (isinstance(translated, str) and re.search(script, translated)
+                and re.findall(r"\d+", text) == re.findall(r"\d+", translated)):
             return translated
-    except (RuntimeError, TimeoutError, OSError, ValueError):
+    except (RuntimeError, TimeoutError, OSError, ValueError, TypeError, IndexError):
         pass
     notice = {"ta": "மொழிபெயர்ப்பு கிடைக்கவில்லை.", "hi": "अनुवाद उपलब्ध नहीं है।"}
     return notice[language] + "\n" + text
@@ -210,6 +217,19 @@ def _localize_guidance(text, language):
 
 def answer_turn(db: Session, request: CitizenChatRequest, role="CIVILIAN") -> CitizenChatResponse:
     conversation = {**request.model_dump(), "role": role}
+    if request.history:
+        conversation["follow_up_instruction"] = (
+            "If this continues the previous issue, answer only the latest request. "
+            "Give a concrete example or distinguish the purpose of each item. "
+            "Do not repeat prior escalation steps or end with a question unless essential."
+        )
+    if role == "LAWYER":
+        conversation["professional_instructions"] = (
+            "Separate client assertions, questions for proof, and judicial findings. "
+            "Identify the disputed element, strongest counterposition, record gaps and procedural next step. "
+            "Use only supplied quotations for holdings. Never infer current validity or binding status. "
+            "Do not put parties, identifiers or private facts in retrieval queries."
+        )
     catalog = guide(role)
     try:
         plan = generate_chat_output(PLAN_PROMPT, {**conversation, "catalog": catalog}, AssistantPlan, 2400)
@@ -229,7 +249,7 @@ def answer_turn(db: Session, request: CitizenChatRequest, role="CIVILIAN") -> Ci
         response.paragraphs.append(ChatParagraph(text=text, source_ids=[]))
 
     if plan.reply.strip() and plan.intent != "legal":
-        add(plan.reply)
+        add(_localize_guidance(plan.reply, language))
     if plan.intent != "legal":
         if re.fullmatch(r"(?:hi|hello|hey|thanks|how are you|வணக்கம்|नमस्ते)[ .!?]*", request.question, re.I):
             response.links = {}
@@ -241,7 +261,7 @@ def answer_turn(db: Session, request: CitizenChatRequest, role="CIVILIAN") -> Ci
     guidance = _orientation(getattr(plan, "guidance", ""))
     extra = _orientation(plan.reply) if getattr(plan, "mixed", False) else ""
     if extra:
-        add(extra)
+        add(_localize_guidance(extra, language))
     if guidance:
         add(f"**{label}**\n{_localize_guidance(guidance, language)}")
     query = plan.query.strip()[:500]
@@ -257,6 +277,9 @@ def answer_turn(db: Session, request: CitizenChatRequest, role="CIVILIAN") -> Ci
             return response
         sources = []
 
+    if sources and role == "LAWYER":
+        from app.services.judicial_evidence import passage
+        sources = [source for source in sources if passage(query, source.excerpt)]
     if sources:
         try:
             answer = generate_chat_output(
@@ -281,11 +304,11 @@ def answer_turn(db: Session, request: CitizenChatRequest, role="CIVILIAN") -> Ci
                 for key, quote in zip(paragraph.source_ids, paragraph.quotes):
                     if quote not in available[key].quotes:
                         available[key].quotes.append(quote)
-                response.paragraphs.append(ChatParagraph(text=paragraph.text, source_ids=paragraph.source_ids))
+                response.paragraphs.append(ChatParagraph(text=_localize_guidance(paragraph.text, language), source_ids=paragraph.source_ids))
             cited = {key for paragraph in response.paragraphs for key in paragraph.source_ids}
             if cited:
                 response.status = "supported"
                 response.sources = [source for source in sources if source.id in cited]
-    if response.status == "limited":
+    if response.status == "limited" and not guidance:
         add(missing)
     return response

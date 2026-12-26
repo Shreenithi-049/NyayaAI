@@ -57,7 +57,7 @@ class DiscoveryTests(unittest.TestCase):
         row = dict(cnr="TEST000000000001", petitionerAdvocates=["Example"],
                    aiKeywords=["land fraud"], caseType="CIVIL")
         unrelated = dict(row, cnr="TEST000000000002", aiKeywords=["other topic"])
-        embed.return_value = np.array([[1.,0.],[1.,0.],[0.,1.]])
+        embed.return_value = np.array([[1.,0.],[0.,1.]])
         with patch.object(self.service, "_request_page", side_effect=[
             ([], 0, False, 200), ([row, unrelated], 2, False, 200)
         ]) as fetch:
@@ -69,6 +69,10 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual([case["cnr"] for case in result["relatedCases"]], [row["cnr"]])
         self.assertEqual(result["relatedCases"][0]["advocates"], ["Example"])
         self.assertFalse(self.service._lawyer_cache)
+        self.assertEqual(result["appearanceCount"], 1)
+        appearance = result["appearances"][0]
+        self.assertEqual(appearance["verification"], "court_record")
+        self.assertFalse(appearance["verified"] or appearance["contactVerified"])
 
     @patch("app.services.ecourts_service.get_settings")
     @patch("app.services.ecourts_service.multilingual_embedding_service.embed_batch")
@@ -97,7 +101,7 @@ class DiscoveryTests(unittest.TestCase):
 
     @patch("app.services.ecourts_service.multilingual_embedding_service.embed_batch")
     def test_supported_associations_only(self, embed):
-        embed.return_value = np.array([[1.,0.],[1.,0.],[1.,0.],[0.,1.]])
+        embed.return_value = np.array([[1.,0.],[0.,1.]])
         other = dict(self.record, cnr="TEST000000000002", title="Other matter")
         matches = self.service.aggregate_advocates([self.record, self.record, other], {"legal_issue":"interim relief"})
         self.assertEqual(len(matches), 1)

@@ -24,16 +24,16 @@
     @apply inline-flex items-center justify-center gap-2 bg-gold-400 hover:bg-gold-500 text-navy-900 font-bold text-sm px-5 py-2.5 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md;
   }
   .card {
-    @apply bg-white rounded-xl border border-[#e8e4da] shadow-[0_1px_2px_rgba(20,36,58,.04)] hover:shadow-[0_12px_30px_rgba(20,36,58,.08)] transition-all duration-200;
+    @apply bg-white rounded-2xl border border-[#e8e4da] shadow-[0_1px_2px_rgba(20,36,58,.04)] hover:shadow-sm transition-all duration-200;
   }
   .input-field {
     @apply w-full border border-[#ded9ce] rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 bg-[#fffefb] focus:outline-none focus:ring-4 focus:ring-gold-400/15 focus:border-gold-500 transition-all duration-150;
   }
   .section-label {
-    @apply text-[10px] font-bold uppercase tracking-[0.18em] text-gold-600 mb-2;
+    @apply text-xs font-bold uppercase tracking-wider text-gold-600 mb-2;
   }
   .page-title {
-    @apply text-3xl font-normal text-navy-800 leading-tight;
+    @apply font-sans text-3xl font-bold text-navy-800 leading-tight;
   }
   .badge {
     @apply inline-flex items-center gap-1 text-[11px] font-bold tracking-wide px-2.5 py-1 rounded-md;
@@ -52,7 +52,20 @@
 ::-webkit-scrollbar-thumb:hover { background: #1e3a5f; }
 
 .nyaya-hero { position: relative; overflow: hidden; border-radius: 1rem; background-color: #102035; background-image: linear-gradient(90deg, rgba(9,20,34,.97) 0%, rgba(16,32,53,.91) 46%, rgba(16,32,53,.60) 100%), url('../public/assets/backgrounds/judicial-architecture-hero.png'); background-position: center; background-size: cover; }
-.nyaya-hero::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(90deg, rgba(201,168,76,.12) 1px, transparent 1px), linear-gradient(rgba(201,168,76,.08) 1px, transparent 1px); background-size: 72px 72px; opacity: .25; pointer-events: none; }
+.portal-banner {
+  background: linear-gradient(90deg, #f7f5ef80, #f7f5eff5 38%, #f7f5eff5 62%, #f7f5ef80),
+    url('../public/assets/backgrounds/judicial-architecture-hero.png') center / cover;
+  border-block: 1px solid #c9a84c;
+}
+.nyaya-hero h1, .card h3 {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+@media (max-width: 640px) {
+  .portal-banner { background-blend-mode: normal, luminosity; background-color: #f7f5ef; }
+  .nyaya-hero { padding: 1.25rem; }
+}
 .nyaya-hero > * { position: relative; z-index: 1; }
 .archive-rule { height: 1px; background: linear-gradient(90deg, #c9a84c, #f2d98a, transparent); }
 @media (prefers-reduced-motion: no-preference) { .page-enter { animation: page-enter .35s ease-out both; } }

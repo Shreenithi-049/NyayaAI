@@ -1,0 +1,15 @@
+Isolated browser replay, 16 December 2026. Selected milestones. PowerShell redirected run exit 1. Independent native replay exit 0, nine pass milestones and clean shutdown.
+INFO:     Application startup complete.
+lawyer search returned the local reader link
+lawyer reader, hybrid entities, explanation, decision, follow-up and absent exhibit passed
+lawyer Private scanned upload and examination passed
+Citizen navigation ta six routes passed
+Citizen navigation hi six routes passed
+Citizen navigation en six routes passed
+civilian search returned the local reader link
+civilian reader, hybrid entities, explanation, decision, follow-up and absent exhibit passed
+civilian Private scanned upload and examination passed
+judge search returned the local reader link
+judge reader, hybrid entities, explanation, decision, follow-up and absent exhibit passed
+judge Private scanned upload and examination passed
+INFO:     Application shutdown complete.

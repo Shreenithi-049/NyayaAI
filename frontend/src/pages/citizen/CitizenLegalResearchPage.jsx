@@ -17,9 +17,9 @@ function ResultCard({ item, display, onOpen, t }) {
   return (
     <div
       className={`card p-5 space-y-3 transition-colors ${docId ? "cursor-pointer hover:border-gold-400" : ""}`}
-      onClick={() => docId && onOpen(docId)}
+      onClick={event => !event.target.closest("details") && docId && onOpen(docId)}
       onKeyDown={(event) => {
-        if (docId && (event.key === "Enter" || event.key === " ")) onOpen(docId);
+        if (event.target === event.currentTarget && docId && (event.key === "Enter" || event.key === " ")) onOpen(docId);
       }}
       role={docId ? "button" : undefined}
       tabIndex={docId ? 0 : undefined}
@@ -54,6 +54,9 @@ function ResultCard({ item, display, onOpen, t }) {
           <p className="mt-1 whitespace-pre-line">{summary}</p>
         </details>
       )}
+      {item.matched_terms?.length > 0 && <p className="text-xs text-navy-700">
+        {t("legalSearchOutput.evidence")} · {item.matched_terms.join(" · ")}
+      </p>}
       {item.match_reason && <p className="text-xs text-gray-500">{display.match_reason || item.match_reason}</p>}
       {docId && (
         <button

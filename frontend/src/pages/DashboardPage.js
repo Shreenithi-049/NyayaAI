@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useMode } from "../context/ModeContext";
 import { useTranslation } from "react-i18next";
+import { recentResearch } from "../services/lawyerService";
 import { getDashboard } from "../services/dashboardService";
 import {
   BookOpen, Search, Brain, CheckCircle, Users,
@@ -142,12 +143,21 @@ function DocumentActions({ citizen = false }) {
 
 function LawyerDashboard({ user, mode }) {
   const { t } = useTranslation();
+  const [recent, setRecent] = useState([]);
+  useEffect(() => {
+    let active = true;
+    recentResearch().then(({ data }) => {
+      if (active && Array.isArray(data)) setRecent(data);
+    }).catch(() => { if (active) setRecent(null); });
+    return () => { active = false; };
+  }, [user?.id]);
   const lawyerRole = t("common.roles.lawyer");
   const lawyerActions = [
     { title: t("lawyer.advancedResearch"),    desc: t("lawyer.advancedResearchDesc"),    path: "/lawyer/advanced-research",    icon: Search,   color: "bg-blue-50 text-blue-600" },
     { title: t("lawyer.argumentResearch"),    desc: t("lawyer.argumentResearchDesc"),    path: "/lawyer/argument-research",    icon: Brain,    color: "bg-amber-50 text-amber-600" },
     { title: t("lawyer.citationFinder"),      desc: t("lawyer.citationFinderDesc"),      path: "/lawyer/citation-finder",      icon: Scale,    color: "bg-purple-50 text-purple-600" },
-    { title: t("lawyer.caseBriefGeneration"), desc: t("lawyer.caseBriefGenerationDesc"), path: "/lawyer/case-brief-generation", icon: FileText, color: "bg-emerald-50 text-emerald-600" },
+    { title: t("lawWorkspace.assistant"), desc: t("dashboard.forLawyers"), path: "/citizen/ask-question", icon: Brain, color: "bg-indigo-50 text-indigo-600" },
+    { title: t("lawWorkspace.title"), desc: t("lawyer.caseBriefGenerationDesc"), path: "/lawyer/case-brief-generation", icon: FileText, color: "bg-emerald-50 text-emerald-600" },
   ];
   return (
     <div className="space-y-8">
@@ -189,6 +199,16 @@ function LawyerDashboard({ user, mode }) {
         <DocumentActions />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {lawyerActions.map((action) => <ActionCard key={action.title} {...action} />)}
+        </div>
+        <div className="mt-6 space-y-2">
+          {recent === null && <p role="status">{t("lawyer.tools.requestFailed")}</p>}
+          {recent?.length > 0 && <h2 className="font-semibold">{t("lawWorkspace.recent")}</h2>}
+          {recent?.map(({ type, created }, index) => {
+            const action = lawyerActions[{ADVANCED_RESEARCH:0,ARGUMENT_RESEARCH:1,CITATION_FINDER:2,CASE_BRIEF:4}[type]];
+            return action && <Link key={index} to={action.path} className="card flex justify-between gap-3 p-3 text-sm">
+              <span>{action.title}</span><time dateTime={created}>{new Date(created).toLocaleDateString()}</time>
+            </Link>;
+          })}
         </div>
       </div>
     </div>
@@ -318,7 +338,8 @@ export default function DashboardPage() {
       <div>
         <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">{t("common.quickActions")}</h2>
         {(isCivilian || isJudge) && <DocumentActions citizen={isCivilian} />}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div role={isCivilian ? "navigation" : undefined} aria-label={isCivilian ? t("common.quickActions") : undefined}
+          className={isCivilian ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"}>
           {quickActions.map((feature) => {
             const Icon  = getFeatureIcon(feature.id);
             const color = getFeatureColor(feature.id);

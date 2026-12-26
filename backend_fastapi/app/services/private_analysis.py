@@ -6,7 +6,7 @@ import fitz
 from fastapi import HTTPException
 
 from app.models.legal_document import DocumentCategory
-from app.services.multilingual_pdf_processor import multilingual_pdf_processor as processor
+from app.services.multilingual_pdf_processor import clean_digital_text, multilingual_pdf_processor as processor
 from app.services.query_intelligence import words, references
 
 MAX_BYTES = 50 * 1024 * 1024
@@ -32,7 +32,7 @@ def analyze_upload(file, title, category, enable_ocr=True, focus=None):
             if pdf.needs_pass or not pdf.is_pdf:
                 raise HTTPException(422, "An unlocked PDF is required")
             for page in pdf:
-                text = page.get_text()
+                text = clean_digital_text(page.get_text())
                 if len(text.strip())<30 and enable_ocr and processor._tesseract_available:
                     extracted = processor._ocr_page(page, page.number + 1, pdf, text, 200)
                     text = extracted.text
@@ -77,7 +77,7 @@ def analyze_upload(file, title, category, enable_ocr=True, focus=None):
                 "recommendations": checks, "unreadable_pages": missing}
     except HTTPException:
         raise
-    except (RuntimeError, ValueError, OSError):
+    except (RuntimeError, ValueError, OSError, fitz.mupdf.FzErrorBase):
         raise HTTPException(422, "Unable to read this PDF") from None
     finally:
         file.file.close()

@@ -23,11 +23,13 @@ _SPLIT = re.compile(r"[;?!।\n]+|\s+(?:and|also|और|तथा|மற்ற�
 
 def normalize(value):
     value = unicodedata.normalize("NFKC", _TAG.sub("", str(value or ""))).casefold()
+    value = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c
+                    for c in value if c not in "\u200b\u200c\u200d\ufeff")
     return " ".join(value.split())
 
 
 def compact(value):
-    return "".join(c for c in normalize(value).replace("supreme court", "sc") if c.isalnum())
+    return "".join(c for c in normalize(value).replace("supreme court", "sc") if c.isalnum() or unicodedata.category(c).startswith("M"))
 
 
 def words(value):
@@ -114,6 +116,10 @@ def understand(query, courts=(), *, court="", start=0, end=9999, decisions=False
     after = re.search(r"\b(?:after|since|from)\s+(\d{4})\b", q)
     year = re.search(r"\b(?:decided in|during|year|in)\s+(\d{4})\b", q)
     interval = re.search(r"\b(\d{4})\s*(?:-|to|through|and)\s*(\d{4})\b", q)
+    if (not (year or before or after or number or interval or citation)
+            and re.search(r"\b(?:judgments?|rulings?|decisions?|orders?)\b", q)
+            and not re.search(r"\b(?:act|code|section|article)\b", q)):
+        year = re.search(r"\b([12]\d{3})[?. ]*$", q)
     if interval:
         start, end = max(start, int(interval[1])), min(end, int(interval[2]))
     if before:
@@ -136,9 +142,37 @@ def understand(query, courts=(), *, court="", start=0, end=9999, decisions=False
                      decisions, caption, ambiguous)
 
 
+def statute_title_matches(plan, row):
+    """For a standalone Act lookup require its name in the document title."""
+    if plan.caption or plan.provisions or plan.decisions:
+        return True
+    name = re.fullmatch(r"(?:the )?([a-z][a-z &'-]{1,100} act)(?:,?\s+(\d{4}))?", plan.query)
+    if not name or re.search(r"\b(?:under|about|explain|find|what|show|search|cases|judgments|compare)\b", name[1]):
+        return True
+    title = normalize(row.get("title"))
+    tokens = re.findall(r"[a-z]+", name[1].replace("&", "and"))
+    pattern = r"\b" + r"\W+".join(tokens) + r"\b"
+    if not re.search(pattern, title.replace("&", "and")):
+        return False
+    return not name[2] or name[2] in title or str(row.get("year")) == name[2]
+
+
+def topical_evidence(plan, row):
+    """Avoid treating a shared generic remedy in another statute as multi-term evidence."""
+    if plan.provisions or plan.citation or plan.number or plan.caption or not plan.query.isascii():
+        return True
+    if row.get("display_document_type") not in {"statutory_provision", "act"}:
+        return True
+    terms = words(plan.query) - {"under", "against", "about", "show", "explain", "find", "related", "relevant"}
+    if not 3 <= len(terms) <= 6:
+        return True
+    source = words(" ".join(row.get(key) or "" for key in ("title", "matched_snippet", "description")))
+    return len(terms & source) >= 2
+
+
 def score(plan, row, semantic, mini=0.0):
     """Apply hard constraints before ranking. Return None when evidence is inadequate."""
-    if plan.ambiguous:
+    if plan.ambiguous or not statute_title_matches(plan, row) or not topical_evidence(plan, row):
         return None
     title = normalize(row.get("title"))
     court = normalize(row.get("court"))
@@ -178,6 +212,8 @@ def score(plan, row, semantic, mini=0.0):
     title_terms = words(title)
     coverage = len(terms & title_terms) / max(1, len(terms))
     if title and (plan.query == title or (len(plan.query) >= 5 and plan.query in title)):
+        if row.get("display_document_type") == "act" and re.search(r"\bact(?:,?\s+\d{4})?$", plan.query):
+            return 3.0, "title"
         return 2.5 + coverage / 10, "title"
     if plan.caption:
         parties = re.split(r"\s(?:vs?\.?|versus|बनाम|எதிர்)\s", plan.query)

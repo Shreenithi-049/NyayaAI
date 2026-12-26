@@ -12,7 +12,7 @@ FEATURES = {
     "advanced": ("Advanced Research", "Enter search terms and refine results by court or year.", "advanced research"),
     "argument": ("Argument Research", "Enter an argument to research related authorities and review the underlying judgments.", "argument research"),
     "citation": ("Citation Finder", "Enter a legal proposition to look for supporting authorities. Check the actual passages.", "citation finder"),
-    "brief": ("Case Brief Generation", "Supply case facts and the legal issue, generate a brief and verify the output.", "case brief"),
+    "brief": ("Case Intelligence", "Use case facts and an issue for comparison. Open Professional Case Brief and enter the judgment ID to examine one decision.", "case brief|case intelligence|case comparison"),
     "compare": ("Judgment Comparison", "Select judgments to compare their analyses.", "compar"),
     "precedent": ("Precedent Analysis", "Research relevant judgments and inspect their reasoning.", "precedent analysis"),
     "reason": ("Legal Reasoning", "Select a judgment to examine its reasoning.", "legal reasoning"),

@@ -27,6 +27,14 @@ def _save(db: Session, user: User, analysis_type: LawyerAnalysisType, query: str
     db.commit()
 
 
+@router.get("/recent")
+def recent(db: Session = Depends(get_db), current_user: User = Depends(require_role(Role.LAWYER))):
+    rows = (db.query(LawyerAnalysisResult.analysis_type, LawyerAnalysisResult.created_at)
+            .filter(LawyerAnalysisResult.user_id == current_user.id)
+            .order_by(LawyerAnalysisResult.id.desc()).limit(5))
+    return [{"type": kind.value, "created": created} for kind, created in rows]
+
+
 @router.post("/advanced-research")
 def advanced_research(payload: dict[str, Any], db: Session = Depends(get_db), current_user: User = Depends(require_role(Role.LAWYER)), background_tasks: BackgroundTasks = None):
     query = (payload.get("query") or "").strip()
@@ -77,7 +85,7 @@ def citation_finder(payload: dict[str, Any], db: Session = Depends(get_db), curr
 def case_brief(case_id: str, db: Session = Depends(get_db), current_user: User = Depends(require_role(Role.LAWYER))):
     result = case_brief_service.generate(db, case_id)
     if result.get("error"):
-        raise HTTPException(status_code=404, detail=result["error"])
+        raise HTTPException(status_code=409 if result.get("ambiguous") else 404, detail=result["error"])
     _save(db, current_user, LawyerAnalysisType.CASE_BRIEF, case_id, result, case_id)
     return {"success": True, "data": result}
 

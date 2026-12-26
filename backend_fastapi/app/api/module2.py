@@ -58,7 +58,7 @@ def context(document_id, db, user):
     if len(text)>750000:
         raise HTTPException(413, "Document too large")
     kind = display_document_type(doc.title, doc.category, doc.document_type, doc.court)
-    signature = [11, user.id, doc.id, kind, scope, text, doc.extraction_method, doc.detected_language,
+    signature = [12, user.id, doc.id, kind, scope, text, doc.extraction_method, doc.detected_language,
                  doc.extraction_status, engine.model_version()]
     key = hashlib.sha256(json.dumps(signature,default=str).encode()).hexdigest()
     return doc,text,kind,scope,key
@@ -106,7 +106,18 @@ def private_review(request:PrivateRequest,response:Response,user=Depends(get_cur
     kind = display_document_type(request.title,request.category)
     if kind=="unclassified" and request.category=="JUDGMENT":
         import re
-        if re.search(r"\b(judg[e]?ment|in the .*?court|coram|order of the court)\b"
+        # Upload titles are often filenames. Prefer a standalone heading over mentions in the body.
+        header = re.sub(r"(?m)^--- Page \d+ ---\s*", "", request.text).strip()[:300]
+        for label, pattern in (
+            ("legal_notice", r"legal notice|சட்ட அறிவிப்பு|कानूनी नोटिस"),
+            ("contract", r"(?:rental |lease |service |sale )?(?:agreement|contract)|ஒப்பந்தம்|अनुबंध|समझौता"),
+            ("petition", r"(?:writ |civil |criminal )?petition|மனு|याचिका"),
+            ("affidavit", r"affidavit|உறுதிமொழிப் பத்திரம்|शपथ पत्र"),
+        ):
+            if re.match(r"^(?:"+pattern+r")[ \t]*[:.\r\n]", header, re.I):
+                kind = label
+                break
+        if kind == "unclassified" and re.search(r"\b(judg[e]?ment|in the .*?court|coram|order of the court)\b"
                      r"|^\s*(?:தீர்ப்பு|நீதிமன்ற உத்தரவு|निर्णय|न्यायालय का आदेश)(?=[\s:।.-]|$)",
                      request.text[:3000], re.I | re.M):
             kind="judgment"

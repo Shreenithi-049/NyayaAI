@@ -9,7 +9,7 @@ from app.core.database import get_db
 from app.api.document_reader import _can_read
 from app.repositories import document_repository
 
-from app.middleware.auth import get_current_user
+from app.middleware.auth import get_current_user, require_admin
 
 from app.models.legal_document import DocumentCategory
 from app.models.user import User
@@ -232,7 +232,7 @@ def delete(
 
     db: Session = Depends(get_db),
 
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_admin)
 
 ):
 

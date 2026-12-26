@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useId } from "react";
 import { useTranslation } from "react-i18next";
-import KanoonAttribution, { hasProviderData, providerDocumentId } from "../../components/KanoonAttribution";
+import { providerDocumentId } from "../../components/KanoonAttribution";
 import { askDocument, isDocumentTurn } from "../../services/assistantDocument";
 import { sendCitizenChat } from "../../services/citizenChatService";
 import TransliterationBar from "../../components/TransliterationBar";
@@ -80,7 +80,6 @@ function AiMessage({ msg, suggest }) {
         </div>
         {msg.sources?.length > 0 && (
           <div className="space-y-2">
-            {msg.sources.some(hasProviderData) && <KanoonAttribution />}
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-1">{t("citizen.questionPage.relevantSources")}</p>
             {!msg.document && <OutputLanguageControl output={output} />}
             {(msg.document ? msg.sources : output.data).map((s) => (

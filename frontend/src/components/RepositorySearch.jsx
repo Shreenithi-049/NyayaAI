@@ -4,15 +4,22 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 
+import { useLocalizedOutput } from "../hooks/useLocalizedOutput";
+import OutputLanguageControl from "./OutputLanguageControl";
+
+const excerptFields = ["matched_snippet", "description"];
+const initialFilters = {query:"", source:"all", court:"", start:"", end:"", kind:"all"};
+
 export default function RepositorySearch({ onResults }) {
   const { t } = useTranslation();
   const label = key => t("hybrid." + key);
-  const [filters, setFilters] = useState({query:"", source:"all", court:"", start:"", end:"", kind:"all"});
+  const [filters, setFilters] = useState(initialFilters);
   const [payload, setPayload] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const output = useLocalizedOutput(payload?.results, excerptFields, Boolean(payload));
   function change(key, value) {
-    setFilters(old => ({...old, [key]: value}));
+    setFilters(old => key ? {...old, [key]: value} : initialFilters);
     setPayload(null);
     setError("");
     onResults(null);
@@ -28,6 +35,7 @@ export default function RepositorySearch({ onResults }) {
       onResults(data.results.filter(r => r.origin === "local").map(r => r.document_id));
     } catch {
       setPayload(null);
+      onResults(null);
       setError("errors.searchFailed");
     } finally {
       setBusy(false);
@@ -47,24 +55,30 @@ export default function RepositorySearch({ onResults }) {
           ))}
           {["court","start","end"].map(key =>
             <input key={key} className="min-w-0 w-36 border rounded p-2" aria-label={label(key)} placeholder={label(key)}
-              type={key === "court" ? "text" : "number"} min="1000" max="9999"
+              type={key === "court" ? "text" : "number"} min={key === "end" && filters.start ? filters.start : "1000"} max="9999"
               value={filters[key]} onChange={e => change(key,e.target.value)} />)}
           <button type="submit" className="btn-primary px-5">{t(busy ? "common.loading" : "common.search")}</button>
-          <button type="button" onClick={() => change("query","")}>{t("common.viewAll")}</button>
+          <button type="button" onClick={() => change()}>{t("common.viewAll")}</button>
         </fieldset>
       </form>
       <p className="text-xs text-slate-600">{label("scope")}</p>
       {error && <p role="alert">{t(error)}</p>}
       {payload?.results?.some(hasProviderData) && <KanoonAttribution />}
       {payload && <>
+        {payload.resolved_title && <p role="status" className="text-sm">
+          {t("legalSearchOutput.alsoSearched")} <strong lang="en">{payload.resolved_title}</strong>
+        </p>}
         {payload.warnings.map(key => <p key={key} role="status">{t("legalSearchOutput."+key)}</p>)}
         {!payload.results.length && !payload.warnings.length && <p role="status">{t("legalSearchOutput."+payload.status)}</p>}
-        {payload.results.map(row => (
+        <OutputLanguageControl output={output} />
+        {output.data.map(row => (
           <article key={row.id} className="border-t py-3">
             <span className="text-xs font-bold text-slate-600">{label(row.origin)}</span>
             <Link className="block text-navy-800 font-semibold underline" to={`/documents/${row.reader_id}/read`}>{row.title}</Link>
             <p className="text-xs">{[row.court,row.date || row.year,row.citation].filter(Boolean).join(" · ")}</p>
             <p className="line-clamp-3 text-sm">{row.matched_snippet || row.description}</p>
+            {/^https:\/\/(?:www\.)?indiankanoon\.org\/doc\/[0-9]+\/?$/.test(row.source_url) &&
+              <a href={row.source_url} target="_blank" rel="noopener noreferrer" className="text-sm underline">Indian Kanoon ↗</a>}
           </article>
         ))}
         <div className="flex items-center gap-4">

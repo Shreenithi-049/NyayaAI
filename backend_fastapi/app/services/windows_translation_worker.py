@@ -2,6 +2,7 @@
 
 import atexit
 import multiprocessing
+from threading import Lock
 from time import monotonic
 
 from loguru import logger
@@ -19,11 +20,11 @@ def _serve(connection):
         torch.set_num_interop_threads(1)
         while True:
             try:
-                texts, target, source, deadline = connection.recv()
+                texts, target, source, deadline, search_query = connection.recv()
             except EOFError:
                 return
             try:
-                result = translation_service.translate_batch(texts, target, source, deadline=deadline)
+                result = translation_service.translate_batch(texts, target, source, deadline=deadline, search_query=search_query)
                 connection.send(("ok", result))
             except TranslationTimedOut:
                 connection.send(("timeout", None))
@@ -37,6 +38,7 @@ class WindowsTranslationWorker:
     def __init__(self):
         self._process = None
         self._connection = None
+        self._lock = Lock()
 
     def close(self):
         if self._connection is not None:
@@ -63,13 +65,22 @@ class WindowsTranslationWorker:
         self._connection = parent
         self._process = process
 
-    def translate_batch(self, texts, target, source, *, deadline):
+    def translate_batch(self, texts, target, source, *, deadline, search_query=False):
+        # Direct query translations and queued document translations share one pipe.
+        if not self._lock.acquire(timeout=max(0, deadline - monotonic())):
+            raise TranslationTimedOut("Translation queue deadline exceeded.")
+        try:
+            return self._request(texts, target, source, deadline, search_query)
+        finally:
+            self._lock.release()
+
+    def _request(self, texts, target, source, deadline, search_query):
         check_deadline(deadline)
         try:
             if self._process is None or not self._process.is_alive():
                 self.close()
                 self._start()
-            self._connection.send((texts, target, source, deadline))
+            self._connection.send((texts, target, source, deadline, search_query))
             if not self._connection.poll(max(0, deadline - monotonic())):
                 raise TranslationTimedOut("Translation exceeded its time budget.")
             status, result = self._connection.recv()

@@ -109,3 +109,15 @@ test("a rejected line keeps its original and retry only requests the missing pas
   await waitFor(() => expect(value().summary).toBe("முதல் வரி.\nஇரண்டாவது வரி.\nமூன்றாவது வரி."));
   expect(translateResultText).toHaveBeenLastCalledWith(["Second line."], "ta", []);
 });
+
+test("changing language exits original mode", async () => {
+  const data = { summary: "Evidence supplied." };
+  translateResultText.mockResolvedValueOnce(["சான்று"]).mockResolvedValueOnce(["साक्ष्य"]);
+  const { rerender } = render(<Report data={data} fields={DOCUMENT_PROSE} />);
+  await waitFor(() => expect(value().summary).toBe("சான்று"));
+  fireEvent.click(screen.getByText("legalSearchOutput.original"));
+  expect(value()).toEqual(data);
+  mockLanguage = "hi";
+  rerender(<Report data={data} fields={DOCUMENT_PROSE} />);
+  await waitFor(() => expect(value().summary).toBe("साक्ष्य"));
+});

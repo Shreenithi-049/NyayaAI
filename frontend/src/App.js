@@ -118,6 +118,7 @@ element={<VerifyOtpPage />}
 <Route path="/lawyer/advanced-research" element={<LawyerRoute><AdvancedResearch /></LawyerRoute>} />
 <Route path="/lawyer/argument-research" element={<LawyerRoute><ArgumentResearch /></LawyerRoute>} />
 <Route path="/lawyer/citation-finder" element={<LawyerRoute><CitationFinder /></LawyerRoute>} />
+<Route path="/lawyer/case-intelligence" element={<LawyerRoute><CaseBriefGenerator /></LawyerRoute>} />
 <Route path="/lawyer/case-brief-generation" element={<LawyerRoute><CaseBriefGenerator /></LawyerRoute>} />
 <Route
 path="/dashboard"

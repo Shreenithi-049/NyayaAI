@@ -69,7 +69,7 @@ class Tests(unittest.TestCase):
         assert "granted" not in result["sections"]
 
     def test_document_specific_sections(self):
-        assert analyze("The buyer shall pay within thirty days.","contract")["sections"] == {"obligations":["S0"]}
+        assert analyze("The buyer shall pay within thirty days.","contract")["sections"] == {"obligations":["S0"], "deadlines":["S0"]}
         assert analyze("I affirm the attached statement.","affidavit")["sections"] == {"statements":["S0"]}
 
     def test_additive_migration(self):

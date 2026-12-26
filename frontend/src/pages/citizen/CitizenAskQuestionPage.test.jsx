@@ -29,7 +29,8 @@ test("sends completed history and renders the server's citation metadata", async
     language: "en", status: "general", paragraphs: [{ text: "First answer", source_ids: [] }], sources: [],
   }).mockResolvedValueOnce({
     language: "ta", status: "supported", paragraphs: [{ text: "இரண்டாவது பதில்", source_ids: ["S1"] }],
-    sources: [{ id: "S1", quotes: ["Exact source words"], title: "Example v Example", citation: "Sample 1", url: "https://example.com" }],
+    sources: [{ id: "S1", quotes: ["Exact source words"], title: "Example v Example", citation: "Sample 1", url: "https://example.com" },
+      { id: "S2", quotes: [], title: "Reader source", url: "https://indiankanoon.org/doc/123/" }],
   });
   render(<CitizenAskQuestionPage />);
   submit("First question");
@@ -37,6 +38,8 @@ test("sends completed history and renders the server's citation metadata", async
   submit("What about remedies?");
   expect(await screen.findByText("Sample 1")).toBeTruthy();
   expect(screen.getByText("Exact source words")).toBeTruthy();
+  expect(screen.queryByAltText(/Indian Kanoon/i)).toBeNull();
+  expect(screen.getByRole("link", { name: "Reader source" }).getAttribute("href")).toBe("/documents/ik-123/read?examine=1");
   expect(screen.getByRole("link", { name: "Example v Example" }).getAttribute("href")).toBe("https://example.com");
   expect(sendCitizenChat.mock.calls[1][0]).toEqual({
     question: "What about remedies?", locale: "en",

@@ -1,6 +1,14 @@
 import { StrictMode } from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import MultilingualDocumentReader from "./MultilingualDocumentReader";
+import DocumentReaderPage from "../pages/DocumentReaderPage";
+
+jest.mock("../hooks/useAuth", () => ({ useAuth: () => ({ user: { role: "LAWYER" } }) }));
+jest.mock("react-router-dom", () => ({
+  useParams: () => ({ id: "7" }),
+  useLocation: () => ({ state: null }),
+  useSearchParams: () => [new URLSearchParams()],
+}), { virtual: true });
 import { getReaderDocument, downloadOriginalDocument } from "../services/documentReaderService";
 import { translateResultText } from "../services/researchService";
 import { documentParagraphs, translatedPrintHtml } from "../utils/documentReader";
@@ -27,7 +35,14 @@ beforeEach(() => {
   getReaderDocument.mockResolvedValue(source);
 });
 
-test("Citizen research uses text attribution while other reader visits retain the logo", async () => {
+test("lawyer excerpt uses text attribution even on direct navigation", async () => {
+  getReaderDocument.mockResolvedValue({ ...source, provider: "indian_kanoon", text_kind: "excerpt" });
+  render(<DocumentReaderPage />);
+  expect(await screen.findByText("Powered by Indian Kanoon")).toBeTruthy();
+  expect(screen.queryByAltText("Powered by Indian Kanoon")).toBeNull();
+});
+
+test("text attribution replaces the default reader logo", async () => {
   getReaderDocument.mockResolvedValue({ ...source, provider: "indian_kanoon" });
   const { rerender } = render(<MultilingualDocumentReader id={7} textAttribution />);
   expect(await screen.findByText("Powered by Indian Kanoon")).toBeTruthy();

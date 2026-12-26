@@ -550,6 +550,13 @@ def extract_legal_entities(text: str) -> LegalEntities:
 # Core PDF Processor
 # ---------------------------------------------------------------------------
 
+def clean_digital_text(text):
+    """Rejoin dependent vowel marks separated from their letter by PDF glyph runs."""
+    return re.sub(
+        r"(?<=[\u0b85-\u0bb9\u0904-\u0939])[ \t]*\r?\n[ \t]*(?=[\u0bbe-\u0bcd\u093c-\u094d])",
+        "", text.strip())
+
+
 class MultilingualPDFProcessor:
     """
     Multilingual legal document text extraction with OCR fallback.
@@ -691,7 +698,7 @@ class MultilingualPDFProcessor:
                     if '<' in digital_text and '>' in digital_text:
                         digital_text = _strip_html_safe(digital_text)
 
-                    digital_clean = digital_text.strip()
+                    digital_clean = clean_digital_text(digital_text)
                     digital_chars = len(digital_clean)
                     digital_words = len(digital_clean.split())
 
@@ -911,6 +918,22 @@ class MultilingualPDFProcessor:
                 layer = page.get_textpage_ocr(language="+".join(available_langs),full=True,
                                               dpi=safe_dpi,tessdata=self._local_tessdata)
                 text = page.get_text(textpage=layer).strip()
+                retried = False
+                # Mixed recognition misreads Tamil glyphs even on clean scans.
+                # Retry only script-pure pages, keeping numbers and punctuation intact.
+                if ("tam" in available_langs and len(re.findall(r"[\u0b80-\u0bff]", text)) >= 12
+                        and not re.search(r"[a-zA-Z\u0900-\u097f]", text)):
+                    try:
+                        native = page.get_textpage_ocr(language="tam", full=True,
+                            dpi=min(200,safe_dpi), tessdata=self._local_tessdata)
+                        candidate = page.get_text(textpage=native).strip()
+                        retried = True
+                        def anchors(s):
+                            return re.sub(r"[\u0b80-\u0be5\s]", "", s)
+                        if anchors(candidate) == anchors(text) and .92 <= len(candidate)/len(text) <= 1.08:
+                            layer, text, available_langs = native, candidate, ["tam"]
+                    except (RuntimeError, ValueError):
+                        pass
                 if any("\u0900" <= c <= "\u097f" or "\u0b80" <= c <= "\u0bff" for c in text):
                     # Some embedded OCR layers omit spaces but retain glyph positions.
                     lines = []
@@ -934,7 +957,7 @@ class MultilingualPDFProcessor:
                     lang,confidence = detect_language_with_confidence(text)
                     return PageExtractionResult(page_number=page_num,text=text,method=ExtractionMethod.OCR,
                         language=lang,confidence=confidence,ocr_languages=available_langs,
-                        ocr_text=text,digital_text=fallback_text.strip(),ocr_confidence=None)
+                        ocr_text=text,digital_text=fallback_text.strip(),ocr_confidence=None,ocr_retried=retried)
                 raise ValueError("OCR did not improve the readable text")
             ocr_text, avg_conf = self._run_tesseract_pass(page, available_langs, dpi=dpi, psm=6)
             retried = False

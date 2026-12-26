@@ -198,7 +198,7 @@ class TranslationService:
     def translate(self, text, target, source="auto"):
         return self.translate_batch([text], target, source)[0]
 
-    def translate_batch(self, texts, target, source="auto", *, deadline=None):
+    def translate_batch(self, texts, target, source="auto", *, deadline=None, search_query=False):
         check_deadline(deadline)
         sources = resolve_sources(texts, target, source)
         output = list(texts)
@@ -215,7 +215,8 @@ class TranslationService:
                 if not indices:
                     continue
                 group = [texts[i] for i in indices]
-                translated = self._translate_group(group, language, target, deadline)
+                options = {"search_query": True} if search_query else {}
+                translated = self._translate_group(group, language, target, deadline, **options)
                 for index, text in zip(indices, translated):
                     output[index] = text
             return output
@@ -227,7 +228,7 @@ class TranslationService:
         finally:
             self._lock.release()
 
-    def _translate_group(self, texts, source, target, deadline):
+    def _translate_group(self, texts, source, target, deadline, search_query=False):
         from transformers import StoppingCriteria, StoppingCriteriaList
 
         class DeadlineCriteria(StoppingCriteria):
@@ -271,9 +272,12 @@ class TranslationService:
             inputs = tokenizer(batch, padding=True, return_tensors="pt").to(device)
             if inputs.input_ids.shape[-1] > 256:
                 raise TranslationUnavailable("A translation segment exceeded the model input limit.")
+            # Bound decoder work for short Indic retrieval phrases on CPU.
+            compact_input = search_query and target == "en" and device == "cpu" and max(map(len,sentences)) <= 100
+            token_limit = 80 if compact_input else 256
             with torch.inference_mode():
                 output = model.generate(
-                    **inputs, max_new_tokens=256, num_beams=5,
+                    **inputs, max_new_tokens=token_limit, num_beams=2 if compact_input else 5,
                     stopping_criteria=StoppingCriteriaList([DeadlineCriteria()]),
                 )
             check_deadline(deadline)
@@ -283,7 +287,7 @@ class TranslationService:
                 raise TranslationUnavailable("The model returned an incomplete translation.")
             if any(not _has_target_prose(text, target) for text in translated):
                 raise TranslationUnavailable("The model did not return prose in the requested language.")
-            if output.shape[-1] >= 257:
+            if output.shape[-1] >= token_limit + 1:
                 raise TranslationUnavailable("The model reached its translation output limit.")
             results.update(zip(sentences, translated))
 

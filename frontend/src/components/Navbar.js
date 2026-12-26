@@ -90,16 +90,16 @@ export default function Navbar() {
 
   return (
     <nav className="bg-navy-800/95 backdrop-blur border-b border-white/10 shadow-nav sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-3 min-h-16 py-3 lg:py-4">
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 shrink-0" onClick={() => setMobileOpen(false)}>
-            <div className="w-9 h-9 bg-gold-400 rounded-md flex items-center justify-center shadow-sm">
+          <Link to="/" className="flex items-center gap-3 shrink-0" onClick={() => setMobileOpen(false)}>
+            <div className="w-10 h-10 bg-gold-400 rounded-full ring-1 ring-gold-400 ring-offset-2 ring-offset-navy-800 flex items-center justify-center shadow-sm">
               <Scale size={20} className="text-navy-700" strokeWidth={2.5} />
             </div>
             <div className="leading-none">
-              <span className="text-white font-bold text-lg tracking-tight">NyayaAI</span>
+              <span className="text-white font-serif font-bold text-2xl">NyayaAI</span>
               <span className="block text-gold-400 text-[10px] font-semibold tracking-widest uppercase">{t("nav.legalIntelligence")}</span>
             </div>
           </Link>

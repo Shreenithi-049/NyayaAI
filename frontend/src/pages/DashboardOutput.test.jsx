@@ -4,7 +4,7 @@ import { JudgeCaseLawSynthesisPage } from "./judge/JudicialIntelligencePages";
 import { LawyerToolPage } from "./lawyer/LawyerResearchShared";
 import { uploadDocument } from "../services/documentService";
 import { synthesizeCaseLaw } from "../services/judgeService";
-import { advancedResearch } from "../services/lawyerService";
+import { advancedResearch, getCaseBrief } from "../services/lawyerService";
 import { translateResultText } from "../services/researchService";
 
 let mockLanguage = "ta";
@@ -37,7 +37,7 @@ jest.mock("../context/LanguageContext", () => ({ useLanguage: () => ({ language:
 jest.mock("../components/TransliterationBar", () => () => null);
 jest.mock("../services/documentService", () => ({ uploadDocument: jest.fn() }));
 jest.mock("../services/judgeService", () => ({ synthesizeCaseLaw: jest.fn() }));
-jest.mock("../services/lawyerService", () => ({ advancedResearch: jest.fn() }));
+jest.mock("../services/lawyerService", () => ({ advancedResearch: jest.fn(), getCaseBrief: jest.fn() }));
 jest.mock("../services/researchService", () => ({
   queueTextTranslation: (run) => Promise.resolve().then(run),
   translateResultText: jest.fn(),
@@ -98,4 +98,27 @@ test("Judge synthesis keeps timeline titles and toggles the original without ano
   fireEvent.click(screen.getByRole("button", { name: "legalSearchOutput.original" }));
   expect(screen.getByText("The review is complete.")).toBeTruthy();
   expect(synthesizeCaseLaw).toHaveBeenCalledTimes(1);
+});
+
+test("brief disambiguates overlapping identifiers and retains source entities", async () => {
+  mockLanguage = "en";
+  getCaseBrief.mockRejectedValueOnce({ response: { status: 409 } }).mockResolvedValueOnce({
+    data: { data: {
+      case_information: { case_name: "Fixture order" },
+      entities: [{ kind: "COURT", value: "Fixture Tribunal", uncertain: true }],
+      final_decision: "The appeal is dismissed.",
+    } },
+  });
+  render(<LawyerToolPage type="brief" />);
+  fireEvent.click(screen.getByRole("button", { name: "lawWorkspace.brief" }));
+  const input = screen.getByLabelText("lawWorkspace.identifier");
+  fireEvent.change(input, { target: { value: "1234" } });
+  fireEvent.submit(input.form);
+  await screen.findByText("lawWorkspace.ambiguous");
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "local-" } });
+  fireEvent.submit(input.form);
+  await screen.findByText(/Fixture Tribunal/);
+  expect(getCaseBrief).toHaveBeenLastCalledWith("local-1234");
+  expect(screen.getByText("lawWorkspace.reviewEntity")).toBeTruthy();
+  expect(screen.getByText("The appeal is dismissed.")).toBeTruthy();
 });

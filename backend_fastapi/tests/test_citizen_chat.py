@@ -103,13 +103,14 @@ class CitizenChatTests(unittest.TestCase):
         ]
         with patch.object(service, "generate_chat_output", side_effect=outputs) as model, patch.object(
             service, "_retrieve_sources", return_value=[source],
-        ) as retrieve:
+        ) as retrieve, patch("app.services.cached_translation_service.translation_service.translate_batch",
+                             return_value=["ஆதாரமுள்ள உரை"]):
             response = service.answer_turn(None, request)
         self.assertEqual(model.call_args_list[0].args[1]["history"][0]["content"], "What is encroachment?")
         retrieve.assert_called_once_with(None, "property encroachment remedies")
         self.assertEqual(model.call_args_list[1].args[1]["evidence"][0]["excerpt"], source.excerpt)
         self.assertEqual(response.language, "ta")
-        self.assertEqual(response.paragraphs[0].text, "Supported text")
+        self.assertEqual(response.paragraphs[0].text, "ஆதாரமுள்ள உரை")
         self.assertEqual(len(response.paragraphs), 1)
         self.assertEqual(response.sources[0].citation, "Example 1")
 

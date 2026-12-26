@@ -55,6 +55,10 @@ class Settings(BaseSettings):
 
     # eCourtsIndia Partner API; never expose these values to the frontend.
     ECOURTS_API_TOKEN: str = ""
+    ECOURTS_PAGE_SIZE: int = Field(default=25, ge=1, le=200)
+    ECOURTS_PAGES_PER_SEARCH: int = Field(default=4, ge=1, le=20)
+    ECOURTS_ADVOCATE_TARGET: int = Field(default=10, ge=1, le=100)
+    ECOURTS_SESSION_PAGES: int = Field(default=40, ge=1, le=200)
     ECOURTS_API_BASE_URL: str = "https://webapi.ecourtsindia.com"
 
     # Registration email verification; credentials remain backend-only.

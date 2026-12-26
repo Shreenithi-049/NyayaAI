@@ -11,10 +11,18 @@ from urllib.parse import quote, unquote, urlparse
 
 import httpx
 from pydantic import BaseModel, Field
+from app.services.advocate_discovery import Discovery, TimedCache
 from app.services.chat_model_service import generate_chat_output, ChatModelUnavailable
 
 
-from loguru import logger
+ADVOCATE_FIELDS = {"advocates", "advocate", "petitioneradvocates", "respondentadvocates",
+                   "petitioneradvocate", "respondentadvocate", "advocatename", "advocatenames",
+                   "appellantadvocates", "defendantadvocates", "plaintiffadvocates"}
+
+
+def advocate_field(key):
+    return key.replace("_", "").lower() in ADVOCATE_FIELDS
+
 
 from app.core.config import get_settings
 from app.services.query_intelligence import normalize, score, understand, words
@@ -45,122 +53,98 @@ class ECourtsSearchError(Exception):
 
 
 class ECourtsService:
-    cache_ttl = 120
     max_page_size = 25
-    max_aggregation_pages = 5
-    request_attempts = 3
+    max_aggregation_pages = 4
 
     def __init__(self) -> None:
-        self._search_cache: dict[tuple, tuple[float, dict[str, Any]]] = {}
-        self._lawyer_cache: dict[str, dict[str, Any]] = {}
-        self._case_cache: dict[str, dict[str, Any]] = {}
+        self._lawyer_cache = TimedCache(1024, 900)
+        self._case_cache = TimedCache(4096, 900)
+        self.discovery = Discovery(self)
+        self.facets = TimedCache(512, 3600)
+        self.retry_after = 0.0
 
     def search_cases(self, params: dict[str, Any]) -> dict[str, Any]:
-        normalized = self._normalize_params(params)
-        if not normalized["legal_issue"]:
-            normalized["legal_issue"] = normalized["practice_area"]
-        if (normalized["legal_issue"] and understand(normalized["legal_issue"]).ambiguous) or (
-                not normalized["legal_issue"] and not self._normalize_name(normalized["advocate_name"])):
-            return {"status": "clarify", "results": [], "total": 0, "hasNext": False}
-        settings = get_settings()
-        if not settings.ECOURTS_API_TOKEN.strip():
-            raise ECourtsSearchError("Lawyer search is temporarily unavailable. Please try again later.")
-        issue = normalized["legal_issue"]
-        # Professional titles describe the desired service, not the underlying dispute.
-        topic = re.sub(r"\b(?:lawyers?|advocates?|attorneys?)\b", " ", issue, flags=re.I)
-        normalized["legal_issue"] = " ".join(topic.split())
-        if not normalized["legal_issue"] and not normalized["advocate_name"]:
-            return {"status": "clarify", "results": [], "total": 0}
-        requested_page = normalized["page"]
-        requested_size = normalized["page_size"]
-        normalized["page"] = 1
-        normalized["page_size"] = self.max_page_size
-        key = tuple(sorted({**normalized, "original": issue, "requested_page": requested_page, "requested_size": requested_size}.items()))
-        cached = self._search_cache.get(key)
-        if cached and time.monotonic() - cached[0] < self.cache_ttl:
-            return cached[1]
-        all_records: list[dict[str, Any]] = []
-        upstream_has_next = True
-        total_cases = 0
-        translated = ""
-        warning = ""
-        for upstream_page in range(1, self.max_aggregation_pages + 1):
-            normalized["page"] = upstream_page
-            try:
-                records, total, has_next, _ = self._request_page(settings, {**normalized, "legal_issue": translated or issue})
-            except ECourtsSearchError:
-                if not all_records:
-                    raise
-                warning = "sourceUnavailable"
-                break
-            if upstream_page == 1 and not records and normalized["legal_issue"]:
-                try:
-                    translated = translate_issue(normalized["legal_issue"], normalized["locale"])
-                except ChatModelUnavailable:
-                    warning = "modelUnavailable"
-                if translated:
-                    normalized["legal_issue"] = translated
-                    records, total, has_next, _ = self._request_page(settings, normalized)
-            all_records.extend(records)
-            total_cases = total
-            upstream_has_next = has_next
-            # Do not wait for five pages when the provider returns only name strings.
-            if not has_next or not any(isinstance(entry, dict) for record in records
-                    for field, value in record.items() if "advocate" in field.lower()
-                    for entry in (value if isinstance(value, list) else [value])):
-                break
-        related = []
-        try:
-            lawyer_results = self.aggregate_advocates(all_records, normalized, related)
-        except (RuntimeError, ValueError, OSError) as exc:
-            raise RuntimeError("Search model unavailable") from exc
-        start = (requested_page - 1) * requested_size
-        page_results = lawyer_results[start:start + requested_size]
-        result = {"results": page_results, "page": requested_page, "pageSize": requested_size, "total": len(lawyer_results), "lawyerTotal": len(lawyer_results), "caseTotal": total_cases, "hasNextPage": start + requested_size < len(lawyer_results) , "lawyerAggregationComplete": not upstream_has_next, "status": "found" if lawyer_results else "insufficient"}
-        result.update(searchTranslation=translated, warning=warning,
-                      relatedCases=[] if lawyer_results else related[:10],
-                      checkedCases=len(all_records))
-        if not warning:
-            self._search_cache[key] = (time.monotonic(), result)
-        return result
+        return self.discovery.search(params, get_settings(), translate_issue, ECourtsSearchError)
 
-    def _request_page(self, settings: Any, params: dict[str, Any]) -> tuple[list[dict[str, Any]], int, bool, int]:
-        url = f"{settings.ECOURTS_API_BASE_URL.rstrip('/')}/api/partner/search"
-        query = self._query_params(params)
-        retryable_statuses = {429, 500, 502, 503, 504}
-        response: httpx.Response | None = None
-        last_error: Exception | None = None
-        for attempt in range(1, self.request_attempts + 1):
-            try:
-                with httpx.Client(timeout=15, follow_redirects=True) as client:
-                    response = client.get(
-                        url,
-                        params=query,
-                        headers={"Authorization": f"Bearer {settings.ECOURTS_API_TOKEN}", "Accept": "application/json"},
-                    )
-            except httpx.RequestError as exc:
-                last_error = exc
-                logger.warning("eCourts search request failed on attempt {}/{}: {}", attempt, self.request_attempts, type(exc).__name__)
-                if attempt < self.request_attempts:
-                    time.sleep(0.25 * attempt)
-                    continue
-                raise ECourtsSearchError("Lawyer search is temporarily unavailable. Please try again in a moment.") from exc
-            if response.status_code not in retryable_statuses:
-                break
-            logger.warning("eCourts search returned status {} on attempt {}/{}", response.status_code, attempt, self.request_attempts)
-            if attempt < self.request_attempts:
-                time.sleep(0.25 * attempt)
-        if response is None:
-            raise ECourtsSearchError("Lawyer search is temporarily unavailable. Please try again in a moment.") from last_error
-        if response.status_code >= 400:
-            logger.error("eCourts search failed with non-retryable status {}", response.status_code)
-            raise ECourtsSearchError("Lawyer search is temporarily unavailable. Please try again in a moment.")
+    def _get(self, settings, endpoint, query):
+        if time.monotonic() < self.retry_after:
+            raise ECourtsSearchError("rateLimited")
+        url = f"{settings.ECOURTS_API_BASE_URL.rstrip('/')}/api/partner/v2/{endpoint}"
         try:
-            payload = response.json()
+            with httpx.Client(timeout=12, follow_redirects=False) as client:
+                response = client.get(url, params=query, headers={
+                    "Authorization": f"Bearer {settings.ECOURTS_API_TOKEN}", "Accept": "application/json"})
+        except httpx.RequestError as exc:
+            raise ECourtsSearchError("sourceUnavailable") from exc
+        if response.status_code == 402:
+            raise ECourtsSearchError("credits")
+        if response.status_code == 429 or response.headers.get("Retry-After"):
+            delay = response.headers.get("Retry-After", "")
+            try:
+                seconds = int(delay)
+            except ValueError:
+                from email.utils import parsedate_to_datetime
+                try:
+                    seconds = parsedate_to_datetime(delay).timestamp() - time.time()
+                except (ValueError, TypeError, OverflowError):
+                    seconds = 60
+            self.retry_after = time.monotonic() + max(1, seconds)
+            raise ECourtsSearchError("rateLimited")
+        if response.status_code != 200:
+            raise ECourtsSearchError("sourceUnavailable")
+        try:
+            return response.json()
         except ValueError as exc:
             raise ECourtsSearchError("Lawyer search is temporarily unavailable. Please try again in a moment.") from exc
-        records, total, has_next = self._records(payload, params["page_size"])
-        return records, total, has_next, response.status_code
+
+    def _facet(self, settings, field, label, state=None):
+        if not label:
+            return None
+        key = normalize(label)
+        groups = self.facets.get(key)
+        if groups is None:
+            payload = self._get(settings, "facets/search", {"q": label[:100], "limit": 50})
+            groups = payload.get("groups", [])
+            self.facets[key] = groups
+        matches = [option for group in groups if group.get("field") == field
+                   for option in group.get("options", [])
+                   if key in (normalize(option.get("label")), normalize(option.get("value")))
+                   and (not state or option.get("parents", {}).get("stateCode") == state)]
+        return matches[0] if len(matches) == 1 else None
+
+    def _request_page(self, settings, params):
+        query = self._query_params(params)
+        # The cache key includes the submitted labels. Only resolved codes go upstream.
+        for key in ("state","district","court","case_type","case_status"):
+            query.pop(key, None)
+        labels = {}
+        state = None
+        for field in ("state", "district", "court"):
+            option = self._facet(settings, field+"Code", params[field], state)
+            if not option:
+                continue
+            if field == "state":
+                state = option["value"]
+            elif field == "district" and not state:
+                state = option.get("parents", {}).get("stateCode")
+                if state:
+                    query["stateCodes"] = state
+            query[field+"Codes"] = option["value"]
+            labels[field] = option
+        if params["case_status"].lower() in ("pending","disposed"):
+            query["caseStatuses"] = params["case_status"].upper()
+        section = {"civil": "CIV", "criminal": "CRIM"}.get(params["case_type"].lower())
+        if section:
+            query["judicialSections"] = section
+        payload = self._get(settings, "search", query)
+        records, total, more = self._records(payload, params["page_size"], params["page"])
+        for row in records:
+            for field, option in labels.items():
+                if str(row.get(field+"Code")) == str(option["value"]):
+                    row.setdefault(field, option["label"])
+            if section and row.get("judicialSection") == section:
+                row["sectionLabel"] = params["case_type"]
+        return records, total, more, 200
 
     def get_lawyer(self, lawyer_id: str) -> dict[str, Any] | None:
         cached = self._lawyer_cache.get(lawyer_id)
@@ -173,7 +157,7 @@ class ECourtsService:
             result = self.search_cases({"advocate_name": name, "page": 1, "page_size": self.max_page_size})
         except ECourtsSearchError:
             return None
-        matches = [item for item in result["results"] if item["name"] == name]
+        matches = [item for item in result["results"] if self._normalize_name(item["name"]) == name]
         return matches[0] if len(matches) == 1 else None
 
     def get_case(self, cnr: str) -> dict[str, Any] | None:
@@ -236,7 +220,7 @@ class ECourtsService:
         return query
 
     @classmethod
-    def _records(cls, payload: Any, page_size: int) -> tuple[list[dict[str, Any]], int, bool]:
+    def _records(cls, payload: Any, page_size: int, page=1) -> tuple[list[dict[str, Any]], int | None, bool | None]:
         records: list[dict[str, Any]] = []
         container = payload.get("data") if isinstance(payload, dict) and isinstance(payload.get("data"), dict) else payload
         if isinstance(container, dict):
@@ -247,9 +231,25 @@ class ECourtsService:
                     break
         elif isinstance(payload, list):
             records = [item for item in payload if isinstance(item, dict)]
-        total = cls._integer(container, ("totalHits", "total", "totalCount", "count", "recordsTotal")) or len(records)
+        if not isinstance(container, list) and not (isinstance(container, dict) and any(
+                isinstance(container.get(k), list) for k in ("results", "cases", "records", "items"))):
+            raise ECourtsSearchError("sourceUnavailable")
+        total = cls._integer(container, ("totalHits", "total", "totalCount", "recordsTotal"))
         has_next = cls._boolean(container, ("hasNextPage", "hasNext", "nextPage"))
-        return records[:page_size], total, bool(has_next if has_next is not None else len(records) >= page_size and len(records) < total)
+        current = cls._integer(container, ("page",))
+        pages = cls._integer(container, ("totalPages",))
+        if current is not None and current != page:
+            raise ECourtsSearchError("pageMismatch")
+        if has_next is None:
+            if pages is not None:
+                has_next = page < pages
+            elif total is not None:
+                has_next = page * page_size < total
+            elif len(records) < page_size:
+                has_next = False
+        if isinstance(container, dict) and container.get("facetMode") == "full":
+            total = None
+        return records, total, has_next
 
     @staticmethod
     def _integer(payload: Any, keys: tuple[str, ...]) -> int | None:
@@ -268,7 +268,7 @@ class ECourtsService:
     def extract_advocates(self, record: dict[str, Any]) -> list[str]:
         names = []
         for key, value in record.items():
-            if "advocate" not in key.lower(): continue
+            if not advocate_field(key): continue
             entries = value if isinstance(value, list) else [value]
             for entry in entries:
                 name = entry.get("name") if isinstance(entry, dict) else entry
@@ -279,7 +279,7 @@ class ECourtsService:
         return names
 
     def aggregate_advocates(self, records, params=None, related=None):
-        """Require an explicit verified identity and a case-level association."""
+        """Keep name-only appearances separate from independently identified profiles."""
         params = params or {}
         query = params.get("legal_issue", "")
         name_filter = self._normalize_name(params.get("advocate_name"))
@@ -295,12 +295,23 @@ class ECourtsService:
             if not re.fullmatch(r"[A-Z]{4}[0-9]{12}", cnr):
                 continue
             case["cnr"] = cnr
-            if any(params.get(key) and normalize(params[key]) != normalize(case[field])
-                   for key, field in (("state", "state"), ("district", "district"), ("court", "court"),
-                                      ("case_type", "caseType"), ("case_status", "status"))):
+            location = record.get("courtLocationFacetPath") or ""
+            if isinstance(location, list):
+                location = " / ".join(map(str, location))
+            def includes(value, phrase):
+                return bool(re.search(r"(?<!\w)" + re.escape(normalize(phrase)) + r"(?!\w)", normalize(value)))
+            if any(params.get(field) and not includes(
+                    " / ".join(str(part or "") for part in (case[field], location, record.get(field+"Code"))),
+                    params[field]) for field in ("state","district")):
+                continue
+            if ((params.get("court") and not includes(case["court"],params["court"]))
+                    or (params.get("case_status") and normalize(case["status"]) != normalize(params["case_status"]))
+                    or (params.get("case_type") and not includes(
+                        " ".join(str(v or "") for v in (case["caseType"],record.get("caseTypeRaw"),record.get("sectionLabel"),
+                                                        case["category"])), params["case_type"]))):
                 continue
             names = self.extract_advocates(record)
-            if name_filter and name_filter not in names:
+            if not names or (name_filter and name_filter not in names):
                 continue
             keywords = record.get("aiKeywords") or []
             fragments = [case["title"], case["acts"], case["category"], case["caseType"],
@@ -312,7 +323,7 @@ class ECourtsService:
             text = " / ".join(passages)[:600]
             identities = []
             for key, value in record.items():
-                if "advocate" not in key.lower():
+                if not advocate_field(key):
                     continue
                 for entry in value if isinstance(value, list) else [value]:
                     if not isinstance(entry, dict) or not isinstance(entry.get("name"), str):
@@ -328,25 +339,27 @@ class ECourtsService:
                         identity = normalize(profile["barCouncil"]) + "/" + normalize(profile["barId"])
                     if not identity:
                         continue
+                    if entry.get("contactVerified") is not True:
+                        profile.update(email=None, phone=None, whatsapp=None)
+                    contact = any(profile.get(field) for field in ("email", "phone", "whatsapp"))
+                    profile.update(contactVerified=contact, verification="contact" if contact else "professional")
+                    profile["displayName"] = entry["name"].strip()
                     identities.append((identity, name, profile))
             if (identities or (related is not None and names)) and (text or not query):
                 evidence.append((case, text, identities))
         if not evidence:
             return []
-        # Name-only data can supply case references, never a verified profile.
-        # Prefer full topical matches before starting the CPU embedding model.
-        exact = []
-        if plan.strategy == "semantic" and words(query) and not any(r[2] for r in evidence):
-            exact = [r for r in evidence if words(query).issubset(words(r[1]))]
-        if exact:
-            evidence = exact
+        # Score every eligible case. Exact lexical hits do not require a model call.
+        query_terms = words(query)
         similarities = [0.0] * len(evidence)
-        if query and not exact:
-            if not any(r[2] for r in evidence):
-                evidence.sort(key=lambda r: -len(words(query) & words(r[1])))
-                evidence = evidence[:10]
-            vectors = multilingual_embedding_service.embed_batch([query] + [r[1] for r in evidence])
-            similarities = vectors[1:] @ vectors[0]
+        needs_vector = [i for i, (_,text,_) in enumerate(evidence)
+                        if query and not (query_terms and query_terms.issubset(words(text)))]
+        if needs_vector:
+            texts = list(dict.fromkeys(evidence[i][1] for i in needs_vector))
+            vectors = multilingual_embedding_service.embed_batch([query] + texts)
+            scores = dict(zip(texts, vectors[1:] @ vectors[0]))
+            for i in needs_vector:
+                similarities[i] = scores[evidence[i][1]]
         grouped = defaultdict(dict)
         profiles = {}
         for (case, text, identities), similarity in zip(evidence, similarities):
@@ -355,24 +368,28 @@ class ECourtsService:
             row = {"title": case["title"] or case["category"] or case["caseType"], "court": case["court"], "description": text,
                    "year": int(year[0]) if year else None, "case_number": case["cnr"],
                    "display_document_type": "judgment" if case["hasJudgments"] else None}
-            if exact:
+            if query_terms and query_terms.issubset(words(text)):
                 row["title"] = text
             match = score(plan, row, float(similarity)) if query else (1, "identity")
             if not match:
                 continue
-            if query and plan.strategy in ("semantic", "multiple") and not identities:
+            if query and plan.strategy in ("semantic", "multiple"):
                 # Short case codes alone do not establish a topical association.
                 if not (words(query) & words(text)) and similarity < .62:
                     continue
             case = {**case, "evidence": text, "matchScore": match[0]}
-            if related is not None and not identities:
-                case["advocates"] = list(dict.fromkeys(name for name in case["advocates"]
-                    if self._normalize_name(name) and (not name_filter or self._normalize_name(name) == name_filter)))
-                if not any(item["cnr"] == case["cnr"] for item in related):
-                    related.append({k: case[k] for k in ("cnr", "court", "caseType", "status",
-                                    "advocates", "category", "matchScore", "evidence")})
-                continue
             self._case_cache[case["cnr"]] = case
+            if related is not None:
+                verified = {name for _,name,_ in identities}
+                remaining = {}
+                for original in case["advocates"]:
+                    key = self._normalize_name(original)
+                    if key and key not in verified and (not name_filter or name_filter == key):
+                        remaining.setdefault(key, original)
+                if remaining and not any(item["cnr"] == case["cnr"] for item in related):
+                    public = {k: case[k] for k in ("cnr","court","caseType","status","category","matchScore",
+                                                    "evidence","filingDate","decisionDate","district","state")}
+                    related.append(dict(public, advocates=list(remaining.values())))
             for identity, name, profile in identities:
                 key = (identity, name)
                 profiles[key] = profile
@@ -386,7 +403,7 @@ class ECourtsService:
             lawyer_id = sha256((identity + "|" + name).encode()).hexdigest()
             courts = sorted({c["court"] for c in cases if c["court"]})
             locations = sorted({c[k] for c in cases for k in ("district", "state") if c[k]})
-            lawyer = {**profile, "id": lawyer_id, "name": name, "locations": locations,
+            lawyer = {**profile, "id": lawyer_id, "name": profile["displayName"], "locations": locations,
                       "state": cases[0]["state"], "district": cases[0]["district"], "courts": courts,
                       "relatedCaseCount": len(cases), "cases": cases, "source": "eCourtsIndia",
                       "courtActivity": {"pendingCases": sum(self._pending(c["status"]) for c in cases),
@@ -419,7 +436,7 @@ class ECourtsService:
         }
         for record in records:
             for key, value in record.items():
-                if "advocate" not in key.lower() or not isinstance(value, list):
+                if not advocate_field(key) or not isinstance(value, list):
                     continue
                 for candidate in value:
                     if not isinstance(candidate, dict) or self._normalize_name(candidate.get("name")) != advocate_name:
@@ -428,7 +445,7 @@ class ECourtsService:
                         if fields[output_key] not in (None, []):
                             continue
                         raw = next((candidate.get(source_key) for source_key in source_keys if candidate.get(source_key) not in (None, "", [])), None)
-                        if output_key == "profileUrl" and raw and not self._is_official_ecourts_url(str(raw)):
+                        if output_key in {"profileUrl", "photoUrl"} and raw and not self._is_official_ecourts_url(str(raw)):
                             continue
                         if output_key == "practiceAreas" and raw:
                             raw = raw if isinstance(raw, list) else [raw]
@@ -438,7 +455,14 @@ class ECourtsService:
 
     @staticmethod
     def _is_official_ecourts_url(value: str) -> bool:
-        parsed = urlparse(value)
+        if "\\" in value or any(c.isspace() or ord(c) < 32 for c in value):
+            return False
+        try:
+            parsed = urlparse(value)
+            if parsed.username is not None or parsed.port not in (None, 443):
+                return False
+        except ValueError:
+            return False
         return parsed.scheme == "https" and parsed.hostname is not None and (parsed.hostname == "ecourtsindia.com" or parsed.hostname.endswith(".ecourtsindia.com"))
 
     @classmethod
@@ -450,7 +474,7 @@ class ECourtsService:
             return None
         advocates = []
         for key, candidate in record.items():
-            if "advocate" in key.lower():
+            if advocate_field(key):
                 values = candidate if isinstance(candidate, list) else [candidate]
                 advocates.extend(name.strip() for item in values for name in [item.get("name") if isinstance(item, dict) else item] if isinstance(name, str) and name.strip())
         return {"cnr": value("cnr", "cnrNumber", "caseNumber"), "title": value("caseTitle", "title", "caseName"), "court": value("courtName", "court", "court_name"), "caseType": value("caseType", "case_type"), "status": value("caseStatus", "status"), "filingNumber": value("filingNumber", "filing_number"), "petitioners": value("petitioners", "petitionersName"), "respondents": value("respondents", "respondentsName"), "advocates": advocates, "acts": value("acts", "actsAndSections", "actsSections", "sections"), "category": value("caseCategory", "category", "case_category"), "filingDate": value("filingDate", "filing_date"), "decisionDate": value("decisionDate", "decision_date"), "nextHearingDate": value("nextHearingDate", "next_hearing_date"), "hearings": value("hearings", "caseHistory"), "orders": value("orders", "ordersAvailable"), "hasOrders": bool(value("hasOrders", "ordersAvailable", "orders_available")), "hasJudgments": bool(value("hasJudgments", "judgmentsAvailable", "judgments_available")), "state": value("state"), "district": value("district")}

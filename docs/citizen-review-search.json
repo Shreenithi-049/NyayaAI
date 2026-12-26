@@ -1,0 +1,482 @@
+[
+  {
+    "group": 0,
+    "language": "en",
+    "query": "Indian Contract Act",
+    "filters": {},
+    "normalized": "indian contract act",
+    "ranked": [],
+    "titles": [],
+    "seconds": 7.16,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 0,
+    "language": "ta",
+    "query": "இந்திய ஒப்பந்தச் சட்டம்",
+    "filters": {},
+    "normalized": "The Indian Contract Act",
+    "ranked": [],
+    "titles": [],
+    "seconds": 30.71,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 0,
+    "language": "hi",
+    "query": "भारतीय संविदा अधिनियम",
+    "filters": {},
+    "normalized": "Indian Contract Act",
+    "ranked": [],
+    "titles": [],
+    "seconds": 4.08,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 1,
+    "language": "en",
+    "query": "Consumer Protection Act",
+    "filters": {},
+    "normalized": "consumer protection act",
+    "ranked": [
+      156,
+      151,
+      159,
+      153,
+      152,
+      157,
+      154,
+      155,
+      160,
+      158
+    ],
+    "titles": [
+      "Section 18 in Consumer Protection Act, 2019",
+      "Section 2 in Consumer Protection Act, 2019",
+      "Section 20 in Consumer Protection Act, 2019",
+      "Section 17 in Consumer Protection Act, 2019",
+      "Section 13 in Consumer Protection Act, 2019",
+      "Section 19 in Consumer Protection Act, 2019",
+      "Section 21 in Consumer Protection Act, 2019",
+      "Section 22 in Consumer Protection Act, 2019",
+      "Section 16 in Consumer Protection Act, 2019",
+      "Section 9 in Consumer Protection Act, 2019"
+    ],
+    "seconds": 2.87,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 1,
+    "language": "ta",
+    "query": "நுகர்வோர் பாதுகாப்பு சட்டம்",
+    "filters": {},
+    "normalized": "The Consumer Protection Act",
+    "ranked": [
+      156,
+      153,
+      158,
+      159,
+      151,
+      160,
+      157,
+      154,
+      152,
+      155
+    ],
+    "titles": [
+      "Section 18 in Consumer Protection Act, 2019",
+      "Section 17 in Consumer Protection Act, 2019",
+      "Section 9 in Consumer Protection Act, 2019",
+      "Section 20 in Consumer Protection Act, 2019",
+      "Section 2 in Consumer Protection Act, 2019",
+      "Section 16 in Consumer Protection Act, 2019",
+      "Section 19 in Consumer Protection Act, 2019",
+      "Section 21 in Consumer Protection Act, 2019",
+      "Section 13 in Consumer Protection Act, 2019",
+      "Section 22 in Consumer Protection Act, 2019"
+    ],
+    "seconds": 3.99,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 1,
+    "language": "hi",
+    "query": "उपभोक्ता संरक्षण अधिनियम",
+    "filters": {},
+    "normalized": "Consumer Protection Act",
+    "ranked": [
+      156,
+      151,
+      159,
+      153,
+      154,
+      155,
+      157,
+      152,
+      160,
+      158
+    ],
+    "titles": [
+      "Section 18 in Consumer Protection Act, 2019",
+      "Section 2 in Consumer Protection Act, 2019",
+      "Section 20 in Consumer Protection Act, 2019",
+      "Section 17 in Consumer Protection Act, 2019",
+      "Section 21 in Consumer Protection Act, 2019",
+      "Section 22 in Consumer Protection Act, 2019",
+      "Section 19 in Consumer Protection Act, 2019",
+      "Section 13 in Consumer Protection Act, 2019",
+      "Section 16 in Consumer Protection Act, 2019",
+      "Section 9 in Consumer Protection Act, 2019"
+    ],
+    "seconds": 4.13,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 2,
+    "language": "en",
+    "query": "Kesavananda Bharati",
+    "filters": {},
+    "normalized": "kesavananda bharati",
+    "ranked": [
+      9
+    ],
+    "titles": [
+      "Kesavananda Bharati Sripadagalvaru ... vs State Of Kerala And Anr on 24 April, 1973"
+    ],
+    "seconds": 3.38,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 2,
+    "language": "ta",
+    "query": "கேசவானந்த பாரதி",
+    "filters": {},
+    "normalized": "kesavananda bharati",
+    "ranked": [
+      9
+    ],
+    "titles": [
+      "Kesavananda Bharati Sripadagalvaru ... vs State Of Kerala And Anr on 24 April, 1973"
+    ],
+    "seconds": 3.24,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 2,
+    "language": "hi",
+    "query": "केशवानंद भारती",
+    "filters": {},
+    "normalized": "kesavananda bharati",
+    "ranked": [
+      9
+    ],
+    "titles": [
+      "Kesavananda Bharati Sripadagalvaru ... vs State Of Kerala And Anr on 24 April, 1973"
+    ],
+    "seconds": 4.06,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 3,
+    "language": "en",
+    "query": "Section 73 Indian Contract Act 1872",
+    "filters": {},
+    "normalized": "section 73 indian contract act 1872",
+    "ranked": [],
+    "titles": [],
+    "seconds": 5.02,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 3,
+    "language": "ta",
+    "query": "இந்திய ஒப்பந்தச் சட்டம் 1872 பிரிவு 73",
+    "filters": {},
+    "normalized": "Indian Contract Act 1872 Section 73",
+    "ranked": [],
+    "titles": [],
+    "seconds": 5.52,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 3,
+    "language": "hi",
+    "query": "भारतीय संविदा अधिनियम 1872 धारा 73",
+    "filters": {},
+    "normalized": "Indian Contract Act 1872 Section 73",
+    "ranked": [],
+    "titles": [],
+    "seconds": 6.74,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 4,
+    "language": "en",
+    "query": "Article 21 privacy",
+    "filters": {},
+    "normalized": "article 21 privacy",
+    "ranked": [
+      29
+    ],
+    "titles": [
+      "Article 21 in Constitution of India"
+    ],
+    "seconds": 4.14,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 4,
+    "language": "ta",
+    "query": "உறுப்புரை 21 தனியுரிமை",
+    "filters": {},
+    "normalized": "Article 21 Privacy",
+    "ranked": [
+      29
+    ],
+    "titles": [
+      "Article 21 in Constitution of India"
+    ],
+    "seconds": 4.33,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 4,
+    "language": "hi",
+    "query": "अनुच्छेद 21 निजता",
+    "filters": {},
+    "normalized": "Article 21 Privacy",
+    "ranked": [
+      29
+    ],
+    "titles": [
+      "Article 21 in Constitution of India"
+    ],
+    "seconds": 5.13,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 5,
+    "language": "en",
+    "query": "breach of contract compensation",
+    "filters": {},
+    "normalized": "breach of contract compensation",
+    "ranked": [
+      151,
+      35,
+      139,
+      105,
+      140,
+      68,
+      149,
+      70,
+      77,
+      174
+    ],
+    "titles": [
+      "Section 2 in Consumer Protection Act, 2019",
+      "Shri D.K. Basu,Ashok K. Johri vs State Of West Bengal,State Of U.P on 18 December, 1996",
+      "Rajnesh vs Neha on 4 November, 2020",
+      "Re-Ramlila Maidan Incident Dt ... vs Home Secretary And Ors on 23 February, 2012",
+      "Asoke Kumar Sarkar And Anr. vs Radha Kanto Pandey And Ors. on 28 February, 1966",
+      "M/S Kitply Industries And 4 Others vs State Of U.P. And Another on 24 July, 2024",
+      "Nucleus Premium Properties vs The National Cybercrime Reporting ... on 24 March, 2026",
+      "Firoj vs State Of U.P. And Anr. on 22 August, 2025",
+      "Shankara Co-Op. Housing Society Ltd vs M. Prabhakar & Ors on 5 May, 2011",
+      "CPSW/143/2017 of TARAQ HUSSAIN GANAI Vs KHURSHID AHMED,SECY.G.A.D.AND ANR."
+    ],
+    "seconds": 3.8,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 5,
+    "language": "ta",
+    "query": "ஒப்பந்த மீறல் இழப்பீடு",
+    "filters": {},
+    "normalized": "Compensation for breach of contract",
+    "ranked": [
+      151,
+      35,
+      84,
+      139,
+      105,
+      140,
+      70,
+      170,
+      149,
+      68
+    ],
+    "titles": [
+      "Section 2 in Consumer Protection Act, 2019",
+      "Shri D.K. Basu,Ashok K. Johri vs State Of West Bengal,State Of U.P on 18 December, 1996",
+      "Sadhuram Bansal vs Pulin Behari Sarkar & Ors on 26 April, 1984",
+      "Rajnesh vs Neha on 4 November, 2020",
+      "Re-Ramlila Maidan Incident Dt ... vs Home Secretary And Ors on 23 February, 2012",
+      "Asoke Kumar Sarkar And Anr. vs Radha Kanto Pandey And Ors. on 28 February, 1966",
+      "Firoj vs State Of U.P. And Anr. on 22 August, 2025",
+      "WP(C)/22/2024 of Sri Anjan Sarkar and 16 others Vs The State of Tripura and 2 others",
+      "Nucleus Premium Properties vs The National Cybercrime Reporting ... on 24 March, 2026",
+      "M/S Kitply Industries And 4 Others vs State Of U.P. And Another on 24 July, 2024"
+    ],
+    "seconds": 5.27,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 5,
+    "language": "hi",
+    "query": "अनुबंध उल्लंघन मुआवजा",
+    "filters": {},
+    "normalized": "Compensation for breach of contract",
+    "ranked": [
+      151,
+      35,
+      84,
+      139,
+      105,
+      140,
+      70,
+      170,
+      149,
+      68
+    ],
+    "titles": [
+      "Section 2 in Consumer Protection Act, 2019",
+      "Shri D.K. Basu,Ashok K. Johri vs State Of West Bengal,State Of U.P on 18 December, 1996",
+      "Sadhuram Bansal vs Pulin Behari Sarkar & Ors on 26 April, 1984",
+      "Rajnesh vs Neha on 4 November, 2020",
+      "Re-Ramlila Maidan Incident Dt ... vs Home Secretary And Ors on 23 February, 2012",
+      "Asoke Kumar Sarkar And Anr. vs Radha Kanto Pandey And Ors. on 28 February, 1966",
+      "Firoj vs State Of U.P. And Anr. on 22 August, 2025",
+      "WP(C)/22/2024 of Sri Anjan Sarkar and 16 others Vs The State of Tripura and 2 others",
+      "Nucleus Premium Properties vs The National Cybercrime Reporting ... on 24 March, 2026",
+      "M/S Kitply Industries And 4 Others vs State Of U.P. And Another on 24 July, 2024"
+    ],
+    "seconds": 4.87,
+    "relevant": [],
+    "reviewed": false,
+    "status": "found"
+  },
+  {
+    "group": 6,
+    "language": "en",
+    "query": "contract",
+    "filters": {
+      "court": "Supreme Court",
+      "start": 1950,
+      "end": 1980
+    },
+    "normalized": "contract",
+    "ranked": [],
+    "titles": [],
+    "seconds": 2.94,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 6,
+    "language": "ta",
+    "query": "ஒப்பந்தம்",
+    "filters": {
+      "court": "Supreme Court",
+      "start": 1950,
+      "end": 1980
+    },
+    "normalized": "Agreement",
+    "ranked": [],
+    "titles": [],
+    "seconds": 3.11,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 6,
+    "language": "hi",
+    "query": "अनुबंध",
+    "filters": {
+      "court": "Supreme Court",
+      "start": 1950,
+      "end": 1980
+    },
+    "normalized": "Contract",
+    "ranked": [],
+    "titles": [],
+    "seconds": 3.6,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 7,
+    "language": "en",
+    "query": "XYZ Nonexistent Judgment 2099",
+    "filters": {},
+    "normalized": "xyz nonexistent judgment 2099",
+    "ranked": [],
+    "titles": [],
+    "seconds": 2.67,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 7,
+    "language": "ta",
+    "query": "XYZ இல்லாத தீர்ப்பு 2099",
+    "filters": {},
+    "normalized": "Judgments Without xyz 2099",
+    "ranked": [],
+    "titles": [],
+    "seconds": 3.37,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  },
+  {
+    "group": 7,
+    "language": "hi",
+    "query": "XYZ अस्तित्वहीन निर्णय 2099",
+    "filters": {},
+    "normalized": "xyz non-existent judgments 2099",
+    "ranked": [],
+    "titles": [],
+    "seconds": 4.41,
+    "relevant": [],
+    "reviewed": false,
+    "status": "insufficient"
+  }
+]

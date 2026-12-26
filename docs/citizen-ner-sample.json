@@ -1,0 +1,93 @@
+{
+  "en.OTHER_PERSON": {
+    "predicted": 25,
+    "gold": 22,
+    "precision": 0.72,
+    "recall": 0.8181818181818182,
+    "f1": 0.7659574468085106
+  },
+  "en.micro": {
+    "predicted": 212,
+    "gold": 192,
+    "precision": 0.7594339622641509,
+    "recall": 0.8385416666666666,
+    "f1": 0.7970297029702971
+  },
+  "en.STATUTE": {
+    "predicted": 18,
+    "gold": 19,
+    "precision": 0.7777777777777778,
+    "recall": 0.7368421052631579,
+    "f1": 0.7567567567567568
+  },
+  "en.PROVISION": {
+    "predicted": 29,
+    "gold": 29,
+    "precision": 0.9655172413793104,
+    "recall": 0.9655172413793104,
+    "f1": 0.9655172413793104
+  },
+  "en.PRECEDENT": {
+    "predicted": 19,
+    "gold": 13,
+    "precision": 0.47368421052631576,
+    "recall": 0.6923076923076923,
+    "f1": 0.5625
+  },
+  "en.ORG": {
+    "predicted": 22,
+    "gold": 20,
+    "precision": 0.5909090909090909,
+    "recall": 0.65,
+    "f1": 0.6190476190476191
+  },
+  "en.WITNESS": {
+    "predicted": 12,
+    "gold": 11,
+    "precision": 0.75,
+    "recall": 0.8181818181818182,
+    "f1": 0.782608695652174
+  },
+  "en.COURT": {
+    "predicted": 14,
+    "gold": 14,
+    "precision": 0.8571428571428571,
+    "recall": 0.8571428571428571,
+    "f1": 0.8571428571428571
+  },
+  "en.DATE": {
+    "predicted": 37,
+    "gold": 35,
+    "precision": 0.8648648648648649,
+    "recall": 0.9142857142857143,
+    "f1": 0.8888888888888888
+  },
+  "en.RESPONDENT": {
+    "predicted": 2,
+    "gold": 2,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5
+  },
+  "en.JUDGE": {
+    "predicted": 2,
+    "gold": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+  },
+  "en.CASE_NUMBER": {
+    "predicted": 9,
+    "gold": 8,
+    "precision": 0.7777777777777778,
+    "recall": 0.875,
+    "f1": 0.8235294117647058
+  },
+  "en.GPE": {
+    "predicted": 23,
+    "gold": 17,
+    "precision": 0.6956521739130435,
+    "recall": 0.9411764705882353,
+    "f1": 0.8
+  }
+}

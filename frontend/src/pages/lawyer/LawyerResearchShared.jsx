@@ -7,7 +7,7 @@ import OutputLanguageControl from "../../components/OutputLanguageControl";
 import { useLocalizedOutput } from "../../hooks/useLocalizedOutput";
 import { LAWYER_REPORT_PROSE } from "../../config/outputProse";
 import { AlertCircle, Brain, Sparkles } from "lucide-react";
-import { advancedResearch, analyzeArgument, findCitations, findSimilarCases } from "../../services/lawyerService";
+import { advancedResearch, analyzeArgument, findCitations, findSimilarCases, getCaseBrief } from "../../services/lawyerService";
 import { useLanguage } from "../../context/LanguageContext";
 import TransliterationBar from "../../components/TransliterationBar";
 
@@ -25,7 +25,7 @@ const CASE_TYPE_KEYS = {
 
 const Source = ({ source, t, link = true }) => source && (
   <p className="mt-3 text-xs text-navy-500">
-    {t("lawyer.tools.sourceLabel")}: {source.display_title || source.case_name} · {source.display_court || source.court || t("lawyer.tools.courtUnavailable")} · {source.year || t("lawyer.tools.yearUnavailable")}{source.paragraph_number ? ` · ¶${source.paragraph_number}` : ""}{link && caseReaderId(source.indian_kanoon_id) ? <a className="underline" href={`/documents/${caseReaderId(source.indian_kanoon_id)}/read`}> · {t("documentReader.open")}</a> : ""}
+    {t("lawyer.tools.sourceLabel")}: {source.display_title || source.case_name} · {source.display_court || source.court || t("lawyer.tools.courtUnavailable")} · {source.year || t("lawyer.tools.yearUnavailable")}{source.paragraph_number ? ` · ¶${source.paragraph_number}` : ""}{link && source.reader_id ? <Link className="underline" to={`/documents/${source.reader_id}/read`}> · {t("documentReader.open")}</Link> : link && caseReaderId(source.indian_kanoon_id) ? <a className="underline" href={`/documents/${caseReaderId(source.indian_kanoon_id)}/read`}> · {t("documentReader.open")}</a> : ""}
   </p>
 );
 
@@ -38,11 +38,13 @@ const Error = ({ children }) => children ? (
 export function LawyerToolPage({ type }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
+  const [namespace, setNamespace] = useState("");
+  const [professional, setProfessional] = useState(false);
   const [value, setValue] = useState("");
   const [originalValue, setOriginalValue] = useState("");
-  const [argumentForm, setArgumentForm] = useState({ case_issue: "", legal_argument: "", opposite_argument: "", case_type: "Criminal", relevant_law: "" });
+  const [argumentForm, setArgumentForm] = useState({ case_issue: "", legal_argument: "", opposite_argument: "", case_type: "", relevant_law: "" });
   const [citationForm, setCitationForm] = useState({ legal_statement: "", legal_area: "", preferred_court: "", research_purpose: "" });
-  const [caseForm, setCaseForm] = useState({ case_facts: "", legal_issue: "", relevant_law: "", case_type: "Criminal", preferred_court: "All Courts", start_year: "", end_year: "" });
+  const [caseForm, setCaseForm] = useState({ case_facts: "", legal_issue: "", relevant_law: "", case_type: "", preferred_court: "All Courts", start_year: "", end_year: "" });
   const [filters, setFilters] = useState({ court: "", legal_category: "", act: "", year: "" });
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -60,6 +62,7 @@ export function LawyerToolPage({ type }) {
   };
 
   const run = async () => {
+    setResult(null);
     setLoading(true);
     setError("");
     try {
@@ -69,10 +72,10 @@ export function LawyerToolPage({ type }) {
         ? await analyzeArgument(argumentForm)
         : type === "citation"
         ? await findCitations(citationForm)
-        : await findSimilarCases(caseForm);
+        : professional ? await getCaseBrief(namespace + value.trim()) : await findSimilarCases(caseForm);
       setResult(response.data.data);
-    } catch {
-      setError("lawyer.tools.requestFailed");
+    } catch (error) {
+      setError(error.response?.status === 409 ? "lawWorkspace.ambiguous" : "lawyer.tools.requestFailed");
     } finally {
       setLoading(false);
     }
@@ -86,12 +89,32 @@ export function LawyerToolPage({ type }) {
         <div className="flex items-center gap-2 text-gold-300 text-[10px] font-bold uppercase tracking-[.18em]">
           <Brain size={15} /> {t("lawyer.tools.advocateAI")}
         </div>
-        <h1 className="mt-3 text-3xl font-normal">{t(`${toolKey}.title`)}</h1>
+        <h1 className="mt-3 text-3xl font-normal">{t(type==="brief" ? "lawWorkspace.title" : `${toolKey}.title`)}</h1>
         <p className="mt-2 text-sm text-navy-100 max-w-2xl">{t(`${toolKey}.description`)}</p>
       </section>
 
       <section className="card p-5">
-        {type === "argument" ? (
+        {type === "brief" && <div className="flex flex-wrap gap-2 mb-5">
+          {[false,true].map(mode => <button key={String(mode)} disabled={loading}
+            aria-pressed={professional === mode}
+            className={(professional === mode ? "btn-primary" : "btn-outline")+" rounded-xl px-4 py-2"}
+            onClick={() => { setProfessional(mode); setResult(null); setError(""); }}>
+            {t(mode ? "lawWorkspace.brief" : "lawyer.tools.caseSimilarity.heading")}
+          </button>)}
+        </div>}
+        {professional ? <form onSubmit={e => { e.preventDefault(); if (!loading) run(); }}>
+          <select className="input-field mb-3 w-full" value={namespace} aria-label={t("lawyer.tools.sourceLabel")}
+            onChange={e => {setNamespace(e.target.value); setError(""); setResult(null);}}>
+            <option value="">{t("lawWorkspace.auto")}</option>
+            <option value="local-">{t("lawWorkspace.localId")}</option>
+            <option value="ik-">{t("lawWorkspace.providerId")}</option>
+          </select>
+          <label className="block text-sm font-semibold">{t("lawWorkspace.identifier")}
+            <input className="input-field mt-2 w-full" value={value} onChange={e=>setValue(e.target.value)}
+              inputMode="numeric" pattern="[1-9][0-9]{0,17}" required />
+          </label>
+          <button className="btn-primary rounded-xl px-4 py-2 mt-3" disabled={loading}>{t("lawWorkspace.brief")}</button>
+        </form> : type === "argument" ? (
           <>
             <ArgumentBuilder form={argumentForm} setForm={setArgumentForm} t={t} />
             <button className="btn-primary px-5 py-3 rounded-xl mt-4 disabled:opacity-50" disabled={(!argumentForm.case_issue.trim() && !argumentForm.legal_argument.trim()) || loading} onClick={run}>
@@ -135,7 +158,7 @@ export function LawyerToolPage({ type }) {
       </section>
 
       <Error>{error && t(error)}</Error>
-      {result && <LocalizedResults type={type} result={result} t={t} />}
+      {result && <LocalizedResults type={professional ? "professional" : type} result={result} t={t} />}
     </div>
   );
 }
@@ -145,7 +168,7 @@ function LocalizedResults({ type, result, t }) {
     !!result.relevant_judgments?.some(item => item.origin === "live"));
   return <>
     <OutputLanguageControl output={localizedOutput} />
-    {containsProviderData(result) && <KanoonAttribution />}
+    {containsProviderData(result) && <KanoonAttribution textOnly />}
     <Results type={type} result={localizedOutput.data} t={t} />
   </>;
 }
@@ -172,6 +195,14 @@ function Results({ type, result, t }) {
       <Panel title={t("lawyer.tools.results.caseInformation")} t={t}>
         {result.case_information.display_title || result.case_information.case_name} · {result.case_information.display_court || result.case_information.court} · {result.case_information.year}
       </Panel>
+      {!!result.entities?.length && <Panel title={t("lawWorkspace.entities")} t={t}>
+        <dl className="grid sm:grid-cols-2 gap-2">
+          {result.entities.map((entity,i) => <div key={i} className="min-w-0 break-words">
+            <dt className="text-xs">{entity.kind} · {entity.language} {entity.page && "· p. "+entity.page}</dt>
+            <dd>{entity.value} {entity.uncertain && <span>{t("lawWorkspace.reviewEntity")}</span>}</dd>
+          </div>)}
+        </dl>
+      </Panel>}
       {sections.map(([key, content]) => <Panel key={key} title={t(`lawyer.tools.results.${key}`)} t={t}>{content}</Panel>)}
       <Source source={result.source_citation} t={t} />
     </div>
@@ -198,6 +229,7 @@ function ArgumentBuilder({ form, setForm, t }) {
       <label className="block text-sm font-semibold text-navy-700">
         {t("lawyer.tools.argumentBuilder.caseTypeLabel")}
         <select className="input-field mt-1 w-full" value={form.case_type} onChange={(event) => setForm((current) => ({ ...current, case_type: event.target.value }))}>
+          <option value="">—</option>
           {["Criminal", "Civil", "Constitutional", "Family", "Property", "Service", "Commercial"].map((option) => <option key={option} value={option}>{t(`lawyer.tools.caseTypes.${CASE_TYPE_KEYS[option]}`)}</option>)}
         </select>
       </label>
@@ -233,6 +265,7 @@ function CaseSimilarityBuilder({ form, setForm, t }) {
         <label className="text-sm font-semibold text-navy-700">
           {t("lawyer.tools.caseSimilarity.caseType")}
           <select className="input-field mt-1 w-full" value={form.case_type} onChange={(event) => update("case_type", event.target.value)}>
+            <option value="">—</option>
             {caseTypes.map((option) => <option key={option} value={option}>{t(`lawyer.tools.caseTypes.${CASE_TYPE_KEYS[option]}`)}</option>)}
           </select>
         </label>
@@ -279,7 +312,6 @@ function CaseSimilarityReport({ result, t }) {
           : <Panel title={r("noSearchResult")} t={t}>{r("noSearchResult")}</Panel>}
       </section>
       <Panel title={r("overallResearchInsight")} t={t}>
-        <p><b>{r("highlySimilarCases")}:</b> {insight.highly_similar_cases ?? 0}</p>
         <p><b>{r("favorableCases")}:</b> {insight.favorable_cases ?? 0}</p>
         <p><b>{r("unfavorableCases")}:</b> {insight.unfavorable_cases ?? 0}</p>
         <p className="mt-2"><b>{r("commonFactorsFavorable")}:</b> {insight.common_factors_favorable}</p>
@@ -298,7 +330,6 @@ function SimilarityCard({ item, t }) {
     <article className="card p-5">
       <div className="flex flex-wrap justify-between gap-3">
         <div><h3 className="font-bold text-navy-700">{item.display_title || item.case_name}</h3><p className="text-sm text-gray-500">{item.display_court || item.court} · {item.year || t("lawyer.tools.yearUnavailable")}{item.judges ? ` · ${r("bench")}: ${item.judges}` : ""}</p></div>
-        <span className="badge bg-gold-50 text-gold-700">{item.similarity_score}% {r("similarityScore")}</span>
       </div>
       <p className="mt-3 text-sm"><b>{r("caseOutcome")}:</b> {item.outcome}</p>
       <p className="mt-2 text-sm"><b>{r("whyOutcome")}:</b> {item.court_reasoning}</p>
@@ -380,9 +411,10 @@ function CitationReport({ result, t }) {
       </Panel>
       <Panel title={r("supportingCitations")} t={t}>{(result.supporting_citations || []).map((item, index) => <CitationAuthority key={`${item.case_name}-${index}`} item={item} t={t} />)}</Panel>
       <Panel title={r("citationRelationship")} t={t}>{(result.citation_relationship || []).map((item) => <p key={item.case_name} className="border-t pt-2 mt-2"><b>{item.case_name}</b> · {item.year}: {item.description}</p>)}</Panel>
-      <Panel title={r("directRelevance")} t={t}>
-        {primary ? <p>{primary.citation_relevance}%</p> : r("noStrengthAnalysis")}
-      </Panel>
+      {(result.citations || []).filter(c=>c.citation_relationship==="related").map(c=>
+        <Panel key={c.citation} title={t("lawWorkspace.related")} t={t}>
+          <CitationAuthority item={c} t={t}/><blockquote>{c.paragraph_text}</blockquote>
+        </Panel>)}
       <Panel title={r("limitingAuthorities")} t={t}>{(result.limiting_authorities || []).length ? result.limiting_authorities.map((item, index) => <CitationAuthority key={`${item.case_name}-${index}`} item={item} t={t} />) : r("noLimitingAuthorities")}</Panel>
     </div>
   );
@@ -393,8 +425,7 @@ function CitationAuthority({ item, primary, t }) {
   return (
     <article className={primary ? "" : "border-t pt-3 mt-3"}>
       <b>{item.case_name || item.citation}</b>
-      <p className="text-sm">{item.display_court || item.court} · {item.year}{item.bench ? ` · ${r("bench")}: ${item.bench}` : ""} · {item.citation_relevance}% {r("directRelevance")}</p>
-      {primary && <p className="mt-2 text-sm">{r("bestAuthorityReason")}</p>}
+      <p className="text-sm">{item.display_court || item.court} · {item.year}{item.bench ? ` · ${r("bench")}: ${item.bench}` : ""} · {item.citation}</p>
       {!primary && <p className="mt-2 text-sm">{item.legal_principle}</p>}
       <Source source={item.source_citation} t={t} />
     </article>
@@ -417,7 +448,7 @@ function ArgumentReport({ result, t }) {
       <Panel title={r("supportingAuthorities")} t={t}>{(result.supporting_authorities || []).map((item, index) => (
         <article key={`${item.case_name || item.case}-${index}`} className="border-t pt-3 mt-3">
           <b>{item.case_name || item.case}</b>
-          <p className="text-sm">{item.display_court || item.court} · {item.year} · {item.argument_strength_score}% {r("strength")}</p>
+          <p className="text-sm">{item.display_court || item.court} · {item.year} · {item.citation}</p>
           <p className="mt-2 text-sm"><b>{r("relevantParagraph")}:</b> ¶{item.relevant_paragraph.number}: {item.relevant_paragraph.text}</p>
           <p className="mt-2 text-sm"><b>{r("whyItSupports")}:</b> {item.why_supports}</p>
           <Source source={item.source_citation} t={t} />
@@ -427,11 +458,14 @@ function ArgumentReport({ result, t }) {
       <Panel title={r("possibleCounterArguments")} t={t}>{(result.counter_arguments || []).join(" ")}</Panel>
       <Panel title={r("counterStrategy")} t={t}>{(result.counter_strategy || []).join(" ")}</Panel>
       <Panel title={r("weaknessDetection")} t={t}>{(result.weakness_detection || result.weakness_analysis || []).join(" ")}</Panel>
-      <Panel title={`${r("argumentStrengthScore")}: ${strength.score ?? result.confidence_score}%`} t={t}>
+      <Panel title={t("lawWorkspace.review")} t={t}>
         <p><b>{r("strongPoints")}:</b> {(strength.strong_points || []).join(" ")}</p>
         <p className="mt-2"><b>{r("weakPoints")}:</b> {(strength.weak_points || []).join(" ")}</p>
         <p className="mt-2"><b>{r("riskFactors")}:</b> {(strength.risk_factors || []).join(" ")}</p>
       </Panel>
+      {(result.opposing_authorities || []).map((a,i) => <Panel key={i} title={a.case_name} t={t}>
+        <p>{a.legal_principle || a.different_legal_position}</p><Source source={a.source_citation} t={t} />
+      </Panel>)}
       <Panel title={r("courtSubmissionDraft")} t={t}>{result.court_submission_draft}</Panel>
     </div>
   );
@@ -476,13 +510,11 @@ function AdvancedResults({ result, t }) {
         <p><b>{r("legalIssue")}:</b> {summary.legal_issue}</p>
         <p className="mt-2"><b>{r("legalPosition")}:</b> {summary.legal_position}</p>
         <p className="mt-2"><b>{r("applicableLaws")}:</b> {summary.applicable_laws?.join(", ") || r("notIdentified")}</p>
-        <p className="mt-3 text-xs text-gold-700">{r("confidenceScore")}: {result.confidence_score}%</p>
       </Panel>
       <section className="space-y-4">{(result.relevant_judgments || []).map((item) => (
         <article className="card p-5" key={`${item.origin}-${item.id}`}>
           <div className="flex justify-between gap-4">
             <div><h3 className="font-bold text-navy-700">{item.display_title || item.case_name}</h3><p className="text-sm text-gray-500">{item.display_court || item.court} · {item.date || item.year}</p></div>
-            <span className="badge bg-gold-50 text-gold-700">{item.similarity_score}% {r("match")}</span>
           </div>
           <p className="mt-2 text-xs text-gray-600">{[item.citation, item.category, item.origin && t("hybrid."+item.origin)].filter(Boolean).join(" | ")}</p>
           {item.legal_principle && <p className="mt-3 text-sm"><b>{r("legalPrinciple")}:</b> {item.legal_principle}</p>}
@@ -525,7 +557,7 @@ function AuthoritySection({ title, items = [], supporting, citations, t }) {
       {items.length ? items.map((item, index) => (
         <article key={`${item.case_name}-${index}`} className="border-t pt-3 mt-3">
           <b>{item.case_name}</b>
-          <p className="text-sm">{item.display_court || item.court} · {item.year}{item.relevance_score ? ` · ${item.relevance_score}% ${r("relevance")}` : ""}</p>
+          <p className="text-sm">{item.display_court || item.court} · {item.year}</p>
           <p className="mt-2 text-sm">{supporting ? item.legal_principle : citations ? `${item.citation_strength}: ${item.reason}` : item.different_legal_position}</p>
           <p className="mt-2 text-sm text-gray-600">{supporting ? <>{r("importantParagraph")} {r("paragraph")} {item.important_paragraph.number ? "¶" + item.important_paragraph.number + ": " : ""}{item.important_paragraph.text}</> : !citations ? <>{r("reasonForDifference")}: {item.reason_for_difference}</> : <>{r("legalPrinciple")}: {item.legal_principle}</>}</p>
           <Source source={item.source_citation} t={t} />
