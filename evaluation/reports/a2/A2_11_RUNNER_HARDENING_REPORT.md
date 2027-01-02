@@ -1,0 +1,9 @@
+# Runner v2
+
+The separate CLI preserves CPU, native float32, one torch thread, local checkpoints, original encode calls, batch limits, 6,000-character windows with 500 overlap and retrieval code. No migration. Vector validation uses math.hypot with absolute unit tolerance 1e-5 for float32 rounding. Rejects zero, nonnumeric, boolean, nonfinite, wrong-sized and nonunit values without rewriting.
+
+All present rows must belong to the selection and reproduce source and checkpoint identities before work. A validated completed state requires both models. A partial row with all chunks skips BGE and remains eligible for MiniLM even at zero remaining chunk budget. A missing trial MiniLM blocks pilot admission until trial recovery. Inconsistent completed flags fail closed. Conditional writes prevent replacement. Each chunk, its document mirror and status share a transaction. MiniLM validates the completed state before commit. Interrupted transactions roll back. Recheck SQLite after a crash because a commit can precede its log event.
+
+Authorized CLI runs use the existing exclusive lock and separate logs/events-v2.jsonl. UUID, stage, authorization, configuration, infrastructure hash, epoch time, monotonic elapsed and process CPU time accompany every event including monitor samples. Start through finish includes input verification after lock acquisition. Summary reports actual completion. Document durations span both phases and may overlap. BGE token counting is timed separately. Internal tokenization remains inside encode. Timers cover load, encode, vector checks, transaction and SQLite commit. Batch CPU includes all process threads. Abrupt termination may omit finish.
+
+Preflight 6 GiB, runtime 2 GiB, disk reserve 8 GiB plus 128 MiB and workspace below 128 MiB retained. Monitor polls every three seconds. In-flight native calls can delay stopping. No automatic retries, threshold changes or bulk mode.

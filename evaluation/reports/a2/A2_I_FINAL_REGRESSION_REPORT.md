@@ -1,0 +1,7 @@
+From the repository root, backend_fastapi/venv/Scripts/python.exe -B -m unittest discover -s evaluation/corpus -p "test_*.py" passed 222 tests in 21.098 seconds. Zero failures, errors or skips. The run used the same discovery directory from evaluation/corpus.
+
+The latest scoped audit rechecked A1.4 metadata and preparation code, A1.5 reference sources, A2.7 handoff and paired lock, nested expansion and corrected-development references, 74 A2.8 references, 61 statutory pilot and 33 final references, 42 A2.10 references and A2.11 Pass 1, V2 and final chains. SQLite integrity and foreign keys passed. Five source PDFs reproduced the selected bodies and windows. The original three BGE digests and timestamps matched. All 47 BGE and five MiniLM vectors passed dimensional, finite and norm checks.
+
+Compared production database including its SQLite indexes, Phase I backup database, B0 checksum manifest, baseline snapshot and configuration, application and module metadata, pinned service code, package versions and both local model file inventories excluding README.md. No whole-backup or separate external index audit. Original and corrected pilot preservation relies on authorized references and partition commitments. No protected payload was opened or rehashed.
+
+Storage snapshot in bytes, logical file lengths under evaluation/corpus/data. Expansion 610,303,361, statutes 30,415,459, retrieval/b1 2,238,488 including SQLite 2,129,920. Repository volume free 16,314,937,344 (15.194 GiB). These are scoped measurements, not a full installation budget.

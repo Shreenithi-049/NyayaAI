@@ -1,0 +1,3 @@
+From the repository root, backend_fastapi/venv/Scripts/python.exe -B -m unittest discover -s evaluation/corpus -p "test_*.py" passed 222 tests in 21.098 seconds. Zero failures, errors or skips. The run used the same discovery directory from evaluation/corpus.
+
+Ten tests in evaluation/corpus/test_a2_eval.py cover scripts, Unicode, malformed inputs, CLI authorization and caps, offline statuses, missing model handling, exact IDs, synthetic ambiguity, formula arithmetic, controls and stored-vector routing. A single stored vector was supplied for three scripts to test plumbing. No encoder ran. The model-unavailable case exercises the blocked response. Live loading, actual query inference and comparative scoring were excluded.

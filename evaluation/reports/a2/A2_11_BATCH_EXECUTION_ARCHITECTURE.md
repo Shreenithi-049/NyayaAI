@@ -1,0 +1,7 @@
+# B1 batch architecture
+
+evaluation/corpus/b1_batch.py uses b1_v2.py for sealed inputs, source preparation, ingestion, checkpoint inspection, vector validation, transactional commits, model loading, resource monitoring and events. It schedules one judgment per SQLite file under evaluation/corpus/data/retrieval/b1/batches_v3/<stable ID>/b1.sqlite. This keeps the verified pilot immutable. Run the CLI in a dedicated process because the active V2 database binding is temporarily scoped to each shard. V2 pilot limits remain unchanged. The scheduler uses batch size one, CPU float32 and the same preprocessing and encode arguments.
+
+A2_11_REMAINING_WORKLOAD_INVENTORY.csv records the initial state in sealed inventory order. Of 860 expansion records, 307 are excluded and 553 pass eligibility. Another 140 original research records remain outside ingestion. Keys are space-separated V2 stable chunk IDs in index order. V2 derives embedding IDs from each key and configuration. Excluded rows have no planned chunks. Five completed documents have 47 BGE and five MiniLM vectors.
+
+All 548 remaining candidates reproduce 4,882 windows. Page mapping failed for sc-75350531dcdadd8f02c85bd2e24476510d11e6ad7fe79b4d4049f25d1dcf897f. Its 19 expected windows are inventory only. Repair requires separate review. 547 documents and 4,863 chunks can be planned. No partial checkpoints exist. Live status overlays future shards without rewriting this release. Shard consolidation and expanded candidate-set acceptance are deferred to A2(II).

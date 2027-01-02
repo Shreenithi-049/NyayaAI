@@ -1,0 +1,83 @@
+scope,metric,value,qualification
+corpus,PILOT_RECORD_CHECK_PASS,137,Disjoint statuses
+corpus,PILOT_RECHECK,3,Disjoint statuses
+corpus,TECHNICALLY_ADMITTED_PROVISIONAL,860,Disjoint statuses
+corpus,provisional_unique,1000,140 original plus 860 expansion. Legal identity pending.
+original,corrected,70,Development representations only. No additional judgments.
+original,terminal_transfer_failure,1,Outside inventory and separate from quarantine
+expansion,acquisition_quarantine,3,Outside 1000. Distinct from embedding hold.
+original,technical_review,3,Historical A2.5 and A2.6 before corrections
+original,OCR page,1,Historical A2.5 and A2.6 before corrections
+original,historical metadata conflicts,36,Historical A2.5 and A2.6 before corrections
+original,affected records,34,Historical A2.5 and A2.6 before corrections
+original,historical relationship candidates,24540,Historical A2.5 and A2.6 before corrections
+expansion,relationships,130425,Candidate annotations. Overlapping flags.
+expansion,conflicts,286,Candidate annotations. Overlapping flags.
+expansion,conflict_docs,272,Candidate annotations. Overlapping flags.
+expansion,technical_review,8,Candidate annotations. Overlapping flags.
+expansion,ocr,0,Candidate annotations. Overlapping flags.
+expansion,uncertain_domain,214,Candidate annotations. Overlapping flags.
+expansion,mentions,218201,Candidate annotations. Overlapping flags.
+B1,sensitivity holds,49,Expansion only
+B1,separate technical holds,8,Expansion only
+B1,further metadata or year holds,250,Expansion only
+B1,eligible,553,Expansion only
+B1,remaining,548,Expansion only
+B1,remaining chunks,4882,Expansion only
+B1,excluded,307,Pending means runnable. Quarantine means failed page mapping.
+B1,excluded_chunks,0,Expected BGE windows. No excluded planning.
+B1,complete,5,Pending means runnable. Quarantine means failed page mapping.
+B1,complete_chunks,47,Expected BGE windows. No excluded planning.
+B1,pending,547,Pending means runnable. Quarantine means failed page mapping.
+B1,pending_chunks,4863,Expected BGE windows. No excluded planning.
+B1,quarantine,1,Pending means runnable. Quarantine means failed page mapping.
+B1,quarantine_chunks,19,Expected BGE windows. No excluded planning.
+B1,MiniLM vectors,5,Same five completed judgments
+expansion primary domain,administrative,16,Provisional. Original 140 aggregate only.
+expansion primary domain,arbitration,23,Provisional. Original 140 aggregate only.
+expansion primary domain,banking,9,Provisional. Original 140 aggregate only.
+expansion primary domain,civil,6,Provisional. Original 140 aggregate only.
+expansion primary domain,civil_procedure,61,Provisional. Original 140 aggregate only.
+expansion primary domain,commercial_recovery,2,Provisional. Original 140 aggregate only.
+expansion primary domain,constitutional,16,Provisional. Original 140 aggregate only.
+expansion primary domain,consumer,12,Provisional. Original 140 aggregate only.
+expansion primary domain,contract,12,Provisional. Original 140 aggregate only.
+expansion primary domain,corporate,6,Provisional. Original 140 aggregate only.
+expansion primary domain,criminal_procedure,89,Provisional. Original 140 aggregate only.
+expansion primary domain,criminal_substantive,122,Provisional. Original 140 aggregate only.
+expansion primary domain,damages,5,Provisional. Original 140 aggregate only.
+expansion primary domain,election,7,Provisional. Original 140 aggregate only.
+expansion primary domain,environment,23,Provisional. Original 140 aggregate only.
+expansion primary domain,evidence,7,Provisional. Original 140 aggregate only.
+expansion primary domain,family,27,Provisional. Original 140 aggregate only.
+expansion primary domain,human_rights,9,Provisional. Original 140 aggregate only.
+expansion primary domain,insolvency,14,Provisional. Original 140 aggregate only.
+expansion primary domain,intellectual_property,1,Provisional. Original 140 aggregate only.
+expansion primary domain,labour,22,Provisional. Original 140 aggregate only.
+expansion primary domain,motor_insurance,56,Provisional. Original 140 aggregate only.
+expansion primary domain,property_land,72,Provisional. Original 140 aggregate only.
+expansion primary domain,securities,15,Provisional. Original 140 aggregate only.
+expansion primary domain,service,84,Provisional. Original 140 aggregate only.
+expansion primary domain,succession,9,Provisional. Original 140 aggregate only.
+expansion primary domain,taxation,84,Provisional. Original 140 aggregate only.
+expansion primary domain,unknown,51,Provisional. Original 140 aggregate only.
+language,English,1000,Judgment inventory. Query languages en ta hi.
+citation registry,keys,1371,Expansion identities
+citation registry,documents,721,Expansion identities
+citation registry,ambiguous_keys,0,Expansion identities
+citation occurrences,unresolved,23773,Cross-batch subset of exact. No treatment inference.
+citation occurrences,exact,159,Cross-batch subset of exact. No treatment inference.
+citation occurrences,cross,120,Cross-batch subset of exact. No treatment inference.
+statutes,editions,9,Court reference only. Internal research restrictions.
+statutes,sections,2672,Court reference only. Internal research restrictions.
+statutes,fragments,11421,Court reference only. Internal research restrictions.
+statutes,queued,25,Court reference only. Internal research restrictions.
+statutory mentions,statute_unresolved,23015,A2.9 categories may overlap
+statutory mentions,statute_ambiguous,6601,A2.9 categories may overlap
+statutory mentions,provision_unresolved,45106,A2.9 categories may overlap
+statutory mentions,provision_ambiguous,3799,A2.9 categories may overlap
+statutory mentions,provision_L2,3235,A2.9 categories may overlap
+statutory mentions,L3,0,A2.9 categories may overlap
+statutory mentions,L4,0,A2.9 categories may overlap
+source,S01,Dattam Labs via eCourts,CC BY 4.0 attribution and change notice. Privacy and publication orders pending.
+acceptance,legally accepted,0,All 1000 pending. No production eligibility.

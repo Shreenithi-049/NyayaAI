@@ -1,0 +1,5 @@
+# Independent judgment retrieval
+
+evaluation/corpus/b1_research.py exposes exact id, title, number and citation modes over five validated judgments. Identifier matching removes punctuation and case. Case numbers come from extracted caption metadata or CNR. Neutral and reported identifiers use source metadata. Court, primary domain and inclusive ISO decision dates filter matches. Missing dates cannot satisfy a requested date range.
+
+Lexical mode calls the pinned query_intelligence.understand and rank on pilot metadata, headers and descriptions without semantic inputs. Dense mode delegates the unmodified b1_retrieval.route local pipeline with supplied BGE and MiniLM providers. Dense filters apply to returned baseline candidates. No ranking across registries. Results carry the matched window or the opening window for metadata and header matches. A passage identifies source context and does not establish proposition support. ASCII English only, with no reliable detection of other Latin-script languages. No external services or new retrieval methods.

@@ -1,0 +1,41 @@
+task_id,description,source,priority,dependency,classification,acceptance_evidence,execution_stage,status
+A27-D01,13 development source dates one day early,A2.7,high,Authoritative decision records and provider semantics,blocks professional acceptance,Recorded review and disposition of Wrong event ordering,A2(II),Unresolved
+A27-D02,6 development bench conflicts,A2.7,high,Printed bench and signed opinion review,blocks professional acceptance,Recorded review and disposition of Wrong author or panel,A2(II),Unresolved
+A27-D03,11 missing R012 candidates including uncertain readings,A2.7,high,Independent full-page inventory,blocks professional acceptance,Recorded review and disposition of Entity and event omissions,A2(II),Pending
+A27-D04,R025 and S034 primary regressions plus R028 disagreement and 10 set mismatches,A2.7,high,Independent issue and disposition review,blocks professional acceptance,Recorded review and disposition of Incorrect domain routing,A2(II),Pending
+A27-D05,1018 unresolved and 21 ambiguous statute mentions,A2.7,high,Historical enactment evidence,blocks professional acceptance,Recorded review and disposition of Wrong statutory identity,A2(II),Unresolved
+A27-D06,3891 unlinked provisions plus 16 lost and 164 gained links,A2.7,high,Compare surrounding provisions and named statutes,blocks professional acceptance,Recorded review and disposition of Unsupported applicability inference,A2(II),Pending
+A27-D07,1782 unresolved formal citation mentions including R048,A2.7,high,Equivalent registry and authoritative matching,blocks professional acceptance,Recorded review and disposition of Incomplete authority tracing,A2(II),Unresolved
+A27-D08,R052 former judge role and R059 quoted name boundary,A2.7,medium,Independent span review,blocks professional acceptance,Recorded review and disposition of Incorrect attribution,A2(II),Pending
+A27-D09,Review currency detection losses and normalization,A2.7,high,Exhaustive monetary sample,blocks professional acceptance,Recorded review and disposition of Financial misstatement,A2(II),Pending
+A27-D10,R073 same docket and distinct operative decisions,A2.7,high,Verify intervening procedural history,blocks professional acceptance,Recorded review and disposition of Incorrect merger or stale authority,A2(II),Separate records preserved
+A27-D11,Three original technical flags and one OCR review page,A2.7,medium,Authorized visual review with split custody,blocks professional acceptance,Recorded review and disposition of Transcription or display loss,A2(II),Pending
+A27-D12,60 assisted tasks and 23 occurrence proposals,A2.7,high,Independent reviewers blinded to AI drafts,blocks professional acceptance,Recorded review and disposition of Confirmation bias,A2(II),No independent approval
+A27-D13,62 held-out tasks including three blind inventories,A2.7,critical,Qualified independent reviewers and restricted custody,blocks professional acceptance,Recorded review and disposition of Invalid performance claims,A2(II),PENDING
+A27-D14,Reference freeze and paired authorization,A2.7,critical,Complete signed references and trusted hashes,blocks professional acceptance,Recorded review and disposition of Leakage or untrusted reference,A2(II),Blocked by D13
+A27-D15,Paired exports separate adjudications and scoring,A2.7,critical,Locked implementation and D14,blocks professional acceptance,Recorded review and disposition of Non-equivalent comparison,A2(II),Unauthorized
+A27-D16,Professional legal validation,A2.7,critical,Qualified legal reviewers and authority checks,blocks professional acceptance,Recorded review and disposition of Unverified substantive law,A2(II),PENDING
+A27-D17,140 individual acceptance and rights decisions,A2.7,critical,Source restrictions completeness and D16,blocks professional acceptance,Recorded review and disposition of Unauthorized publication or reliance,A2(II),Zero accepted and zero production eligible
+A27-D18,Tamil and Hindi evaluation absent,A2.7,high,Language-specific corpus and independent references,blocks professional acceptance,Recorded review and disposition of Unsupported multilingual claims,A2(II),Pending
+A27-D19,Commercially selected Supreme Court pilot,A2.7,high,Separate source and domain sampling plan,blocks professional acceptance,Recorded review and disposition of Skewed generalization,A2(II),Deferred
+A27-D20,Expansion isolation and duplicate controls,A2.7,high,Independent corpus IDs and separate citation registry,blocks professional acceptance,Recorded review and disposition of Evaluation leakage,A2(II),A2.8 isolation implemented. Recheck at import.
+II-01,Run 547 judgments and 4863 chunks,A2.11,high,Approved budgets and execution plan,blocks B1 completion,Sealed shard and vector audit,A2(II),open
+II-02,Repair one 19-window page alignment,A2.11,high,Source review,blocks B1 completion,Reproduced page spans and approved inventory,A2(II),open
+II-03,Reconcile B0 overlap and checkpoint provenance,A2.11,high,Baseline manifests,blocks strict comparison,Matched IDs and version evidence,A2(II),open
+II-04,Reassess storage RAM and suspension,A2.10,high,Measured shard usage,blocks expansion,Reserve-safe capacity report,A2(II),open
+II-05,Conditional growth toward 5000 judgments,A2.8,medium,Rights storage and sampling approval,nonblocking,Staged admission and duplicate audits,A2(II),open
+II-06,Review 25 queued statutes,A2.9,medium,Source and licence clearance,blocks statutory coverage,Edition manifests and hashes,A2(II),open
+II-07,Certify authoritative versions,A2.9,critical,Official texts and independent review,blocks authoritative use,Signed version and source evidence,A2(II),open
+II-08,Verify amendments commencement repeal and savings,A2.9,critical,Certified editions,blocks temporal computation,Dated applicability tests and review,A2(II),open
+II-09,Independent held-out legal evaluation,A2.7,critical,D13 through D15,blocks accuracy claims,Blind signed review and paired scores,A2(II),open
+II-10,Recheck three original acceptance exceptions,A2.8,high,Custody and source review,blocks full equivalence,Individual acceptance records,A2(II),open
+II-11,Validate corpus professionally,A2.8,critical,Qualified reviewers,blocks professional use,Document-level adjudications,A2(II),open
+II-12,Publication privacy and licence clearance,A2.2,critical,Review orders and restrictions,blocks release,Signed use matrix,A2(II),open
+II-13,Run multilingual query and comprehensive evaluation,A2.12,high,Approved window and vetted labels,blocks semantic claims,Per-language scores and logs,A2(II),open
+II-14,Full B0 versus B1 evaluation,A2.11,high,Frozen corpus and relevance labels,blocks improvement claims,Paired controlled results,A2(II),open
+II-15,High Court and regional-language expansion,A2.2,medium,Rights and balanced sources,nonblocking,Language and court coverage audit,A2(II),open
+II-16,Resolve 286 expansion conflicts across 272 documents,A2.8,high,Printed and provider evidence,blocks metadata acceptance,Per-field review log,A2(II),open
+II-17,Review unresolved statute and provision mentions,A2.9,high,Version-aware identity registry,blocks verified links,Page-backed resolutions or abstentions,A2(II),open
+II-18,Review 23773 unresolved citation occurrences,A2.8,high,Equivalent reporter mappings,blocks citation completeness,Audited targets and ambiguity ledger,A2(II),open
+II-19,Retain three acquisition quarantines and duplicate exceptions,A2.8,high,Sealed acquisition ledger,blocks readmission,Individual resolutions and fresh deduplication,A2(II),open
+II-20,Consolidate and validate future shards,A2.11,high,Completed batch checkpoints,blocks expanded retrieval,Unique merged candidate manifest and smoke tests,A2(II),open

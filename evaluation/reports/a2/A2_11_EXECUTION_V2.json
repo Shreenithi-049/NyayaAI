@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "runner": "evaluation/corpus/b1_v2.py",
+  "runner_sha256": "44a63f07ba351b70913e611126c29790fb557c8cb7febb9b16ade1d562e3eccc",
+  "legacy_pin": "62261373e6b942f7bd174221c42b8cb4d4a7376cf547ec844226d8bf87775199",
+  "algorithm": "3ff126d1876d20d04b027521e51c501374c6797bf286ea80362664066b554b6b",
+  "schema": "4e5780c6472778e29188ccffbb5f513e1609643e7bcab92429fbfd5143545f9d",
+  "database_sha256": "69fe507b5ac8f2d93ada7a7323efe130681f4a2b52b03a8a485f61ea7fd5f13a",
+  "events_sha256": "7436ff453f60f98f3d209067a60502bf6d087af422ef0373d14c9dfd0050badf",
+  "bulk_authorized": false,
+  "scope": "offline verification and integration only"
+}

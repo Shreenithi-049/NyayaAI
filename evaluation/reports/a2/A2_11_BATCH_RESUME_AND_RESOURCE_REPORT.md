@@ -1,0 +1,7 @@
+# Checkpoints and safeguards
+
+A single exclusive writer rechecks plans and local model file hashes. SQLite is the checkpoint. Completed shards are skipped. Pending rows resume only after schema, source, ID, hash, configuration, norm and state checks. Missing MiniLM alone consumes zero BGE capacity. A failed transaction rolls back. Unexpected shards, duplicate writes, identity drift and inconsistent states stop processing.
+
+Minimum RAM is 6 GiB before work and 2 GiB during work. Reserve 8 GiB plus 128 MiB and projected growth. The V2 128 MiB active workspace guard remains. SQLite page caps limit each persistent shard to 64 MiB or the remaining growth budget plus existing size, whichever is smaller. Growth covers persistent shards. Logs and transient journals need separate headroom. The runtime deadline starts after verification. Native calls may finish after a deadline. Guards recheck before commits. No automatic retry or power configuration changes.
+
+progress reads logs/events-v2.jsonl under evaluation/corpus/data/retrieval/b1 and reports the latest batch events by kind, including UUID, measured chunks per elapsed second at document boundaries, remaining time estimate, resources and stop reasons. No live batch measurements yet. Windows suspension can inflate elapsed time and invalidate rates. Compare sample gaps against system power events. Hard stops may omit final events. Inspect SQLite before resuming.

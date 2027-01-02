@@ -1,0 +1,65 @@
+{
+  "fingerprint": "6b0af35281458952be8930aba453c89e115c37f65d2550551e3054c13bd490b7",
+  "metrics": {
+    "attempted": 36,
+    "citation_validity": 0.5,
+    "empty_rate": 0.7222222222222222,
+    "failures": 0,
+    "identity_rate": 1,
+    "latency_s": {
+      "inference_s": "NOT_EVALUATED",
+      "retrieval_s": 0.013125466666780185,
+      "total_s": 0.018816719444960956
+    },
+    "overlap": 1.0,
+    "pairs": 9,
+    "queries": 36,
+    "rank_consistency": 1.0,
+    "relevance": {
+      "hit_at_k": "NOT_EVALUATED",
+      "mrr": "NOT_EVALUATED",
+      "ndcg_at_k": "NOT_EVALUATED",
+      "precision_at_k": "NOT_EVALUATED",
+      "recall_at_k": "NOT_EVALUATED"
+    },
+    "results": 13,
+    "traceability": 1.0,
+    "unsupported": 8
+  },
+  "offline": {
+    "algorithm": "3ff126d1876d20d04b027521e51c501374c6797bf286ea80362664066b554b6b",
+    "corpus": "pilot5",
+    "coverage": {
+      "chunks": 47,
+      "citation_keys": 1371,
+      "dense": 5,
+      "editions": 9,
+      "judgments": 5,
+      "research": 1000,
+      "scope": "pilot judgments and separate reference registries"
+    },
+    "dataset": "315cbc869a0536aeb1e47baf2ea3b9b6f586c92558034afb2ec162ca964fc894",
+    "k": 3,
+    "mode": "offline",
+    "release": "475f8da881bb5c15260bedd710965cc74f63f8a29e6bfd763693c8a8c6b48203",
+    "runner": "0eedf21b8de6ee1d658b9a6631c3cff1bd96e78b5b36719d197dffd041c5916f"
+  },
+  "query_inference_executed": false,
+  "references": {
+    "evaluation/corpus/a2_eval.py": "0eedf21b8de6ee1d658b9a6631c3cff1bd96e78b5b36719d197dffd041c5916f",
+    "evaluation/corpus/test_a2_eval.py": "82d75faa7b8c4a3a0f4b0768b61173e43c77aa0375d1dc2101787b7ae3bdf836",
+    "evaluation/reports/a2/A2_11_FINAL_HANDOFF.json": "475f8da881bb5c15260bedd710965cc74f63f8a29e6bfd763693c8a8c6b48203",
+    "evaluation/reports/a2/A2_12_CONDITIONAL_CLOSURE.md": "23482ca01440324d1d2ef5872e4c3730cbcca0d425539febbe58e371504895e9",
+    "evaluation/reports/a2/A2_12_EVALUATION_PROTOCOL.md": "3847747064389eba10b3f3c11589653cd280ab4f1395ab6bfe02039e0f02ccb1",
+    "evaluation/reports/a2/A2_12_EXISTING_EVALUATION_AUDIT.md": "c079f0146c538c83c11b1777632828a8bcad485b365b1bd295d95f936cd4ef78",
+    "evaluation/reports/a2/A2_12_EXPERIMENTAL_COMPARISON_PLAN.md": "43ded9381edf437eddb2e6dfe31d2fc49375266bc6feeec53751a53e406f2398",
+    "evaluation/reports/a2/A2_12_MANUAL_QUERY_EXECUTION_INSTRUCTIONS.md": "0e34cfc63b7d365ff7fede1a5e2739833d016ded404d7114fa5fc65c1f1c3fb8",
+    "evaluation/reports/a2/A2_12_METRIC_DEFINITIONS.md": "724fc3f0215ee4db9752cdefa33f5453968d5bbb599d8af553852603ee09db3c",
+    "evaluation/reports/a2/A2_12_MULTILINGUAL_QUERY_INVENTORY.csv": "315cbc869a0536aeb1e47baf2ea3b9b6f586c92558034afb2ec162ca964fc894",
+    "evaluation/reports/a2/A2_12_MULTILINGUAL_READINESS_REPORT.md": "03f16900dca18811dd768d58e3e1fe754f4d5f57930eb8dd82c1ebdfb58966aa",
+    "evaluation/reports/a2/A2_12_OFFLINE_SMOKE_TEST_RESULTS.csv": "a3270f0e29c6c1fdcfd16f3f7081f306b02a79739c897898a3d306d338440bb6",
+    "evaluation/reports/a2/A2_12_REGRESSION_TEST_REPORT.md": "02d88bfc51e212a9080cc0ba1f1e7531734ad51dd300771e4cbbf34e5c2a29f3"
+  },
+  "status": "EVALUATION_INFRASTRUCTURE_COMPLETE_COMPREHENSIVE_VALIDATION_PENDING",
+  "tests": 222
+}

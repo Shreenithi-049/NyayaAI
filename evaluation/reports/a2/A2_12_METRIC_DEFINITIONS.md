@@ -1,0 +1,9 @@
+# Metrics and eligibility
+
+Use unique candidate IDs and the first K ranks. All relevance metrics are NOT_EVALUATED without independent, complete grades and at least one positive in the declared universe. Per-query functions use positive grades 1 to 4 and zero for irrelevant. Precision divides retrieved positives by K, recall by all positives, reciprocal rank is the inverse first positive rank through K or zero, and hit is one if any positive appears. Average these across eligible queries for MRR and other macro rates. nDCG divides summed (2^grade minus 1) / log2(rank + 1) by the ideal top K sum.
+
+For each nonempty same-concept different-language pair, overlap is set intersection over union. Rank consistency divides equal same-position IDs by the longer returned list length through K. Average eligible pairs. Empty eligible sets give NOT_EVALUATED. Do not combine operations or configurations in a semantic comparison.
+
+Identity resolution divides exact expected-ID hits by rows with a known literal identity. Citation validity here means unique registry resolution to the recorded ID divided by all citation inputs including negative controls. It cannot certify legal validity. Traceability divides source checks passed by returned hits. Checks compare judgment body slices and chunk IDs, original statutory fragments or enriched citation surfaces and offsets against pinned records.
+
+Latency uses mean perf_counter seconds over measured rows per stage. Total includes validation and tracing. Retrieval includes dispatch and eligibility checks. Inference excludes model loading. Empty rate divides zero-result responses by completed dispatches, including deliberate negatives and unsupported inputs. Unsupported and failure counts use all rows. Coverage reports inventory counts, never estimated recall.

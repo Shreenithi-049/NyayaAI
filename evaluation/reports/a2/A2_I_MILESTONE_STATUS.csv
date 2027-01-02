@@ -1,0 +1,13 @@
+milestone,objective,implementation,verified_report,tests,status,limitation,dependency,deferred
+A2.1,Audit holdings and capacity,Read-only B0 inventory,A2_1_EXISTING_CORPUS_AUDIT.md,Inventory reconciliation,audit complete,131 candidates and 99 strings do not prove uniqueness,Frozen snapshot,Reconcile overlap
+A2.2,Assess sources and rights,Eight underlying sources and use matrix,A2_2_SOURCE_VERIFICATION_REPORT.md,HEAD feasibility recorded,conditional,Access does not settle reuse,A2.1,High Court and rights review
+A2.3,Isolate acquisition,Manifest contracts and guards,A2_3_IMPLEMENTATION_STATUS.md,29 passed,architecture ready,Synthetic network fixtures,A2.2,Maintain budgets
+A2.4,Acquire pilot,140 acquired in 141 attempts,A2_4_FINAL_CLOSURE.md,35 passed,technical,One failed transfer excluded,A2.3,Retain ledger
+A2.5,Process documents,140 processed with mapped pages,A2_5_FINAL_CLOSURE.md,51 passed,technical,Three flags including OCR,A2.4,Visual review
+A2.6,Enrich and deduplicate,140 enriched with candidate relations,A2_6_FINAL_CLOSURE.md,72 passed,technical,34 conflict records,A2.5,Resolve identity and metadata
+A2.7,Prepare independent review,Locked paired workflow and 70 corrected development records,A2_7_FINAL_CLOSURE.md,113 passed,conditional,62 independent tasks pending,A2.6,Blind review and adjudication
+A2.8,Expand across domains,860 expansion admissions plus 140 original,A2_8_FINAL_CLOSURE.md,135 passed,technical,Three original exceptions,A2.7,Review provisional uniqueness
+A2.9,Index statutory references,Nine editions and source-linked fragments,A2_9_FINAL_CLOSURE.md,166 passed,conditional,No L3 or L4,A2.8 and A1.5,25 additions and legal history
+A2.10,Assess scalability,Storage scenarios and resource budgets,A2_10_FINAL_CLOSURE.md,173 passed,assessment complete,Expected 2000 breaches reserve,A2.9,Rebudget before growth
+A2.11,Independent retrieval,Pilot index and offline evidence groups,A2_11_FINAL_CLOSURE.md,212 passed,conditional,Five searchable judgments,A2.10,Bulk and mapping repair
+A2.12,Evaluate multilingual routing,36 inputs and guarded evaluation CLI,A2_12_CONDITIONAL_CLOSURE.md,222 passed,conditional,No actual inference or independent labels,A2.11,Semantic evaluation

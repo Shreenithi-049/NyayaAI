@@ -1,0 +1,25 @@
+# PILOT_VERIFIED_RUNNER_HARDENED
+
+- Pilot integrity passed for five judgments, 47 BGE chunks and five MiniLM vectors.
+- Runner hardening passed offline checks and 199 tests.
+- Performance diagnosis identifies Windows sleep/resume as the dominant delay. Exact CPU time and residual variability remain unknown.
+- Batch infrastructure and unified retrieval integration are ready for development against the five-document corpus. Bulk infrastructure remains unvalidated.
+- Bulk execution remains unauthorized. No new inference or A3 transition.
+
+New files below plus this closure. No previously existing files changed. SHA-256 values follow.
+
+~~~
+44a63f07ba351b70913e611126c29790fb557c8cb7febb9b16ade1d562e3eccc  evaluation/corpus/b1_v2.py
+24153eef17486d4f8847cb9c1b522b7e2615d67fb18d3a33edebe1b4a6ae7ec1  evaluation/corpus/test_b1_v2.py
+e5ebb811beaa071a869079ecdb2381d6dafab365beeeb0accae22c2387903f05  evaluation/reports/a2/A2_11_EXECUTION_V2.json
+63ffc52c4cf861c9cf2def7c30722e8fcc0ee65df9e35a856e130894d9347fe2  evaluation/reports/a2/A2_11_EXECUTION_V2.sha256
+ad899aa5deb31dd54a229d75a72f3b16cb149af667b3d913fc543d7e522c92a1  evaluation/reports/a2/A2_11_PILOT_VERIFICATION_REPORT.md
+5bcc12f1c16105ef39b9e8213512ff0ae8e22a535ac9df78c993a351a5025d45  evaluation/reports/a2/A2_11_PERFORMANCE_DISCREPANCY_REPORT.md
+be19bef5f0e00fcd99fa5528dd448004b80de43cead877b0235d1cd9174fbbc8  evaluation/reports/a2/A2_11_RUNNER_HARDENING_REPORT.md
+e365d5e7176621d47e952511adcf6feb179247401997a57f07cd57188c1ffca5  evaluation/reports/a2/A2_11_EXECUTION_VERSIONING_REPORT.md
+fc2d2e8a1d5b6341af50580cee5a7d9e353d3ef6cbf3176789e2aff40df98d90  evaluation/reports/a2/A2_11_REVISED_COMPUTATIONAL_FEASIBILITY.md
+04d7b3cf1d0e399279dadb0f45fbbaa153f74985aed06593aaaf687bb2c50a96  evaluation/reports/a2/A2_11_PASS_2C_REGRESSION_REPORT.md
+7e7482a1fc0d367ef616f682f329082bf054f902a7d6f0adbbb7931f264fc4e9  evaluation/reports/a2/A2_11_PASS_3A_HANDOFF_INSTRUCTIONS.md
+3d18e1490ac591de89bdc1fab9cebceb5db2772ec0ddf75bccf2c617cb15972c  evaluation/reports/a2/A2_11_PILOT_PERFORMANCE_TIMELINE.csv
+1db6cd0a12c3c46c8f01a2c1ad2960c89e91a975e230028e05869110c9ba286d  evaluation/reports/a2/A2_11_PILOT_RESOURCE_METRICS.csv
+~~~
