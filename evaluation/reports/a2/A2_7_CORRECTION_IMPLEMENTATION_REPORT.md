@@ -1,0 +1,25 @@
+# A2.7.11 • Development release
+
+The original 2.6.1 code, manifests and outputs remain in place. The 2.7.11 [rules](../../corpus/rules_2711.py), [runner](../../corpus/run_2711.py), [diagnostics](../../corpus/diagnose_2711.py) and [tests](../../corpus/test_2711.py) are separate files. The runner reads pinned A2.5 inputs and selected A2.6 records, retains identity and screening fields, and rebuilds mentions, relationships and provisional domains. Taxonomy unchanged. Development selection SHA256 8078061375de90e4188767f8e972c192370a7e0d5fb3134ac2d87f61cfe8c75c. A2.6 manifest SHA256 787f4f986143b4417e7224fd9e003bb06b1c2b1b6ab219f54ec73232c530a2e6 matched. Only development document payloads were opened.
+
+## Engineering changes
+
+- Require an independent INR marker and numeric payload or a supported tens word and scale. Decimal multiplication preserves scale and avoids float rounding. Indian and western grouping and wrapped amounts are supported. The old pattern permitted comma-only payloads inside words. R054 retains Rs.100 Crores with INR amount 1000000000. General number-word interpretation is deferred.
+- Separate contextual name patterns from permissive case-name patterns. Support author and narrative cues, initials across line breaks, honorifics, judicial suffixes and compound names. Prefer a specific role at a shared span. R044 loses the redundant person. R051 retains the caption party while restricting the nested government body. R052 still requires role interpretation.
+- Keep raw dates, source judge and author, printed bench, explicit coram and author evidence distinct. No automatic alias reconciliation. See [date investigation](A2_7_DATE_CONFLICT_ROOT_CAUSE_REPORT.md).
+- Resolve explicit document-local definitions with prior evidence. Keep generic and conflicting aliases open. A same-page instrument heading can supply a matching numbered section. R060 now links to Arbitration and Conciliation Act 1996, R062 expands IBC from p11 and R063 uses the p19 definition of Act 28 of 2018. These are proposed textual links. No authoritative provision or applicability claims.
+- Supplement baseline classification with issue phrases corroborated in body text. Suppress recovery and commercial injunction cues in specified contrary procedural contexts. The new cues discount paired quotations. Legacy phrase scores and unmarked quotations can still count incidental mentions. The rules do not fully parse legal reasoning or distinguish all pleadings from holdings.
+
+## Fixed AI-assisted diagnostic
+
+The [CSV](A2_7_DEVELOPMENT_BEFORE_AFTER_METRICS.csv) uses pinned proposals for the same 60 tasks. Only R004 and R006 enter exact type and boundary scoring. Four person references and a single original false positive yield TP/FP/FN 0/1/4 → 4/0/0 and exploratory precision, recall and F1 0% → 100%. Both pages had already informed development. Six uncertain candidates exclude R012 from scoring. Across all three pages literal exact overlaps rose 3 → 12, boundary errors fell 4 → 0, wholly absent candidates fell 16 → 11 and spurious detections fell 2 → 0. No prediction-only recall. No independent accuracy estimate.
+
+Primary agreement rose 12 → 19 of 22. Complete set agreement rose 6 → 12. New primary agreements include service, tenancy procedure, securities, environment, property, insurance contract, criminal quashing and impleadment. R025 and S034 lose primary agreement. R028 still ranks contract ahead of land. S048 retains criminal substance with procedure replacing recovery. The baseline commercial phrases treated possession and cheque proceedings as recovery without adequate posture checks.
+
+Across 70 records, 1,278 → 1,426 provision mentions linked. 164 gained and 16 lost a link. Unlinked provisions fell 4,039 → 3,891. Explicit generic detection increases statute candidates 2,807 → 3,566, including 1,018 unresolved and 21 ambiguous. Counts are mentions. Net growth does not establish correctness. Local citation links fell 18 → 5 because the registry is partition-local instead of the full A2.6 corpus. This comparison has a different search space. R048 remains unresolved. No held-out target investigation.
+
+## Release and integrity
+
+[Release manifest](../../corpus/data/processed/a2_7_11/release/development/manifest.json) SHA256 f0835f08b93e4a72d1d2e4f9638c432e8040369b7a78e85f8d62e0bf1de54bf3. All 70 input, baseline and output hashes checked. All 19,613 mentions and 12,321 relationship records passed structural evidence and endpoint checks. Duplicate records unchanged including the two different orders. Valid offsets and endpoints do not certify semantic correctness. No document was merged, accepted or enabled for retrieval.
+
+First trial 51.062 s. A Windows manifest replacement failure interrupted the release. Resume completed with 47.344 s recorded for the successful invocation, excluding prior partial work. Final JSON storage 13,467,877 bytes (12.84 MiB). Both builds plus lock files occupy 26,912,741 bytes. Approximately 10.41 GiB remained. Use only the release path. No held-out scoring, production changes or A2.8 work.

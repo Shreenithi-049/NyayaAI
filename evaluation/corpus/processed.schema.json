@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Independent source-linked legal record v2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "processing_version",
+    "processed_at",
+    "document_id",
+    "document_type",
+    "original_metadata",
+    "source_id",
+    "source_url",
+    "source_publisher",
+    "attribution",
+    "licence",
+    "licence_url",
+    "metadata_sha256",
+    "acquired_at",
+    "pdf",
+    "source_pdf_sha256",
+    "available_languages",
+    "original_language",
+    "extraction_method",
+    "extracted_text_sha256",
+    "cleaned_text_sha256",
+    "original_text_ref",
+    "cleaned_text_ref",
+    "pages",
+    "paragraphs",
+    "metrics",
+    "technical_status",
+    "warnings",
+    "technical_review",
+    "ocr_review",
+    "historical_screening",
+    "legal_domains",
+    "legal_review_status",
+    "accepted",
+    "legal_relevance",
+    "retrieval_eligible"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "document_id": {
+      "type": "string"
+    },
+    "document_type": {
+      "type": "string"
+    },
+    "technical_status": {
+      "enum": [
+        "processed",
+        "partial",
+        "failed"
+      ]
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "page",
+          "text",
+          "status",
+          "label",
+          "warnings",
+          "sha256",
+          "removed"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "extracted",
+              "blank",
+              "failed"
+            ]
+          }
+        }
+      }
+    },
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "paragraph_id",
+          "document_id",
+          "original_number",
+          "refs",
+          "cleaned_text",
+          "page_start",
+          "page_end",
+          "confidence",
+          "method",
+          "mapping",
+          "warnings"
+        ],
+        "properties": {
+          "refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "historical_screening": {
+      "type": "object",
+      "required": [
+        "outcome",
+        "primary",
+        "screen_domains",
+        "evidence_pointer"
+      ]
+    },
+    "legal_domains": {
+      "type": "object",
+      "required": [
+        "status",
+        "labels"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "domain": {
+                "type": "string"
+              },
+              "subdomains": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence": {
+                "type": "array"
+              },
+              "confidence": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "retrieval_eligible": {
+      "type": "boolean"
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

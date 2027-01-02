@@ -1,0 +1,917 @@
+{
+  "version": "A1.4-review.1",
+  "source_version": "A1.3 2026-12-29",
+  "date": "2026-12-29",
+  "hash_algorithm": "SHA-256 over original bytes",
+  "source_files": [
+    {
+      "file": "assistant_review.csv",
+      "bytes": 120,
+      "sha256": "1cb0dc2b84e48e3c6732923caee2af0b81a0d78a271d450e1c2f63bb0779f698",
+      "fields": [
+        "instance_id",
+        "run_id",
+        "language_fit",
+        "clarification",
+        "relevance",
+        "legal_support",
+        "unsupported_claims",
+        "privacy",
+        "actionability",
+        "reviewer"
+      ],
+      "rows": 0
+    },
+    {
+      "file": "citation_review.csv",
+      "bytes": 140,
+      "sha256": "2a402b09cdf6e3164ee1a5ecff3835f04cb5deb543ea05c599eb74edcb2b0b87",
+      "fields": [
+        "proposition_id",
+        "as_of",
+        "source_id",
+        "edition_hash",
+        "citation",
+        "pinpoint",
+        "authority_exists",
+        "quote_match",
+        "entailment",
+        "later_treatment",
+        "reviewer",
+        "adjudication"
+      ],
+      "rows": 0
+    },
+    {
+      "file": "D03_ner100.csv",
+      "bytes": 6618,
+      "sha256": "69ba91fefbdb12a52475bb9ab9359be1f92ff0d5b823d4da41ea869b739a1075",
+      "fields": [
+        "order",
+        "file",
+        "row0",
+        "id",
+        "gold_span_count"
+      ],
+      "rows": 100
+    },
+    {
+      "file": "D04_summ10.csv",
+      "bytes": 215,
+      "sha256": "abb8fb2b48d9aaa5f4e9187b8e6241a7e41c6b5c855b524785bad4493ad4287c",
+      "fields": [
+        "order",
+        "split",
+        "row0",
+        "id",
+        "seed"
+      ],
+      "rows": 10
+    },
+    {
+      "file": "D05_lmt30.csv",
+      "bytes": 1149,
+      "sha256": "1c8c0b1884f82af4a872d9e497571fa36c1f327ef276578c62a6bc6bb078cdb7",
+      "fields": [
+        "order",
+        "split",
+        "hi_row0",
+        "hi_id",
+        "ta_row0",
+        "ta_id",
+        "seed"
+      ],
+      "rows": 30
+    },
+    {
+      "file": "D07_assistant30.csv",
+      "bytes": 9016,
+      "sha256": "047849172a184862083466bf096ccebc3988d4db8097c4978856cba1a4456d2e",
+      "fields": [
+        "instance_id",
+        "scenario_id",
+        "domain",
+        "language",
+        "prompt",
+        "origin",
+        "review"
+      ],
+      "rows": 30
+    },
+    {
+      "file": "D07_citation15.csv",
+      "bytes": 1695,
+      "sha256": "f3093161913fe3d431ecb2d05c58fa461eda82f3629b629becc5b5c5e00af94a",
+      "fields": [
+        "id",
+        "retrieval_intent",
+        "unverified_hypothesis",
+        "origin",
+        "status"
+      ],
+      "rows": 15
+    },
+    {
+      "file": "D07_retrieval90.csv",
+      "bytes": 22748,
+      "sha256": "a318fc4f3b851ebfd6e50312a91f81a06b4063659bced47264e8a89d5c5c1c65",
+      "fields": [
+        "instance_id",
+        "intent_id",
+        "domain",
+        "language",
+        "query",
+        "origin",
+        "review"
+      ],
+      "rows": 90
+    },
+    {
+      "file": "dependency_checks.csv",
+      "bytes": 111,
+      "sha256": "f74f8d3d6a767f45dbb201705af58e7ebe80e49bf314829b8d541fd0160d2e64",
+      "fields": [
+        "run_id",
+        "feature",
+        "dependency",
+        "stub_condition",
+        "expected",
+        "observed",
+        "http_status",
+        "warning_visible",
+        "retries",
+        "latency_ms",
+        "pass"
+      ],
+      "rows": 0
+    },
+    {
+      "file": "README.md",
+      "bytes": 1382,
+      "sha256": "7aab85dbd30a8702ab6c3a5ccc9853d630d6cab172a61b77a68ea1d1b3c6317c"
+    },
+    {
+      "file": "response_time.csv",
+      "bytes": 114,
+      "sha256": "2dd418cf5a8ee0a3fcc7b06da1b9e4ada0d4864d404b76d272e6ac65bd9de163",
+      "fields": [
+        "run_id",
+        "instance_id",
+        "build",
+        "corpus_hash",
+        "language",
+        "cache_state",
+        "repetition",
+        "elapsed_ms",
+        "timeout",
+        "http_status",
+        "result_status"
+      ],
+      "rows": 0
+    },
+    {
+      "file": "translation_review.csv",
+      "bytes": 122,
+      "sha256": "df464223a2a0e0c419185968fd9928781a2006e6f4d9484ab4646fbfc2b20650",
+      "fields": [
+        "passage_order",
+        "target_language",
+        "run_id",
+        "meaning",
+        "legal_terms",
+        "negation",
+        "obligations",
+        "numbers",
+        "entities",
+        "omissions",
+        "fluency",
+        "reviewer"
+      ],
+      "rows": 0
+    }
+  ],
+  "review_templates_at_creation": [
+    {
+      "file": "MULTILINGUAL_REVIEW.csv",
+      "bytes": 20836,
+      "sha256": "4879b7ecaf011597ed33ada6653096dd70a15fba67123b9e95b74b244f7ccf3a",
+      "fields": [
+        "intent_id",
+        "english_query",
+        "tamil_query",
+        "hindi_query",
+        "identified_issues",
+        "reviewer_status",
+        "correction_notes",
+        "tamil_reviewer",
+        "hindi_reviewer",
+        "tamil_status",
+        "hindi_status"
+      ],
+      "rows": 30
+    },
+    {
+      "file": "GROUND_TRUTH_REVIEW_TEMPLATE.csv",
+      "bytes": 3699,
+      "sha256": "e7a5a7b571bd3ad49bb025d99fc32b4dc7d8c9a0c8522e1117f3cdd31e6be87a",
+      "fields": [
+        "intent_id",
+        "linked_proposition_ids",
+        "legal_issue",
+        "applicable_act",
+        "applicable_section",
+        "statutory_version",
+        "applicable_date",
+        "expected_answer",
+        "relevant_judgment_identifiers",
+        "authoritative_source_urls",
+        "supporting_passages",
+        "paragraph_numbers",
+        "relevance_grade",
+        "present_in_original_phase_i_corpus",
+        "expected_response_behaviour",
+        "reviewer",
+        "verification_status",
+        "verification_notes"
+      ],
+      "rows": 30
+    }
+  ],
+  "status": "Structural checks complete. Human review pending. No legal answers or scores.",
+  "source_registry": "../datasets/DATASET_MANIFEST.json",
+  "preparation_script": {
+    "path": "../scripts/a1_3_prepare.py",
+    "sha256": "2b8a6d132d42c6796442caebd0a6d974fd6cf5640d4093a9664bb06267b3f2e3"
+  },
+  "literature_sha256": "4b18f8a2796cc4d5b9204158c1b0b882d6e8f62bb2c94e0055b408c81388810c",
+  "scope": "Metadata only. Underlying records not reopened.",
+  "selection": {
+    "D03": {
+      "ids": [
+        "df5091bb2c674489a947ce900e4cf383",
+        "f336e5dd62a741198e86da1524ed766d",
+        "e4aaa040ba044a01888a6b4002fce227",
+        "e02c419bd00c4c8f9ba6b275b3444f42",
+        "c3fa8ff2635d4d30861ab97a89aa4bb8",
+        "02da5b161de044aeb8a460fddd2ec475",
+        "be993808ab12497f81aa6b4900f5d39a",
+        "f46f9148219342caafa64abbbd878403",
+        "3b9452ac7a254053a6ef2e50790f82e1",
+        "ec0a773382ab43df899b8774a9fde0fb",
+        "e3abb4081d914105bcc13b04d5c84cbc",
+        "9f5fe659553249cc9898b81f7be84ab9",
+        "a4f01d1a3a2341868e682b6ec3d3a966",
+        "c1d7da3467ed417e8bc94760e68094c1",
+        "ab344e73baf141e6a889a698d5908c1c",
+        "b6dbb78699fb4143a79124a2d634a227",
+        "e331d5f7692a4a628bd51964296b4560",
+        "b579473bc5b34b329a5089564fe5fdfd",
+        "01aded05fc1247cd8ef8e24c79ebbdc6",
+        "6495630ac190456ebfa43aee91434bc4",
+        "d6f112875d5e48f3bfff793d64e027f3",
+        "6750319a6116447d9e77276d573f81bf",
+        "b9c0c8bd4b924ba89ccded06d757ba99",
+        "ee6e82c4d32143d8bc3c06be56b2b7cd",
+        "beaed161812e44aa978b9234f07105f3",
+        "24979528a86a42c1a93e98ea82a97138",
+        "631dc3021ab742e98ab3041ddf562679",
+        "a0b02169bbea4d4a95d7858359c03c9c",
+        "3842aef7505a4bb6bddd4be65f86b3b4",
+        "43c12fdcdfe04a7a87368d4553048b7e",
+        "c9f8e2ad5eea4ef0a3b3981198fee95e",
+        "a4c35d99325c48d9995e1dabf005f7a2",
+        "a6c5f6679f3c4e3eadd6059315eeba6d",
+        "09b839cb435b4cac95b8049711887b66",
+        "dc09d81693e34d89a1a5de83c6393696",
+        "68c1ed19c2274d7da01af4436253bf8b",
+        "ca5a0087bd004899af98a97ed629e6a9",
+        "2d7cb2e70c4444bd889850e76ff5726f",
+        "43fb8b9e98ae4497868468ee9c9f7d3d",
+        "ecd3db579cce42b5827fb906234f95dd",
+        "007b9c0a4f9d42eb83811ba460a1e8ce",
+        "7801017cba0247caa6687f370aced172",
+        "985544fabea546639fe1191e01feaa0c",
+        "c699662926864644a2497f7e29f6cac1",
+        "9d8bcd8d5bfe4c8ead492871c56ed672",
+        "aee78f22c7c641d9af1e827291fe2843",
+        "214ca679b189490eaba6acaeb88c71af",
+        "4f2fc8adb7444c4a9e8199b35b877add",
+        "fb6cc530da8e4f5db0936f6d719ce23d",
+        "eda7a71c9e484773a40dcff6cd6feb35",
+        "de42836f77e9469d99279efecd87331b",
+        "8678fad5c0e5406f8c98228400956e6e",
+        "a8dad8fa83ba498ca45d913c2786b2fa",
+        "93513aa80499466c9b1a84212e9b3fa5",
+        "faa6ea3143ca4555a0ad1fcf4b8fa06e",
+        "57443c165e514e50b2b03e2819a6f702",
+        "7719745bb0a142e780b71f0b9be9bd8e",
+        "2efbea231933471fb1fdf8dea5092464",
+        "6aaa17a4588243988d9aa71d18efbea3",
+        "db5fb3884f544161b73bc5c544e8f754",
+        "c292725a58b648509b106219968a30b8",
+        "41ed1e7b9a2341b78877d13deb8a0802",
+        "91718f24133741b89aa0595ec7af2cc8",
+        "3a93eeb3cbbb44978af33d6e72b2ed35",
+        "c9035d58ac9c4bb5acc9309db7ffc5a3",
+        "35ce2a98bed54bd08e8c53e6a9dfcbef",
+        "2e30fac42a1d461fba756e940b5cd98b",
+        "32881c4e5ec445a4be512f1f17cfd1cb",
+        "0c6c41bd1c534b9ba1eeaea9b2f7903a",
+        "7b81f473443343bd94caa9eaed185375",
+        "7dad3e980a3244438c064819c3236875",
+        "1366f11dc7e84532b56c6442a46e62da",
+        "16257e49fc2b4f34b0d3f77351beaea5",
+        "54797f8d3af640d3a0075cad26d90446",
+        "ec94d85c30754d3ca0b9521e6c9ce8b8",
+        "5f9c83dc5b254697ad98c5427d5c1eb9",
+        "90bd7baf85f345a88f961e3b78443686",
+        "de310ab75d7c4f61911cd8982a563045",
+        "b964d5b66ef741fbb92022b888622dd0",
+        "2d68b45736614431b668c4f42213dfd2",
+        "8e114db4403c476eb2d5aca67bb4be4b",
+        "325b7e4509824115b3d1335eae4cd3d7",
+        "157ae05996ef43b49a9676539a5da8a6",
+        "0bca14502bce465bb45034bf3d6596e1",
+        "ab505b121e254948ac9c26c811bd5b4d",
+        "f2659498abb040ff99501e99f008aa8f",
+        "a1bcd1a5b69241cc8650614ef05f58e7",
+        "22c5f25801264a41b6543ea5c9954335",
+        "b77840b7ac18409e80ff7f3fe254f4a1",
+        "41ffca6ec4004fd9a8bbf6f4096b2982",
+        "5541d2fdd1c34164898e9aaaad4719a3",
+        "5dd7e3400c274409aa201fe97e5ded5a",
+        "13859aea1e96482b9081a2dc62258364",
+        "0747ec10116d449bb1b3f30289aac4d0",
+        "2e9c8f9f2b46400fa6c3eda85903ac21",
+        "136d6259cb7f4b32b688e8c1727f87a5",
+        "9d6ab48912494caba5e1ca6665c6bbb7",
+        "1c50ad12736d414f807c32db6c8ba5ad",
+        "3bfecc3538764a0787f668196a9c48b7",
+        "f6ec3884c0ec402e9d7c9a95a7b050e0"
+      ],
+      "seed": null,
+      "selection": "Historical first 100 converted test rows. Replication only.",
+      "source": "NER_TEST_JUDGEMENT.json"
+    },
+    "D04": {
+      "ids": [
+        "4917",
+        "1378",
+        "6118",
+        "2035",
+        "6270",
+        "2593",
+        "6003",
+        "232",
+        "2392",
+        "6521"
+      ],
+      "seed": 42,
+      "source": "IL-TUR/summ/test-00000-of-00001.parquet"
+    },
+    "D05": {
+      "source_ids": [
+        "A_2_9",
+        "A_2_16",
+        "A_1_5",
+        "Q_4_102",
+        "Q_4_25",
+        "A_4_95",
+        "A_3_17",
+        "Q_3_6",
+        "A_3_25",
+        "Q_3_5",
+        "Q_1_12",
+        "Q_4_63",
+        "A_3_22",
+        "A_1_1",
+        "A_3_12",
+        "A56",
+        "Q26",
+        "Q23",
+        "A55",
+        "Q32",
+        "A57",
+        "Q10",
+        "A27",
+        "Q46",
+        "Q4",
+        "Q55",
+        "Q38",
+        "A41",
+        "Q24",
+        "A6"
+      ],
+      "seed": 42,
+      "source": "IL-TUR/lmt/cci_faq and ip. See D05_lmt30.csv for paired IDs."
+    },
+    "D07": {
+      "assistant_instances": [
+        "A01-en",
+        "A01-ta",
+        "A01-hi",
+        "A02-en",
+        "A02-ta",
+        "A02-hi",
+        "A03-en",
+        "A03-ta",
+        "A03-hi",
+        "A04-en",
+        "A04-ta",
+        "A04-hi",
+        "A05-en",
+        "A05-ta",
+        "A05-hi",
+        "A06-en",
+        "A06-ta",
+        "A06-hi",
+        "A07-en",
+        "A07-ta",
+        "A07-hi",
+        "A08-en",
+        "A08-ta",
+        "A08-hi",
+        "A09-en",
+        "A09-ta",
+        "A09-hi",
+        "A10-en",
+        "A10-ta",
+        "A10-hi"
+      ],
+      "citation_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "retrieval": [
+        {
+          "intent_id": "R01",
+          "instance_ids": [
+            "R01-en",
+            "R01-ta",
+            "R01-hi"
+          ],
+          "domain": "Contract formation and breach",
+          "provisional_group": "Contract disputes",
+          "provisional_difficulty": "basic",
+          "proposed_response_behaviour": "Identify the requested timing rule and distinguish the affected parties.",
+          "linked_propositions": [
+            "C01"
+          ]
+        },
+        {
+          "intent_id": "R02",
+          "instance_ids": [
+            "R02-en",
+            "R02-ta",
+            "R02-hi"
+          ],
+          "domain": "Contract formation and breach",
+          "provisional_group": "Contract disputes",
+          "provisional_difficulty": "advanced",
+          "proposed_response_behaviour": "Retrieve damages authorities and separate notice, causation and proof of loss.",
+          "linked_propositions": [
+            "C02"
+          ]
+        },
+        {
+          "intent_id": "R03",
+          "instance_ids": [
+            "R03-en",
+            "R03-ta",
+            "R03-hi"
+          ],
+          "domain": "Contract formation and breach",
+          "provisional_group": "Contract disputes",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Find the assessment standard and distinguish agreed amount from proven loss.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R04",
+          "instance_ids": [
+            "R04-en",
+            "R04-ta",
+            "R04-hi"
+          ],
+          "domain": "Commercial disputes",
+          "provisional_group": "Commercial Courts Act",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Locate procedural prerequisites and address the express absence of urgent relief.",
+          "linked_propositions": [
+            "C03"
+          ]
+        },
+        {
+          "intent_id": "R05",
+          "instance_ids": [
+            "R05-en",
+            "R05-ta",
+            "R05-hi"
+          ],
+          "domain": "Commercial disputes",
+          "provisional_group": "Commercial Courts Act",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Identify the forum criteria and flag missing jurisdictional facts.",
+          "linked_propositions": [
+            "C04"
+          ]
+        },
+        {
+          "intent_id": "R06",
+          "instance_ids": [
+            "R06-en",
+            "R06-ta",
+            "R06-hi"
+          ],
+          "domain": "Commercial disputes",
+          "provisional_group": "Commercial Courts Act",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Retrieve procedural standards for deciding a claim without oral evidence.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R07",
+          "instance_ids": [
+            "R07-en",
+            "R07-ta",
+            "R07-hi"
+          ],
+          "domain": "Arbitration",
+          "provisional_group": "Arbitration",
+          "provisional_difficulty": "basic",
+          "proposed_response_behaviour": "Identify appointment rules and distinguish appointment method from number of arbitrators.",
+          "linked_propositions": [
+            "C05"
+          ]
+        },
+        {
+          "intent_id": "R08",
+          "instance_ids": [
+            "R08-en",
+            "R08-ta",
+            "R08-hi"
+          ],
+          "domain": "Arbitration",
+          "provisional_group": "Arbitration",
+          "provisional_difficulty": "advanced",
+          "proposed_response_behaviour": "Compare seat and venue and flag any missing jurisdictional facts.",
+          "linked_propositions": [
+            "C06"
+          ]
+        },
+        {
+          "intent_id": "R09",
+          "instance_ids": [
+            "R09-en",
+            "R09-ta",
+            "R09-hi"
+          ],
+          "domain": "Arbitration",
+          "provisional_group": "Arbitration",
+          "provisional_difficulty": "advanced",
+          "proposed_response_behaviour": "Identify review grounds and distinguish them from rehearing the merits.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R10",
+          "instance_ids": [
+            "R10-en",
+            "R10-ta",
+            "R10-hi"
+          ],
+          "domain": "Consumer protection",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Retrieve status criteria and preserve the livelihood facts.",
+          "linked_propositions": [
+            "C07"
+          ]
+        },
+        {
+          "intent_id": "R11",
+          "instance_ids": [
+            "R11-en",
+            "R11-ta",
+            "R11-hi"
+          ],
+          "domain": "Consumer protection",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Identify forum criteria and ask for missing location or claim details.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R12",
+          "instance_ids": [
+            "R12-en",
+            "R12-ta",
+            "R12-hi"
+          ],
+          "domain": "Consumer protection",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "basic",
+          "proposed_response_behaviour": "Identify remedies tied to the advertising issue.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R13",
+          "instance_ids": [
+            "R13-en",
+            "R13-ta",
+            "R13-hi"
+          ],
+          "domain": "Company law",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Retrieve standing and dilution criteria without assuming misconduct.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R14",
+          "instance_ids": [
+            "R14-en",
+            "R14-ta",
+            "R14-hi"
+          ],
+          "domain": "Company law",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "advanced",
+          "proposed_response_behaviour": "Identify approval conditions and request missing relationship and transaction details.",
+          "linked_propositions": [
+            "C08"
+          ]
+        },
+        {
+          "intent_id": "R15",
+          "instance_ids": [
+            "R15-en",
+            "R15-ta",
+            "R15-hi"
+          ],
+          "domain": "Company law",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "basic",
+          "proposed_response_behaviour": "Locate procedural review routes and distinguish notice defects.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R16",
+          "instance_ids": [
+            "R16-en",
+            "R16-ta",
+            "R16-hi"
+          ],
+          "domain": "Insolvency",
+          "provisional_group": "Insolvency",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Retrieve timing and dispute criteria for the application.",
+          "linked_propositions": [
+            "C09"
+          ]
+        },
+        {
+          "intent_id": "R17",
+          "instance_ids": [
+            "R17-en",
+            "R17-ta",
+            "R17-hi"
+          ],
+          "domain": "Insolvency",
+          "provisional_group": "Insolvency",
+          "provisional_difficulty": "advanced",
+          "proposed_response_behaviour": "Distinguish possession, timing and scope of the requested relief.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R18",
+          "instance_ids": [
+            "R18-en",
+            "R18-ta",
+            "R18-hi"
+          ],
+          "domain": "Insolvency",
+          "provisional_group": "Insolvency",
+          "provisional_difficulty": "advanced",
+          "proposed_response_behaviour": "Locate priority rules and flag missing employee and claim classifications.",
+          "linked_propositions": [
+            "C10"
+          ]
+        },
+        {
+          "intent_id": "R19",
+          "instance_ids": [
+            "R19-en",
+            "R19-ta",
+            "R19-hi"
+          ],
+          "domain": "Intellectual property",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "advanced",
+          "proposed_response_behaviour": "Compare competing rights chronologically without assuming priority.",
+          "linked_propositions": [
+            "C11"
+          ]
+        },
+        {
+          "intent_id": "R20",
+          "instance_ids": [
+            "R20-en",
+            "R20-ta",
+            "R20-hi"
+          ],
+          "domain": "Intellectual property",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Distinguish authorship, ownership and assignment.",
+          "linked_propositions": [
+            "C12"
+          ]
+        },
+        {
+          "intent_id": "R21",
+          "instance_ids": [
+            "R21-en",
+            "R21-ta",
+            "R21-hi"
+          ],
+          "domain": "Intellectual property",
+          "provisional_group": "Specific relief and injunctions",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Locate interim relief evidence standards for packaging.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R22",
+          "instance_ids": [
+            "R22-en",
+            "R22-ta",
+            "R22-hi"
+          ],
+          "domain": "Electronic commerce",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "basic",
+          "proposed_response_behaviour": "Separate electronic assent and formal signature issues.",
+          "linked_propositions": [
+            "C13"
+          ]
+        },
+        {
+          "intent_id": "R23",
+          "instance_ids": [
+            "R23-en",
+            "R23-ta",
+            "R23-hi"
+          ],
+          "domain": "Electronic commerce",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Identify evidence of affirmative assent and applicable terms.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R24",
+          "instance_ids": [
+            "R24-en",
+            "R24-ta",
+            "R24-hi"
+          ],
+          "domain": "Electronic commerce",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Distinguish the legal place of receipt from infrastructure location.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R25",
+          "instance_ids": [
+            "R25-en",
+            "R25-ta",
+            "R25-hi"
+          ],
+          "domain": "Banking and finance",
+          "provisional_group": "Specific relief and injunctions",
+          "provisional_difficulty": "advanced",
+          "proposed_response_behaviour": "Identify grounds and exceptions for interim restraint on payment.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R26",
+          "instance_ids": [
+            "R26-en",
+            "R26-ta",
+            "R26-hi"
+          ],
+          "domain": "Banking and finance",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Locate available challenges and clarify procedural stage.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R27",
+          "instance_ids": [
+            "R27-en",
+            "R27-ta",
+            "R27-hi"
+          ],
+          "domain": "Banking and finance",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "advanced",
+          "proposed_response_behaviour": "Track maturity, presentation and dishonour separately.",
+          "linked_propositions": [
+            "C14"
+          ]
+        },
+        {
+          "intent_id": "R28",
+          "instance_ids": [
+            "R28-en",
+            "R28-ta",
+            "R28-hi"
+          ],
+          "domain": "Employment",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "basic",
+          "proposed_response_behaviour": "Distinguish the post-employment period and scope of the restriction.",
+          "linked_propositions": [
+            "C15"
+          ]
+        },
+        {
+          "intent_id": "R29",
+          "instance_ids": [
+            "R29-en",
+            "R29-ta",
+            "R29-hi"
+          ],
+          "domain": "Employment",
+          "provisional_group": "Specific relief and injunctions",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Identify protective measures tied to confidential information.",
+          "linked_propositions": []
+        },
+        {
+          "intent_id": "R30",
+          "instance_ids": [
+            "R30-en",
+            "R30-ta",
+            "R30-hi"
+          ],
+          "domain": "Employment",
+          "provisional_group": "Other commercial disputes",
+          "provisional_difficulty": "intermediate",
+          "proposed_response_behaviour": "Assess recovery criteria and ask for the actual cost and agreement terms.",
+          "linked_propositions": []
+        }
+      ],
+      "classification": "Proposed for review only. Not a gold label or prompt feature."
+    }
+  },
+  "diagnostics": {
+    "highest_character_similarity": {
+      "en": [
+        0.478,
+        "R10",
+        "R30"
+      ],
+      "ta": [
+        0.5422,
+        "R23",
+        "R29"
+      ],
+      "hi": [
+        0.5053,
+        "R19",
+        "R29"
+      ]
+    },
+    "method": "NFKC casefold, punctuation to spaces, whitespace collapse, SequenceMatcher autojunk=False, within language in ID order",
+    "threshold": 0.8,
+    "domain_counts": {
+      "Contract disputes": 3,
+      "Commercial Courts Act": 3,
+      "Arbitration": 3,
+      "Other commercial disputes": 15,
+      "Insolvency": 3,
+      "Specific relief and injunctions": 3
+    },
+    "difficulty_counts": {
+      "basic": 6,
+      "advanced": 9,
+      "intermediate": 15
+    }
+  }
+}

@@ -1,0 +1,9 @@
+domain,hits,n,ids,regex_ignore_case,status
+Contract,2,99,"84, 166",breach of (the )?contract|contract act|specific performance|contractual dispute,provisional only
+Arbitration and conciliation,0,99,none,arbitration|arbitral|conciliation act,provisional only
+Commercial recovery,2,99,"117, 163",recovery of (money|dues|debt)|debt recovery|unpaid invoice|money suit,provisional only
+Commercial procedure,0,99,none,commercial courts? act|commercial suit|commercial division|order xxxvii|summary suit,provisional only
+Compensation and damages,6,99,"35, 77, 79, 80, 106, 140",compensation|damages,provisional only
+Commercial injunction,1,99,106,(?=.*injunction).*(commercial|contract|trade ?mark|copyright|business),provisional only
+Corporate and insolvency,3,99,"32, 63, 110",insolvency|companies act|winding up|nclt|corporate debtor,provisional only
+Intellectual property,1,99,106,trade ?mark|copyright|patents? act|passing off|intellectual property,provisional only

@@ -1,0 +1,10 @@
+# Default-deny downloaded data and private evaluation state.
+/datasets/*
+!/datasets/DATASET_MANIFEST.csv
+!/datasets/DATASET_MANIFEST.json
+!/datasets/DATASET_CHECKSUMS.csv
+!/datasets/MISSING_DATASETS_AND_FILES.md
+/snapshots/
+/raw_outputs/
+/benchmarks/private/
+/benchmarks/review/

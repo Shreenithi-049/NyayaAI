@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A2.6 local review candidates",
+  "type": "object",
+  "required": [
+    "version",
+    "document_id",
+    "source_id",
+    "input_sha256",
+    "metadata",
+    "mentions",
+    "domains",
+    "duplicates",
+    "relationships",
+    "warnings",
+    "historical_screening",
+    "technical_review",
+    "ocr_review",
+    "legal_status",
+    "accepted",
+    "retrieval_eligible",
+    "legal_treatment"
+  ],
+  "properties": {
+    "version": {
+      "const": "2.6.1"
+    },
+    "document_id": {
+      "type": "string"
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "source",
+        "extracted",
+        "normalized",
+        "conflicts",
+        "missing"
+      ]
+    },
+    "mentions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "document_id",
+          "type",
+          "normalized",
+          "evidence",
+          "method",
+          "confidence",
+          "review"
+        ],
+        "properties": {
+          "evidence": {
+            "type": "object",
+            "required": [
+              "page",
+              "lines",
+              "start",
+              "end",
+              "surface"
+            ],
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "surface": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "domains": {
+      "type": "object",
+      "required": [
+        "version",
+        "primary",
+        "secondary",
+        "labels",
+        "confidence",
+        "method",
+        "review"
+      ]
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "target",
+          "type",
+          "evidence",
+          "method",
+          "confidence",
+          "review"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "DECIDED_BY_COURT",
+              "AUTHORED_BY_JUDGE",
+              "INVOLVES_PARTY",
+              "REPRESENTED_BY_ADVOCATE",
+              "CITES_JUDGMENT",
+              "REFERENCES_STATUTE",
+              "REFERENCES_PROVISION",
+              "CLASSIFIED_UNDER_DOMAIN",
+              "HAS_LANGUAGE_VARIANT",
+              "POSSIBLE_DUPLICATE_OF"
+            ]
+          }
+        }
+      }
+    },
+    "legal_status": {
+      "const": "unreviewed"
+    },
+    "accepted": {
+      "const": false
+    },
+    "retrieval_eligible": {
+      "const": false
+    }
+  }
+}

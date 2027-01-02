@@ -1,0 +1,198 @@
+experiment,category,metric,value,n,denominator
+BL01,operational,nonempty,0.8,24,30
+BL01,B,known statutory target hit@5,0.5,2,30
+BL01,B,known target precision lower bound@5,0.1,2,30
+BL01,B,known statutory target hit@10,0.5,2,30
+BL01,B,known target precision lower bound@10,0.05,2,30
+BL01,B,known target MRR@10,0.5,2,30
+BL02,operational,nonempty,0.8666666666666667,26,30
+BL02,B,known statutory target hit@5,0,2,30
+BL02,B,known target precision lower bound@5,0.0,2,30
+BL02,B,known statutory target hit@10,0,2,30
+BL02,B,known target precision lower bound@10,0.0,2,30
+BL02,B,known target MRR@10,0,2,30
+BL03,operational,nonempty,0.9,27,30
+BL03,B,known statutory target hit@5,0.5,2,30
+BL03,B,known target precision lower bound@5,0.1,2,30
+BL03,B,known statutory target hit@10,0.5,2,30
+BL03,B,known target precision lower bound@10,0.05,2,30
+BL03,B,known target MRR@10,0.5,2,30
+BL02,operational,English ID Jaccard@10 excluding empty unions,0.4384254634254634,27,30
+BL03,operational,English ID Jaccard@10 excluding empty unions,0.5006970395859285,27,30
+BL04,A,CASE_NUMBER precision,0.7777777777777778,7,9
+BL04,A,CASE_NUMBER recall,0.875,7,8
+BL04,A,CASE_NUMBER F1,0.8235294117647058,14,17
+BL04,A,COURT precision,0.8571428571428571,12,14
+BL04,A,COURT recall,0.8571428571428571,12,14
+BL04,A,COURT F1,0.8571428571428571,24,28
+BL04,A,DATE precision,0.8648648648648649,32,37
+BL04,A,DATE recall,0.9142857142857143,32,35
+BL04,A,DATE F1,0.8888888888888888,64,72
+BL04,A,GPE precision,0.6956521739130435,16,23
+BL04,A,GPE recall,0.9411764705882353,16,17
+BL04,A,GPE F1,0.8,32,40
+BL04,A,JUDGE precision,1.0,2,2
+BL04,A,JUDGE recall,1.0,2,2
+BL04,A,JUDGE F1,1.0,4,4
+BL04,A,ORG precision,0.5909090909090909,13,22
+BL04,A,ORG recall,0.65,13,20
+BL04,A,ORG F1,0.6190476190476191,26,42
+BL04,A,OTHER_PERSON precision,0.72,18,25
+BL04,A,OTHER_PERSON recall,0.8181818181818182,18,22
+BL04,A,OTHER_PERSON F1,0.7659574468085106,36,47
+BL04,A,PRECEDENT precision,0.47368421052631576,9,19
+BL04,A,PRECEDENT recall,0.6923076923076923,9,13
+BL04,A,PRECEDENT F1,0.5625,18,32
+BL04,A,PROVISION precision,0.9655172413793104,28,29
+BL04,A,PROVISION recall,0.9655172413793104,28,29
+BL04,A,PROVISION F1,0.9655172413793104,56,58
+BL04,A,RESPONDENT precision,0.5,1,2
+BL04,A,RESPONDENT recall,0.5,1,2
+BL04,A,RESPONDENT F1,0.5,2,4
+BL04,A,STATUTE precision,0.7777777777777778,14,18
+BL04,A,STATUTE recall,0.7368421052631579,14,19
+BL04,A,STATUTE F1,0.7567567567567568,28,37
+BL04,A,WITNESS precision,0.75,9,12
+BL04,A,WITNESS recall,0.8181818181818182,9,11
+BL04,A,WITNESS F1,0.782608695652174,18,23
+BL04,A,micro precision,0.7594339622641509,161,212
+BL04,A,micro recall,0.8385416666666666,161,192
+BL04,A,micro F1,0.7970297029702971,322,404
+BL04,A,macro F1,0.7768290764534019,12,12
+BL06,A,ROUGE-1 F1,0.04742176218449447,10,10
+BL06,A,ROUGE-2 F1,0.01201324941502941,10,10
+BL06,A,ROUGE-L F1,0.037336805733140035,10,10
+LMT,A,hi character similarity,0.7939605504608672,30,30
+LMT,A,ta character similarity,0.7939981223840733,30,30
+BL05,operational,any citation,0.0,0,15
+BL05,operational,supporting primary authority,0.0,0,15
+BL07,operational,en delivered,0.0,0,10
+BL07,operational,en locale flag aligned,,0,0
+BL07,operational,ta delivered,0.0,0,10
+BL07,operational,ta locale flag aligned,,0,0
+BL07,operational,hi delivered,0.0,0,10
+BL07,operational,hi locale flag aligned,,0,0
+BL09,operational,local returned,1.0,30,30
+BL09,operational,local nonempty local results,0.8,24,30
+BL09,operational,local warnings,0.0,0,30
+BL09,operational,disabled returned,1.0,30,30
+BL09,operational,disabled nonempty local results,0.8,24,30
+BL09,operational,disabled warnings,1.0,30,30
+BL09,operational,unavailable returned,1.0,30,30
+BL09,operational,unavailable nonempty local results,0.8,24,30
+BL09,operational,unavailable warnings,1.0,30,30
+BL09,operational,simulated outage returned with warning,1.0,30,30
+BL08,operational,BL01 mean seconds,6.674996856638852,30,30
+BL08,operational,BL01 median seconds,5.851154199801385,30,30
+BL08,operational,BL01 min seconds,4.229588099988177,30,30
+BL08,operational,BL01 max seconds,18.10553569998592,30,30
+BL08,operational,BL01 p95 seconds,9.532063500024378,30,30
+BL08,operational,BL01 first seconds,18.10553569998592,30,30
+BL08,operational,BL01 subsequent mean seconds,6.280840344799297,29,29
+BL08,operational,BL01 error rate,0.0,0,30
+BL08,operational,BL01 explicit timeout rate,0.0,0,30
+BL08,operational,BL02 mean seconds,7.616323199953573,30,30
+BL08,operational,BL02 median seconds,7.202997749904171,30,30
+BL08,operational,BL02 min seconds,5.5415360000915825,30,30
+BL08,operational,BL02 max seconds,13.505611900007352,30,30
+BL08,operational,BL02 p95 seconds,11.106565699912608,30,30
+BL08,operational,BL02 first seconds,9.477968200109899,30,30
+BL08,operational,BL02 subsequent mean seconds,7.552128544775769,29,29
+BL08,operational,BL02 error rate,0.0,0,30
+BL08,operational,BL02 explicit timeout rate,0.0,0,30
+BL08,operational,BL03 mean seconds,7.414362419994237,30,30
+BL08,operational,BL03 median seconds,7.283410199917853,30,30
+BL08,operational,BL03 min seconds,5.113874899921939,30,30
+BL08,operational,BL03 max seconds,11.90637920005247,30,30
+BL08,operational,BL03 p95 seconds,9.421086300164461,30,30
+BL08,operational,BL03 first seconds,7.5458735001739115,30,30
+BL08,operational,BL03 subsequent mean seconds,7.409827555160455,29,29
+BL08,operational,BL03 error rate,0.0,0,30
+BL08,operational,BL03 explicit timeout rate,0.0,0,30
+BL08,operational,BL04 mean seconds,6.713507000124082,1,1
+BL08,operational,BL04 median seconds,6.713507000124082,1,1
+BL08,operational,BL04 min seconds,6.713507000124082,1,1
+BL08,operational,BL04 max seconds,6.713507000124082,1,1
+BL08,operational,BL04 p95 seconds,6.713507000124082,1,1
+BL08,operational,BL04 first seconds,6.713507000124082,1,1
+BL08,operational,BL04 error rate,0.0,0,1
+BL08,operational,BL04 explicit timeout rate,0.0,0,1
+BL08,operational,BL05 mean seconds,6.308533686663335,15,15
+BL08,operational,BL05 median seconds,4.814534999895841,15,15
+BL08,operational,BL05 min seconds,3.6201287999283522,15,15
+BL08,operational,BL05 max seconds,13.363167000003159,15,15
+BL08,operational,BL05 p95 seconds,13.363167000003159,15,15
+BL08,operational,BL05 first seconds,3.7988968999125063,15,15
+BL08,operational,BL05 subsequent mean seconds,6.4877934571455365,14,14
+BL08,operational,BL05 error rate,0.0,0,15
+BL08,operational,BL05 explicit timeout rate,0.0,0,15
+BL08,operational,BL06 mean seconds,0.00019005003850907086,10,10
+BL08,operational,BL06 median seconds,0.00013515003956854343,10,10
+BL08,operational,BL06 min seconds,5.150004290044308e-05,10,10
+BL08,operational,BL06 max seconds,0.0005503001157194376,10,10
+BL08,operational,BL06 p95 seconds,0.0005503001157194376,10,10
+BL08,operational,BL06 first seconds,0.0003525000065565109,10,10
+BL08,operational,BL06 subsequent mean seconds,0.0001720000420593553,9,9
+BL08,operational,BL06 error rate,0.0,0,10
+BL08,operational,BL06 explicit timeout rate,0.0,0,10
+BL08,operational,BL07 mean seconds,0.00235063002910465,30,30
+BL08,operational,BL07 median seconds,0.000561299966648221,30,30
+BL08,operational,BL07 min seconds,0.000349199865013361,30,30
+BL08,operational,BL07 max seconds,0.05549339996650815,30,30
+BL08,operational,BL07 p95 seconds,0.0007283000741153955,30,30
+BL08,operational,BL07 first seconds,0.05549339996650815,30,30
+BL08,operational,BL07 subsequent mean seconds,0.0005181207209183224,29,29
+BL08,operational,BL07 error rate,1.0,30,30
+BL08,operational,BL07 explicit timeout rate,0.0,0,30
+BL08,operational,BL09 mean seconds,5.739465908869169,90,90
+BL08,operational,BL09 median seconds,5.543462099973112,90,90
+BL08,operational,BL09 min seconds,3.902130200061947,90,90
+BL08,operational,BL09 max seconds,10.999577400041744,90,90
+BL08,operational,BL09 p95 seconds,7.876622299896553,90,90
+BL08,operational,BL09 first seconds,5.873354700161144,90,90
+BL08,operational,BL09 subsequent mean seconds,5.737961540427687,89,89
+BL08,operational,BL09 error rate,0.0,0,90
+BL08,operational,BL09 explicit timeout rate,0.0,0,90
+BL08,operational,LMT mean seconds,9.969706126655607,60,60
+BL08,operational,LMT median seconds,4.995648900046945,60,60
+BL08,operational,LMT min seconds,0.9567334000021219,60,60
+BL08,operational,LMT max seconds,65.94632730004378,60,60
+BL08,operational,LMT p95 seconds,33.42759560002014,60,60
+BL08,operational,LMT first seconds,45.10235339985229,60,60
+BL08,operational,LMT subsequent mean seconds,9.374237528804816,59,59
+BL08,operational,LMT error rate,0.0,0,60
+BL08,operational,LMT explicit timeout rate,0.0,0,60
+BL01,C,recall@10,,0,30
+BL01,C,nDCG@10,,0,30
+BL01,C,judgment accuracy,,0,30
+BL02,C,recall@10,,0,30
+BL02,C,nDCG@10,,0,30
+BL02,C,judgment accuracy,,0,30
+BL03,C,recall@10,,0,30
+BL03,C,nDCG@10,,0,30
+BL03,C,judgment accuracy,,0,30
+BL05,C,citation identity,,0,15
+BL05,C,existence,,0,15
+BL05,C,statute correctness,,0,15
+BL05,C,support,,0,15
+BL05,C,fabrication rate,,0,15
+BL06,C,BERTScore,,0,10
+BL06,C,factual correctness,,0,10
+BL06,C,issue preservation,,0,10
+BL06,C,statutory correctness,,0,10
+BL06,C,outcome correctness,,0,10
+BL06,C,unsupported statements,,0,10
+BL07,C,legal correctness,,0,30
+BL07,C,relevance,,0,30
+BL07,C,completeness,,0,30
+BL07,C,grounding,,0,30
+BL07,C,citation correctness,,0,30
+BL07,C,unsupported statements,,0,30
+BL07,C,clarification,,0,30
+BL07,C,abstention,,0,30
+BL07,C,consistency,,0,30
+LMT,C,legal meaning,,0,60
+LMT,C,terminology,,0,60
+BL06,A,section numbers lexical recall only,0.0,0,9
+BL06,A,outcome words lexical recall only,0.0,0,13
+BL09,operational,external sent across all runs,0,296,296

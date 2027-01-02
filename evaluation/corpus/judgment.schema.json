@@ -1,0 +1,354 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "document_id",
+    "canonical_id",
+    "source_id",
+    "document_type",
+    "case_title",
+    "court",
+    "case_number",
+    "cnr",
+    "petitioner",
+    "respondent",
+    "original_language",
+    "primary_domain",
+    "original_text_ref",
+    "cleaned_text_ref",
+    "source_publisher",
+    "attribution",
+    "licence",
+    "licence_url",
+    "extraction_method",
+    "processing_version",
+    "duplicate_of",
+    "decision_date",
+    "judges",
+    "citations",
+    "neutral_citations",
+    "statutory_references",
+    "secondary_domains",
+    "classification_evidence",
+    "classification_status",
+    "paragraphs",
+    "source_url",
+    "acquired_at",
+    "source_pdf_sha256",
+    "extracted_text_sha256",
+    "metadata_sha256",
+    "original_metadata",
+    "quality_status",
+    "legal_review_status",
+    "indexing_status",
+    "status"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "document_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^sc-[a-f0-9]{64}$"
+    },
+    "canonical_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "pattern": "^sc-[a-f0-9]{64}$"
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "document_type": {
+      "enum": [
+        null,
+        "judgment",
+        "order",
+        "other"
+      ]
+    },
+    "case_title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "court": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "case_number": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cnr": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "petitioner": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "respondent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "original_language": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "primary_domain": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "original_text_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cleaned_text_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_publisher": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "attribution": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "licence": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "licence_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "extraction_method": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "processing_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "duplicate_of": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "judges": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "citations": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "neutral_citations": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "statutory_references": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "secondary_domains": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "classification_evidence": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "classification_status": {
+      "enum": [
+        "unknown",
+        "provisional",
+        "verified",
+        "rejected"
+      ]
+    },
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "paragraph_id",
+          "page",
+          "text_sha256"
+        ],
+        "properties": {
+          "paragraph_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "text_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "source_url": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri"
+    },
+    "acquired_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "source_pdf_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "extracted_text_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "metadata_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "original_metadata": {
+      "type": "object"
+    },
+    "quality_status": {
+      "enum": [
+        "pending",
+        "pass",
+        "fail",
+        "review"
+      ]
+    },
+    "legal_review_status": {
+      "enum": [
+        "pending",
+        "verified",
+        "rejected"
+      ]
+    },
+    "indexing_status": {
+      "enum": [
+        "not_indexed",
+        "indexed",
+        "failed"
+      ]
+    },
+    "status": {
+      "enum": [
+        "CANDIDATE",
+        "ACQUIRED",
+        "EXTRACTED",
+        "VALIDATED",
+        "ACCEPTED",
+        "FAILED",
+        "DUPLICATE",
+        "QUARANTINED",
+        "REJECTED"
+      ]
+    }
+  }
+}

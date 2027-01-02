@@ -1,0 +1,67 @@
+{
+ "configuration": {
+  "2.6.1": {
+   "common.py": "c6ccdbfeec178713e769e97b07d5b64d2b0af53393d895bbe1a3b105a4f53cf1",
+   "dedup.py": "cebf17dd98538dbb544b177398d96040fee44d866b4f5beeb442454e7d57e596",
+   "domains.py": "43e8bd266f1dccc45048d09431c789b4160854c3b4de32598d0eae1c0f24b7c6",
+   "enrich.py": "f0da34797efef2c1d2d2bba541765e28391d05eb361dcb9f0cd302e80c456b52",
+   "enrichment.schema.json": "d8327e4e729fb80224f50337e69f04ea0b3fabd5c1786ad41e80a4a4eface8f8",
+   "legal_rules.py": "9bb49a9ac8a40664e1be64a50059882dfea036ac098503702e6645d9b2dab8c4",
+   "taxonomy.json": "9519bef40bb95d6faa95d7e68b6a8005dfcdbefc418d71db334cd3f67a39dca2"
+  },
+  "2.7.11": {
+   "common.py": "c6ccdbfeec178713e769e97b07d5b64d2b0af53393d895bbe1a3b105a4f53cf1",
+   "dedup.py": "cebf17dd98538dbb544b177398d96040fee44d866b4f5beeb442454e7d57e596",
+   "domains.py": "43e8bd266f1dccc45048d09431c789b4160854c3b4de32598d0eae1c0f24b7c6",
+   "enrich.py": "f0da34797efef2c1d2d2bba541765e28391d05eb361dcb9f0cd302e80c456b52",
+   "enrichment.schema.json": "d8327e4e729fb80224f50337e69f04ea0b3fabd5c1786ad41e80a4a4eface8f8",
+   "legal_rules.py": "9bb49a9ac8a40664e1be64a50059882dfea036ac098503702e6645d9b2dab8c4",
+   "rules_2711.py": "daacb19c68f4ad87cb954e9fc61d5625357e60649166d166633dad318288ecfb",
+   "run_2711.py": "a5f6292576ed9145a3ef08f65c64ff0af8a558396e755804ced50d43ee391f34",
+   "taxonomy.json": "9519bef40bb95d6faa95d7e68b6a8005dfcdbefc418d71db334cd3f67a39dca2"
+  }
+ },
+ "dependencies": {
+  "helpers": {
+   "acquisition.py": "67ddf7163560846475be0aa338f56a4d3874a895c3ba18abadd248c8f23ab0df",
+   "open_courts.py": "c33da9740fe156c8e96437cbf56b30982d1e749b6d932ac0023946c2710df1c5"
+  },
+  "httpx": "0.27.0",
+  "implementation": "cpython",
+  "python": "3.10.11",
+  "unicode": "13.0.0"
+ },
+ "evaluation": {
+  "diagnose_2711.py": "8566f30bf83e31e1b060378ef29397993ca15ea7a74756fb33be4ce2c1a3dceb",
+  "evaluate_review.py": "652d49b558dfe9c1816f6d04fb13c88b7fb968bd11e9e577dfbea753c8686200",
+  "paired.py": "c8ccf535e7d13123d845fbecbb3def348e43a08dc702e3bdd603e99b13b39245",
+  "prepare_review.py": "012f177ac352997e21915e42725db93423413e4310849a9b8efd8ced3737fec8",
+  "processed.schema.json": "d041a861028876843d4efcb7cffce4b38e51c847bbdba410d672e057d1c32268",
+  "review_v4.py": "bbfe03d75a600a652623409fb6efa79bb6491130d48295d703c5935213bf69c1"
+ },
+ "inputs": {
+  "evaluation/corpus/data/processed/a2_5/handoff.json": "bfffcdf7a326a89fb78cd7dacfcfecbe6614622f06997461efa4b564a539f144",
+  "evaluation/corpus/data/processed/a2_6/handoff.json": "787f4f986143b4417e7224fd9e003bb06b1c2b1b6ab219f54ec73232c530a2e6",
+  "evaluation/corpus/data/processed/a2_7_11/release/development/manifest.json": "f0835f08b93e4a72d1d2e4f9638c432e8040369b7a78e85f8d62e0bf1de54bf3",
+  "evaluation/corpus/data/validation/a2_7_1/development/manifest.json": "8078061375de90e4188767f8e972c192370a7e0d5fb3134ac2d87f61cfe8c75c"
+ },
+ "partitions": {
+  "development": {
+   "documents": 70,
+   "sorted_id_digest": "43ab62cf199f92f5b5fdbf11bead94e03aa414a00a6fd31b281421483cd9f54e",
+   "tasks": 60
+  },
+  "heldout": {
+   "documents": 70,
+   "sorted_id_digest": "e9d5e95b0ab3e21521b80eeb0dd1ad8c1d5d89fb6d3c886caa73219bd6f72a4f",
+   "tasks": 62
+  }
+ },
+ "protocol": "A2.7.12A-1.0",
+ "registry": "unique neutral and reported caption keys in selected partition only",
+ "taxonomy": "2.6.1",
+ "versions": [
+  "2.6.1",
+  "2.7.11"
+ ]
+}

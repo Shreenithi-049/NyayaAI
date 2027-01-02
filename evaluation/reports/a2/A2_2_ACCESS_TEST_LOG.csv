@@ -1,0 +1,29 @@
+date,id,method,url,status,content_length,bytes_read,evidence
+2026-12-31,S01,HEAD,https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/metadata/parquet/year=2024/metadata.parquet,curl 7,,0,Sandbox connection failure before approved network check
+2026-12-31,S01,GET,https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/metadata/parquet/year=2024/metadata.parquet,200,895264,895264,"782 rows, 18 fields, first row examined"
+2026-12-31,S01,HEAD,https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=2024/english/2024_10_108_125_EN.pdf,200,182719,0,"Mapped first stem, headers only"
+2026-12-31,S03,GET,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/metadata/parquet/year=1950/court=19_16/bench=calcutta_original_side/metadata.parquet,200,16216,16216,"Two rows, 12 fields, withheld column absent"
+2026-12-31,S03,HEAD,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/pdf/year=1950/court=19_16/bench=calcutta_original_side/WBCHCO0000011938_1_2022-05-05.pdf,HTTP Error 403: Forbidden,,0,"Anonymous PDF denied, existence unconfirmed"
+2026-12-31,S03,GET,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/?list-type=2&prefix=data%2Ftar%2Fyear%3D2024%2F&max-keys=4&delimiter=,200,,1892,Four TAR prefix entries including index
+2026-12-31,S03,GET,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/?list-type=2&prefix=metadata%2Fparquet%2Fyear%3D2024%2F&max-keys=35&delimiter=%2F,200,,2517,2024 court prefixes
+2026-12-31,S03,GET,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/?list-type=2&prefix=data%2Ftar%2Fyear%3D2024%2Fcourt%3D33_10%2F&max-keys=10&delimiter=,200,,2454,Madras sample
+2026-12-31,S03,GET,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/?list-type=2&prefix=data%2Ftar%2Fyear%3D2024%2Fcourt%3D7_26%2F&max-keys=10&delimiter=,200,,1355,Delhi sample
+2026-12-31,S03,GET,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/?list-type=2&prefix=data%2Ftar%2Fyear%3D2024%2Fcourt%3D27_1%2F&max-keys=10&delimiter=,200,,4071,Bombay sample
+2026-12-31,S03,GET,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/?list-type=2&prefix=data%2Ftar%2Fyear%3D2024%2Fcourt%3D29_3%2F&max-keys=10&delimiter=,200,,4151,Karnataka sample
+2026-12-31,S03,GET,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/?list-type=2&prefix=data%2Ftar%2Fyear%3D2024%2Fcourt%3D19_16%2F&max-keys=10&delimiter=,200,,4288,Calcutta sample
+2026-12-31,S01,GET,https://registry.opendata.aws/indian-supreme-court-judgments/,200,6572,6572,Registry CC BY 4.0
+2026-12-31,S02,GET,https://raw.githubusercontent.com/vanga/indian-supreme-court-judgments/main/README.md,200,7166,7166,README SC paths
+2026-12-31,S03,GET,https://registry.opendata.aws/indian-high-court-judgments/,200,6881,6881,Registry CC BY 4.0
+2026-12-31,S04,GET,https://raw.githubusercontent.com/vanga/indian-high-court-judgments/main/README.md,200,14700,14700,README HC restrictions
+2026-12-31,S05,GET,https://aclanthology.org/2025.emnlp-main.738/,200,45177,45177,ACL abstract
+2026-12-31,S05,GET,https://github.com/Exploration-Lab/IL-PCSR,200,,307710,Public project page
+2026-12-31,S06,GET,https://zenodo.org/records/4063986,The read operation timed out,,0,"Prior Zenodo 200 only, no retry"
+2026-12-31,S07,GET,https://exploration-lab.github.io/IL-TUR/,200,18473,18473,Public project page
+2026-12-31,S08,GET,https://github.com/Legal-NLP-EkStep/legal_NER,200,,324034,"Repository page, file gate separate"
+2026-12-31,S09,GET,https://www.indiacode.nic.in/,<urlopen error timed out>,,0,Prior canonical HTML only
+2026-12-31,S10,GET,https://judgments.ecourts.gov.in/,<urlopen error timed out>,,0,Prior CAPTCHA form only
+2026-12-31,S05,GET,https://aclanthology.org/2025.emnlp-main.738.pdf,200,764272,764272,Paper metrics
+2026-12-31,S07,GET,https://aclanthology.org/2024.acl-long.618v2.pdf,200,804448,804448,"Paper received, terminal encoding interrupted display, metrics checked via indexed paper"
+2026-12-31,S03,HEAD,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/data/tar/year=2024/court=7_26/bench=dhcdb/data.tar,200,4531179520,0,Delhi TAR headers only
+2026-12-31,S03,HEAD,https://indian-high-court-judgments.s3.ap-south-1.amazonaws.com/metadata/withheld/withheld.parquet,200,42224,0,Central exclusions headers only
+2026-12-31,S06,GET,https://ceur-ws.org/Vol-2517/T1-1.pdf,200,356174,356174,FIRE overview paper

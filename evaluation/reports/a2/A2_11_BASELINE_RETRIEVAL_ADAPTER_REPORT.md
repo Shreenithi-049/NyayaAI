@@ -1,0 +1,7 @@
+# Local retrieval adapter
+
+b1_retrieval.route opens only the approved SQLite file read-only, using a local SQLAlchemy mapping. Reject incomplete indexes. For the controlled English pilot only, call hybrid_search.retrieve in local mode with the existing title alias and query intelligence routines, semantic_search_service.retrieve, multilingual_search_service.search and its formatter, cosine helper and index consistency checks. Selected function bodies are compiled from pinned sources. The pilot source gate restricts rows to eligible completed Dattam Supreme documents rather than running B0's full mixed-provider deduplication.
+
+Preserve top 50 local candidates, default ten final, court/year/type filters, provision precedence and original query variants. Original general score uses .78 semantic, .22 positive MiniLM, .14 coverage and .08 overlap following gates. Return source ID, provenance and page spans. Synthetic retrieval passed. Real query smoke requires independent authorization. Pilot excludes translation, live provider calls, private account data and global application startup.
+
+Avoid importing the original singleton embedding, database and hybrid service modules directly. They can initialize MiniLM or create a configured engine. Pure presentation and query intelligence dependencies are imported only on an explicit retrieval call. The synthetic callback seam supplies test vectors without any encoder.

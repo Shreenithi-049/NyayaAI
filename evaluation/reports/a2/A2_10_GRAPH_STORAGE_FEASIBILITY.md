@@ -1,0 +1,7 @@
+# Dependency and provenance sizing
+
+Authorized 860-document enrichment contains 130,425 candidate relationships. Their serialized JSON arrays occupy 43.54 MiB inside enrichment. The derived statutory files contain 88,568 occurrences, including unmatched records. Judicial lookup has 159 exact derived matches. All of these are technical evidence only.
+
+Optional relational sizing for NyayaRipple and NyayaTrace, outside B1. Allow 256 bytes per judgment, 512 per enactment and edition, 160 per section anchor, 128 per relationship or statutory occurrence or exact judicial link, 48 per domain assignment, 96 per evidence pointer and 256 per judgment provenance row. Using 860 judgments, nine enactments, nine editions, 2,672 anchors, 1271 domain assignments, one version edge per edition and one evidence pointer per candidate gives approximately 47.7 MiB before indexes. With 50% overhead allow 71.6 MiB. This is a hypothetical sidecar. Scenarios charge only retained artifacts, not this copy.
+
+Prefer SQLite typed source/target IDs and indexed evidence pointers for repeatable joins. NyayaRipple can traverse filtered adjacency views, keeping unresolved targets and version levels distinct. NyayaTrace should return original page, Unicode span, mention ID, artifact digest, provenance and review status. In-memory adjacency is useful for bounded neighborhoods but adds RAM and rebuild costs. Evaluate a graph database only if measured multi-hop workloads warrant another service. Never infer authority, treatment, amendment or applicability from reachability.

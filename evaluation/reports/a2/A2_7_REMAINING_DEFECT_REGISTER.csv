@@ -1,0 +1,18 @@
+priority,category,scope,status,next_check
+high,decision date,13 development records,upstream difference,Compare signed records before resolving
+high,bench,S004 S010 S013 S019 S020 S021,unresolved,Verify source field semantics and panel
+high,entity coverage,R012,11 candidate spans absent,Review witnesses surnames date and location including six uncertain annotations
+high,statute targets,3891 provisions unresolved,partial coverage,Review 16 links lost and sample 164 gained
+high,instrument identity,1018 unresolved and 21 ambiguous mentions,unverified,Check generic references and competing definitions
+high,domain regression,R025,commercial procedure displaced,Separate special appeal route from general limitation
+high,domain regression,S034,civil procedure displaced,Review procedural merger versus contract relief
+medium,domain disagreement,R028,contract outranks land,Verify controlling issue
+medium,secondary domains,10 of 22 candidate sets differ,unverified,Review materiality independently
+medium,formal citation,R048,unresolved,Check authoritative target without guessing
+medium,registry scope,18 to 5 local links,noncomparable,Use equal candidate pools
+medium,case boundary,R059,unchanged,Verify quoted party suffix and footnote
+medium,financial coverage,609 money mentions,unverified,Check amounts lost to stricter boundaries and unsupported units
+medium,judicial roles,R052 and additional suffix matches,unverified,Distinguish former judge acting as arbitrator
+medium,technical controls,R001,preserved,Verify downstream handling without OCR
+high,related orders,R073,retained,Verify intervening history without merging
+high,independent evaluation,all AI proposals,pending,Obtain independent references before legal claims

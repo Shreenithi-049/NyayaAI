@@ -1,0 +1,29 @@
+{
+  "targets": {
+    "R10": [
+      151
+    ],
+    "R12": [
+      154
+    ]
+  },
+  "basis": {
+    "R10": "S10. Document 151, Consumer Protection Act 2019 section 2, contains the self-employment provision.",
+    "R12": "S12. Document 154, same Act section 21, addresses misleading advertising. Partial remedy coverage."
+  },
+  "judgments": "No confirmed matching corpus identity for any of the nine checked court passages. Title screening alone cannot establish absence. J20 lacks a resolved decision. All proposed grades await corpus matching and review.",
+  "R04": {
+    "url": "https://api.sci.gov.in/supremecourt/2021/7937/7937_2021_12_1501_61801_Judgement_15-May-2025.pdf#page=50",
+    "note": "SC para 62 confirms Patil Automation and urgent relief exception. Check temporal facts before scoring."
+  },
+  "IBC": "R16–18 excluded from definitive scoring. Section-by-section applicability of 2026 amendments and treatment unresolved.",
+  "R16": {
+    "url": "https://api.sci.gov.in/supremecourt/2025/12963/12963_2025_12_1501_69869_Judgement_09-Apr-2026.pdf#page=12",
+    "note": "SC applies the Mobilox plausible dispute standard. This predates later 2026 commencement issues."
+  },
+  "R20": {
+    "url": "https://delhihighcourt.nic.in/files/2024-09/contributionfile_a7mcxw8t.pdf#page=214",
+    "note": "Delhi HC digest index item 118 and printed p194 identify Pine Labs Pvt Ltd v Gemalto Terminals India Pvt Ltd and Ors, 2011 VIII AD (Delhi) 380. Development agreement context. Original judgment and later treatment pending. Remains unjudged."
+  },
+  "approval": "Provisional only. No human approval."
+}

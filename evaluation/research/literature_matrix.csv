@@ -1,0 +1,11 @@
+Paper_ID,Short_Title,Year,Research_Type,Core_Method,NyayaAI_Application,Priority
+P01,LeDSGra,2024,Base Paper,Heterogeneous Graph,Core Retrieval Architecture,Essential
+P02,IL-PCSR,2025,Dataset and Method,Joint Legal Retrieval,Indian Precedent and Statute Retrieval,Essential
+P03,Network and Text,2022,Algorithm,Hier-SPCNet,Indian Legal Graph,Essential
+P04,Iterative Self-Supervised Learning,2024,Algorithm,Pseudo-Labelling,Dataset Augmentation,High
+P05,BGE-M3,2024,Model,Multilingual Embeddings,Cross-Lingual Retrieval,Essential
+P06,Indian Legal NER,2022,Dataset and Model,Legal Entity Recognition,Entity Extraction,Essential
+P07,IL-TUR,2024,Benchmark,Legal NLP Evaluation,Baseline Evaluation,Essential
+P08,Legal RAG Survey,2025,Survey,Retrieval Augmented Generation,Evidence Verification,High
+P09,PRODIGIT,2025,Method,Combined Summarisation,Judgment Intelligence,Supporting
+P10,LegalBot-EC,2025,Application,Domain-Specific RAG,Legal Assistant Evaluation,Supporting

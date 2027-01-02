@@ -1,0 +1,5360 @@
+{
+  "metrics": [
+    {
+      "experiment": "BL01",
+      "category": "operational",
+      "metric": "nonempty",
+      "value": 0.8,
+      "n": 24,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL01",
+      "category": "B",
+      "metric": "known statutory target hit@5",
+      "value": 0.5,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL01",
+      "category": "B",
+      "metric": "known target precision lower bound@5",
+      "value": 0.1,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL01",
+      "category": "B",
+      "metric": "known statutory target hit@10",
+      "value": 0.5,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL01",
+      "category": "B",
+      "metric": "known target precision lower bound@10",
+      "value": 0.05,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL01",
+      "category": "B",
+      "metric": "known target MRR@10",
+      "value": 0.5,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "operational",
+      "metric": "nonempty",
+      "value": 0.8666666666666667,
+      "n": 26,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "B",
+      "metric": "known statutory target hit@5",
+      "value": 0,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "B",
+      "metric": "known target precision lower bound@5",
+      "value": 0.0,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "B",
+      "metric": "known statutory target hit@10",
+      "value": 0,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "B",
+      "metric": "known target precision lower bound@10",
+      "value": 0.0,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "B",
+      "metric": "known target MRR@10",
+      "value": 0,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "operational",
+      "metric": "nonempty",
+      "value": 0.9,
+      "n": 27,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "B",
+      "metric": "known statutory target hit@5",
+      "value": 0.5,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "B",
+      "metric": "known target precision lower bound@5",
+      "value": 0.1,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "B",
+      "metric": "known statutory target hit@10",
+      "value": 0.5,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "B",
+      "metric": "known target precision lower bound@10",
+      "value": 0.05,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "B",
+      "metric": "known target MRR@10",
+      "value": 0.5,
+      "n": 2,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "operational",
+      "metric": "English ID Jaccard@10 excluding empty unions",
+      "value": 0.4384254634254634,
+      "n": 27,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "operational",
+      "metric": "English ID Jaccard@10 excluding empty unions",
+      "value": 0.5006970395859285,
+      "n": 27,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "CASE_NUMBER precision",
+      "value": 0.7777777777777778,
+      "n": 7,
+      "denominator": 9
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "CASE_NUMBER recall",
+      "value": 0.875,
+      "n": 7,
+      "denominator": 8
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "CASE_NUMBER F1",
+      "value": 0.8235294117647058,
+      "n": 14,
+      "denominator": 17
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "COURT precision",
+      "value": 0.8571428571428571,
+      "n": 12,
+      "denominator": 14
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "COURT recall",
+      "value": 0.8571428571428571,
+      "n": 12,
+      "denominator": 14
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "COURT F1",
+      "value": 0.8571428571428571,
+      "n": 24,
+      "denominator": 28
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "DATE precision",
+      "value": 0.8648648648648649,
+      "n": 32,
+      "denominator": 37
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "DATE recall",
+      "value": 0.9142857142857143,
+      "n": 32,
+      "denominator": 35
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "DATE F1",
+      "value": 0.8888888888888888,
+      "n": 64,
+      "denominator": 72
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "GPE precision",
+      "value": 0.6956521739130435,
+      "n": 16,
+      "denominator": 23
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "GPE recall",
+      "value": 0.9411764705882353,
+      "n": 16,
+      "denominator": 17
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "GPE F1",
+      "value": 0.8,
+      "n": 32,
+      "denominator": 40
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "JUDGE precision",
+      "value": 1.0,
+      "n": 2,
+      "denominator": 2
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "JUDGE recall",
+      "value": 1.0,
+      "n": 2,
+      "denominator": 2
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "JUDGE F1",
+      "value": 1.0,
+      "n": 4,
+      "denominator": 4
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "ORG precision",
+      "value": 0.5909090909090909,
+      "n": 13,
+      "denominator": 22
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "ORG recall",
+      "value": 0.65,
+      "n": 13,
+      "denominator": 20
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "ORG F1",
+      "value": 0.6190476190476191,
+      "n": 26,
+      "denominator": 42
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "OTHER_PERSON precision",
+      "value": 0.72,
+      "n": 18,
+      "denominator": 25
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "OTHER_PERSON recall",
+      "value": 0.8181818181818182,
+      "n": 18,
+      "denominator": 22
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "OTHER_PERSON F1",
+      "value": 0.7659574468085106,
+      "n": 36,
+      "denominator": 47
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "PRECEDENT precision",
+      "value": 0.47368421052631576,
+      "n": 9,
+      "denominator": 19
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "PRECEDENT recall",
+      "value": 0.6923076923076923,
+      "n": 9,
+      "denominator": 13
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "PRECEDENT F1",
+      "value": 0.5625,
+      "n": 18,
+      "denominator": 32
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "PROVISION precision",
+      "value": 0.9655172413793104,
+      "n": 28,
+      "denominator": 29
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "PROVISION recall",
+      "value": 0.9655172413793104,
+      "n": 28,
+      "denominator": 29
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "PROVISION F1",
+      "value": 0.9655172413793104,
+      "n": 56,
+      "denominator": 58
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "RESPONDENT precision",
+      "value": 0.5,
+      "n": 1,
+      "denominator": 2
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "RESPONDENT recall",
+      "value": 0.5,
+      "n": 1,
+      "denominator": 2
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "RESPONDENT F1",
+      "value": 0.5,
+      "n": 2,
+      "denominator": 4
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "STATUTE precision",
+      "value": 0.7777777777777778,
+      "n": 14,
+      "denominator": 18
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "STATUTE recall",
+      "value": 0.7368421052631579,
+      "n": 14,
+      "denominator": 19
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "STATUTE F1",
+      "value": 0.7567567567567568,
+      "n": 28,
+      "denominator": 37
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "WITNESS precision",
+      "value": 0.75,
+      "n": 9,
+      "denominator": 12
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "WITNESS recall",
+      "value": 0.8181818181818182,
+      "n": 9,
+      "denominator": 11
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "WITNESS F1",
+      "value": 0.782608695652174,
+      "n": 18,
+      "denominator": 23
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "micro precision",
+      "value": 0.7594339622641509,
+      "n": 161,
+      "denominator": 212
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "micro recall",
+      "value": 0.8385416666666666,
+      "n": 161,
+      "denominator": 192
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "micro F1",
+      "value": 0.7970297029702971,
+      "n": 322,
+      "denominator": 404
+    },
+    {
+      "experiment": "BL04",
+      "category": "A",
+      "metric": "macro F1",
+      "value": 0.7768290764534019,
+      "n": 12,
+      "denominator": 12
+    },
+    {
+      "experiment": "BL06",
+      "category": "A",
+      "metric": "ROUGE-1 F1",
+      "value": 0.04742176218449447,
+      "n": 10,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL06",
+      "category": "A",
+      "metric": "ROUGE-2 F1",
+      "value": 0.01201324941502941,
+      "n": 10,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL06",
+      "category": "A",
+      "metric": "ROUGE-L F1",
+      "value": 0.037336805733140035,
+      "n": 10,
+      "denominator": 10
+    },
+    {
+      "experiment": "LMT",
+      "category": "A",
+      "metric": "hi character similarity",
+      "value": 0.7939605504608672,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "LMT",
+      "category": "A",
+      "metric": "ta character similarity",
+      "value": 0.7939981223840733,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL05",
+      "category": "operational",
+      "metric": "any citation",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL05",
+      "category": "operational",
+      "metric": "supporting primary authority",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL07",
+      "category": "operational",
+      "metric": "en delivered",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL07",
+      "category": "operational",
+      "metric": "en locale flag aligned",
+      "value": null,
+      "n": 0,
+      "denominator": 0
+    },
+    {
+      "experiment": "BL07",
+      "category": "operational",
+      "metric": "ta delivered",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL07",
+      "category": "operational",
+      "metric": "ta locale flag aligned",
+      "value": null,
+      "n": 0,
+      "denominator": 0
+    },
+    {
+      "experiment": "BL07",
+      "category": "operational",
+      "metric": "hi delivered",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL07",
+      "category": "operational",
+      "metric": "hi locale flag aligned",
+      "value": null,
+      "n": 0,
+      "denominator": 0
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "local returned",
+      "value": 1.0,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "local nonempty local results",
+      "value": 0.8,
+      "n": 24,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "local warnings",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "disabled returned",
+      "value": 1.0,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "disabled nonempty local results",
+      "value": 0.8,
+      "n": 24,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "disabled warnings",
+      "value": 1.0,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "unavailable returned",
+      "value": 1.0,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "unavailable nonempty local results",
+      "value": 0.8,
+      "n": 24,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "unavailable warnings",
+      "value": 1.0,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "simulated outage returned with warning",
+      "value": 1.0,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL01 mean seconds",
+      "value": 6.674996856638852,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL01 median seconds",
+      "value": 5.851154199801385,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL01 min seconds",
+      "value": 4.229588099988177,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL01 max seconds",
+      "value": 18.10553569998592,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL01 p95 seconds",
+      "value": 9.532063500024378,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL01 first seconds",
+      "value": 18.10553569998592,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL01 subsequent mean seconds",
+      "value": 6.280840344799297,
+      "n": 29,
+      "denominator": 29
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL01 error rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL01 explicit timeout rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL02 mean seconds",
+      "value": 7.616323199953573,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL02 median seconds",
+      "value": 7.202997749904171,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL02 min seconds",
+      "value": 5.5415360000915825,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL02 max seconds",
+      "value": 13.505611900007352,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL02 p95 seconds",
+      "value": 11.106565699912608,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL02 first seconds",
+      "value": 9.477968200109899,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL02 subsequent mean seconds",
+      "value": 7.552128544775769,
+      "n": 29,
+      "denominator": 29
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL02 error rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL02 explicit timeout rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL03 mean seconds",
+      "value": 7.414362419994237,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL03 median seconds",
+      "value": 7.283410199917853,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL03 min seconds",
+      "value": 5.113874899921939,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL03 max seconds",
+      "value": 11.90637920005247,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL03 p95 seconds",
+      "value": 9.421086300164461,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL03 first seconds",
+      "value": 7.5458735001739115,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL03 subsequent mean seconds",
+      "value": 7.409827555160455,
+      "n": 29,
+      "denominator": 29
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL03 error rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL03 explicit timeout rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL04 mean seconds",
+      "value": 6.713507000124082,
+      "n": 1,
+      "denominator": 1
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL04 median seconds",
+      "value": 6.713507000124082,
+      "n": 1,
+      "denominator": 1
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL04 min seconds",
+      "value": 6.713507000124082,
+      "n": 1,
+      "denominator": 1
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL04 max seconds",
+      "value": 6.713507000124082,
+      "n": 1,
+      "denominator": 1
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL04 p95 seconds",
+      "value": 6.713507000124082,
+      "n": 1,
+      "denominator": 1
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL04 first seconds",
+      "value": 6.713507000124082,
+      "n": 1,
+      "denominator": 1
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL04 error rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 1
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL04 explicit timeout rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 1
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL05 mean seconds",
+      "value": 6.308533686663335,
+      "n": 15,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL05 median seconds",
+      "value": 4.814534999895841,
+      "n": 15,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL05 min seconds",
+      "value": 3.6201287999283522,
+      "n": 15,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL05 max seconds",
+      "value": 13.363167000003159,
+      "n": 15,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL05 p95 seconds",
+      "value": 13.363167000003159,
+      "n": 15,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL05 first seconds",
+      "value": 3.7988968999125063,
+      "n": 15,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL05 subsequent mean seconds",
+      "value": 6.4877934571455365,
+      "n": 14,
+      "denominator": 14
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL05 error rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL05 explicit timeout rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL06 mean seconds",
+      "value": 0.00019005003850907086,
+      "n": 10,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL06 median seconds",
+      "value": 0.00013515003956854343,
+      "n": 10,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL06 min seconds",
+      "value": 5.150004290044308e-05,
+      "n": 10,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL06 max seconds",
+      "value": 0.0005503001157194376,
+      "n": 10,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL06 p95 seconds",
+      "value": 0.0005503001157194376,
+      "n": 10,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL06 first seconds",
+      "value": 0.0003525000065565109,
+      "n": 10,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL06 subsequent mean seconds",
+      "value": 0.0001720000420593553,
+      "n": 9,
+      "denominator": 9
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL06 error rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL06 explicit timeout rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL07 mean seconds",
+      "value": 0.00235063002910465,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL07 median seconds",
+      "value": 0.000561299966648221,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL07 min seconds",
+      "value": 0.000349199865013361,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL07 max seconds",
+      "value": 0.05549339996650815,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL07 p95 seconds",
+      "value": 0.0007283000741153955,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL07 first seconds",
+      "value": 0.05549339996650815,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL07 subsequent mean seconds",
+      "value": 0.0005181207209183224,
+      "n": 29,
+      "denominator": 29
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL07 error rate",
+      "value": 1.0,
+      "n": 30,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL07 explicit timeout rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL09 mean seconds",
+      "value": 5.739465908869169,
+      "n": 90,
+      "denominator": 90
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL09 median seconds",
+      "value": 5.543462099973112,
+      "n": 90,
+      "denominator": 90
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL09 min seconds",
+      "value": 3.902130200061947,
+      "n": 90,
+      "denominator": 90
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL09 max seconds",
+      "value": 10.999577400041744,
+      "n": 90,
+      "denominator": 90
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL09 p95 seconds",
+      "value": 7.876622299896553,
+      "n": 90,
+      "denominator": 90
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL09 first seconds",
+      "value": 5.873354700161144,
+      "n": 90,
+      "denominator": 90
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL09 subsequent mean seconds",
+      "value": 5.737961540427687,
+      "n": 89,
+      "denominator": 89
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL09 error rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 90
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "BL09 explicit timeout rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 90
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "LMT mean seconds",
+      "value": 9.969706126655607,
+      "n": 60,
+      "denominator": 60
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "LMT median seconds",
+      "value": 4.995648900046945,
+      "n": 60,
+      "denominator": 60
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "LMT min seconds",
+      "value": 0.9567334000021219,
+      "n": 60,
+      "denominator": 60
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "LMT max seconds",
+      "value": 65.94632730004378,
+      "n": 60,
+      "denominator": 60
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "LMT p95 seconds",
+      "value": 33.42759560002014,
+      "n": 60,
+      "denominator": 60
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "LMT first seconds",
+      "value": 45.10235339985229,
+      "n": 60,
+      "denominator": 60
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "LMT subsequent mean seconds",
+      "value": 9.374237528804816,
+      "n": 59,
+      "denominator": 59
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "LMT error rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 60
+    },
+    {
+      "experiment": "BL08",
+      "category": "operational",
+      "metric": "LMT explicit timeout rate",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 60
+    },
+    {
+      "experiment": "BL01",
+      "category": "C",
+      "metric": "recall@10",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL01",
+      "category": "C",
+      "metric": "nDCG@10",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL01",
+      "category": "C",
+      "metric": "judgment accuracy",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "C",
+      "metric": "recall@10",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "C",
+      "metric": "nDCG@10",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL02",
+      "category": "C",
+      "metric": "judgment accuracy",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "C",
+      "metric": "recall@10",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "C",
+      "metric": "nDCG@10",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL03",
+      "category": "C",
+      "metric": "judgment accuracy",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL05",
+      "category": "C",
+      "metric": "citation identity",
+      "value": null,
+      "n": 0,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL05",
+      "category": "C",
+      "metric": "existence",
+      "value": null,
+      "n": 0,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL05",
+      "category": "C",
+      "metric": "statute correctness",
+      "value": null,
+      "n": 0,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL05",
+      "category": "C",
+      "metric": "support",
+      "value": null,
+      "n": 0,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL05",
+      "category": "C",
+      "metric": "fabrication rate",
+      "value": null,
+      "n": 0,
+      "denominator": 15
+    },
+    {
+      "experiment": "BL06",
+      "category": "C",
+      "metric": "BERTScore",
+      "value": null,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL06",
+      "category": "C",
+      "metric": "factual correctness",
+      "value": null,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL06",
+      "category": "C",
+      "metric": "issue preservation",
+      "value": null,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL06",
+      "category": "C",
+      "metric": "statutory correctness",
+      "value": null,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL06",
+      "category": "C",
+      "metric": "outcome correctness",
+      "value": null,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL06",
+      "category": "C",
+      "metric": "unsupported statements",
+      "value": null,
+      "n": 0,
+      "denominator": 10
+    },
+    {
+      "experiment": "BL07",
+      "category": "C",
+      "metric": "legal correctness",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL07",
+      "category": "C",
+      "metric": "relevance",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL07",
+      "category": "C",
+      "metric": "completeness",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL07",
+      "category": "C",
+      "metric": "grounding",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL07",
+      "category": "C",
+      "metric": "citation correctness",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL07",
+      "category": "C",
+      "metric": "unsupported statements",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL07",
+      "category": "C",
+      "metric": "clarification",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL07",
+      "category": "C",
+      "metric": "abstention",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "BL07",
+      "category": "C",
+      "metric": "consistency",
+      "value": null,
+      "n": 0,
+      "denominator": 30
+    },
+    {
+      "experiment": "LMT",
+      "category": "C",
+      "metric": "legal meaning",
+      "value": null,
+      "n": 0,
+      "denominator": 60
+    },
+    {
+      "experiment": "LMT",
+      "category": "C",
+      "metric": "terminology",
+      "value": null,
+      "n": 0,
+      "denominator": 60
+    },
+    {
+      "experiment": "BL06",
+      "category": "A",
+      "metric": "section numbers lexical recall only",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 9
+    },
+    {
+      "experiment": "BL06",
+      "category": "A",
+      "metric": "outcome words lexical recall only",
+      "value": 0.0,
+      "n": 0,
+      "denominator": 13
+    },
+    {
+      "experiment": "BL09",
+      "category": "operational",
+      "metric": "external sent across all runs",
+      "value": 0,
+      "n": 296,
+      "denominator": 296
+    }
+  ],
+  "coverage": [
+    {
+      "experiment": "BL01",
+      "planned": 30,
+      "executed": 30,
+      "success": 30,
+      "failed": 0,
+      "A": 0,
+      "B": 2,
+      "C": 28,
+      "exclusion": "Incomplete relevance pool outside selected provisions"
+    },
+    {
+      "experiment": "BL02",
+      "planned": 30,
+      "executed": 30,
+      "success": 30,
+      "failed": 0,
+      "A": 0,
+      "B": 2,
+      "C": 28,
+      "exclusion": "Incomplete relevance pool outside selected provisions"
+    },
+    {
+      "experiment": "BL03",
+      "planned": 30,
+      "executed": 30,
+      "success": 30,
+      "failed": 0,
+      "A": 0,
+      "B": 2,
+      "C": 28,
+      "exclusion": "Incomplete relevance pool outside selected provisions"
+    },
+    {
+      "experiment": "BL04",
+      "planned": 100,
+      "executed": 100,
+      "success": 100,
+      "failed": 0,
+      "A": 100,
+      "B": 0,
+      "C": 0,
+      "exclusion": "Historical sample"
+    },
+    {
+      "experiment": "BL06",
+      "planned": 10,
+      "executed": 10,
+      "success": 10,
+      "failed": 0,
+      "A": 10,
+      "B": 0,
+      "C": 0,
+      "exclusion": "Overlap only. Semantic and factual review outstanding."
+    },
+    {
+      "experiment": "LMT",
+      "planned": 60,
+      "executed": 60,
+      "success": 60,
+      "failed": 0,
+      "A": 60,
+      "B": 0,
+      "C": 0,
+      "exclusion": "Overlap only. Semantic and factual review outstanding."
+    },
+    {
+      "experiment": "BL05",
+      "planned": 15,
+      "executed": 15,
+      "success": 15,
+      "failed": 0,
+      "A": 0,
+      "B": 0,
+      "C": 15,
+      "exclusion": "No returned citations"
+    },
+    {
+      "experiment": "BL07",
+      "planned": 30,
+      "executed": 30,
+      "success": 0,
+      "failed": 30,
+      "A": 0,
+      "B": 0,
+      "C": 30,
+      "exclusion": "Chat provider unavailable"
+    },
+    {
+      "experiment": "BL09",
+      "planned": 90,
+      "executed": 90,
+      "success": 90,
+      "failed": 0,
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "exclusion": "Operational only"
+    },
+    {
+      "experiment": "BL08",
+      "planned": 296,
+      "executed": 296,
+      "success": 296,
+      "failed": 0,
+      "A": 0,
+      "B": 0,
+      "C": 0,
+      "exclusion": "One NER batch. Includes supplementary translations and control runs."
+    }
+  ],
+  "labels": {
+    "OTHER_PERSON": [
+      18,
+      7,
+      4
+    ],
+    "PROVISION": [
+      28,
+      1,
+      1
+    ],
+    "STATUTE": [
+      14,
+      4,
+      5
+    ],
+    "PRECEDENT": [
+      9,
+      10,
+      4
+    ],
+    "ORG": [
+      13,
+      9,
+      7
+    ],
+    "WITNESS": [
+      9,
+      3,
+      2
+    ],
+    "COURT": [
+      12,
+      2,
+      2
+    ],
+    "DATE": [
+      32,
+      5,
+      3
+    ],
+    "RESPONDENT": [
+      1,
+      1,
+      1
+    ],
+    "JUDGE": [
+      2,
+      0,
+      0
+    ],
+    "CASE_NUMBER": [
+      7,
+      2,
+      1
+    ],
+    "GPE": [
+      16,
+      7,
+      1
+    ]
+  },
+  "details": {
+    "R01-en": {
+      "category": "C",
+      "evidence": [
+        "S01",
+        "J01"
+      ],
+      "returned": 0
+    },
+    "R02-en": {
+      "category": "C",
+      "evidence": [
+        "S02",
+        "J02"
+      ],
+      "returned": 1
+    },
+    "R03-en": {
+      "category": "C",
+      "evidence": [
+        "S03",
+        "J03"
+      ],
+      "returned": 10
+    },
+    "R04-en": {
+      "category": "C",
+      "evidence": [
+        "S04",
+        "J04"
+      ],
+      "returned": 4
+    },
+    "R05-en": {
+      "category": "C",
+      "evidence": [
+        "S05",
+        "J05"
+      ],
+      "returned": 1
+    },
+    "R06-en": {
+      "category": "C",
+      "evidence": [
+        "S06",
+        "J06"
+      ],
+      "returned": 10
+    },
+    "R07-en": {
+      "category": "C",
+      "evidence": [
+        "S07",
+        "J07"
+      ],
+      "returned": 2
+    },
+    "R08-en": {
+      "category": "C",
+      "evidence": [
+        "S08",
+        "J08"
+      ],
+      "returned": 1
+    },
+    "R09-en": {
+      "category": "C",
+      "evidence": [
+        "S09",
+        "J09"
+      ],
+      "returned": 8
+    },
+    "R10-en": {
+      "category": "B",
+      "evidence": [
+        "S10",
+        "J10"
+      ],
+      "returned": 0,
+      "targets": [
+        151
+      ],
+      "rank": null,
+      "rr": 0
+    },
+    "R11-en": {
+      "category": "C",
+      "evidence": [
+        "S11",
+        "limits",
+        "J11"
+      ],
+      "returned": 5
+    },
+    "R12-en": {
+      "category": "B",
+      "evidence": [
+        "S12",
+        "J12"
+      ],
+      "returned": 3,
+      "targets": [
+        154
+      ],
+      "rank": 1,
+      "rr": 1.0
+    },
+    "R13-en": {
+      "category": "C",
+      "evidence": [
+        "S13",
+        "J13"
+      ],
+      "returned": 1
+    },
+    "R14-en": {
+      "category": "C",
+      "evidence": [
+        "S14",
+        "J14"
+      ],
+      "returned": 2
+    },
+    "R15-en": {
+      "category": "C",
+      "evidence": [
+        "S15",
+        "J15"
+      ],
+      "returned": 7
+    },
+    "R16-en": {
+      "category": "C",
+      "evidence": [
+        "S16",
+        "J16"
+      ],
+      "returned": 3
+    },
+    "R17-en": {
+      "category": "C",
+      "evidence": [
+        "S17",
+        "J17"
+      ],
+      "returned": 3
+    },
+    "R18-en": {
+      "category": "C",
+      "evidence": [
+        "S18",
+        "J18"
+      ],
+      "returned": 0
+    },
+    "R19-en": {
+      "category": "C",
+      "evidence": [
+        "S19",
+        "J19"
+      ],
+      "returned": 1
+    },
+    "R20-en": {
+      "category": "C",
+      "evidence": [
+        "S20",
+        "J20"
+      ],
+      "returned": 0
+    },
+    "R21-en": {
+      "category": "C",
+      "evidence": [
+        "S21",
+        "interim",
+        "J21"
+      ],
+      "returned": 8
+    },
+    "R22-en": {
+      "category": "C",
+      "evidence": [
+        "S22",
+        "J22"
+      ],
+      "returned": 0
+    },
+    "R23-en": {
+      "category": "C",
+      "evidence": [
+        "S23",
+        "S22",
+        "J23"
+      ],
+      "returned": 10
+    },
+    "R24-en": {
+      "category": "C",
+      "evidence": [
+        "S24",
+        "J24"
+      ],
+      "returned": 3
+    },
+    "R25-en": {
+      "category": "C",
+      "evidence": [
+        "S25",
+        "J25"
+      ],
+      "returned": 10
+    },
+    "R26-en": {
+      "category": "C",
+      "evidence": [
+        "S26",
+        "J26"
+      ],
+      "returned": 10
+    },
+    "R27-en": {
+      "category": "C",
+      "evidence": [
+        "S27",
+        "J27"
+      ],
+      "returned": 10
+    },
+    "R28-en": {
+      "category": "C",
+      "evidence": [
+        "S28",
+        "J28"
+      ],
+      "returned": 0
+    },
+    "R29-en": {
+      "category": "C",
+      "evidence": [
+        "S29",
+        "interim",
+        "S28",
+        "J29"
+      ],
+      "returned": 1
+    },
+    "R30-en": {
+      "category": "C",
+      "evidence": [
+        "S30",
+        "J30"
+      ],
+      "returned": 1
+    },
+    "R01-ta": {
+      "category": "C",
+      "evidence": [
+        "S01",
+        "J01"
+      ],
+      "returned": 1,
+      "english_jaccard": 0.0
+    },
+    "R02-ta": {
+      "category": "C",
+      "evidence": [
+        "S02",
+        "J02"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.1
+    },
+    "R03-ta": {
+      "category": "C",
+      "evidence": [
+        "S03",
+        "J03"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.42857142857142855
+    },
+    "R04-ta": {
+      "category": "C",
+      "evidence": [
+        "S04",
+        "J04"
+      ],
+      "returned": 8,
+      "english_jaccard": 0.5
+    },
+    "R05-ta": {
+      "category": "C",
+      "evidence": [
+        "S05",
+        "J05"
+      ],
+      "returned": 5,
+      "english_jaccard": 0.2
+    },
+    "R06-ta": {
+      "category": "C",
+      "evidence": [
+        "S06",
+        "J06"
+      ],
+      "returned": 10,
+      "english_jaccard": 1.0
+    },
+    "R07-ta": {
+      "category": "C",
+      "evidence": [
+        "S07",
+        "J07"
+      ],
+      "returned": 3,
+      "english_jaccard": 0.6666666666666666
+    },
+    "R08-ta": {
+      "category": "C",
+      "evidence": [
+        "S08",
+        "J08"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.1
+    },
+    "R09-ta": {
+      "category": "C",
+      "evidence": [
+        "S09",
+        "J09"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.125
+    },
+    "R10-ta": {
+      "category": "B",
+      "evidence": [
+        "S10",
+        "J10"
+      ],
+      "returned": 0,
+      "targets": [
+        151
+      ],
+      "rank": null,
+      "rr": 0,
+      "english_jaccard": null
+    },
+    "R11-ta": {
+      "category": "C",
+      "evidence": [
+        "S11",
+        "limits",
+        "J11"
+      ],
+      "returned": 5,
+      "english_jaccard": 0.6666666666666666
+    },
+    "R12-ta": {
+      "category": "B",
+      "evidence": [
+        "S12",
+        "J12"
+      ],
+      "returned": 1,
+      "targets": [
+        154
+      ],
+      "rank": null,
+      "rr": 0,
+      "english_jaccard": 0.3333333333333333
+    },
+    "R13-ta": {
+      "category": "C",
+      "evidence": [
+        "S13",
+        "J13"
+      ],
+      "returned": 1,
+      "english_jaccard": 1.0
+    },
+    "R14-ta": {
+      "category": "C",
+      "evidence": [
+        "S14",
+        "J14"
+      ],
+      "returned": 2,
+      "english_jaccard": 1.0
+    },
+    "R15-ta": {
+      "category": "C",
+      "evidence": [
+        "S15",
+        "J15"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.5454545454545454
+    },
+    "R16-ta": {
+      "category": "C",
+      "evidence": [
+        "S16",
+        "J16"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.3
+    },
+    "R17-ta": {
+      "category": "C",
+      "evidence": [
+        "S17",
+        "J17"
+      ],
+      "returned": 3,
+      "english_jaccard": 0.5
+    },
+    "R18-ta": {
+      "category": "C",
+      "evidence": [
+        "S18",
+        "J18"
+      ],
+      "returned": 0,
+      "english_jaccard": null
+    },
+    "R19-ta": {
+      "category": "C",
+      "evidence": [
+        "S19",
+        "J19"
+      ],
+      "returned": 0,
+      "english_jaccard": 0.0
+    },
+    "R20-ta": {
+      "category": "C",
+      "evidence": [
+        "S20",
+        "J20"
+      ],
+      "returned": 0,
+      "english_jaccard": null
+    },
+    "R21-ta": {
+      "category": "C",
+      "evidence": [
+        "S21",
+        "interim",
+        "J21"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.38461538461538464
+    },
+    "R22-ta": {
+      "category": "C",
+      "evidence": [
+        "S22",
+        "J22"
+      ],
+      "returned": 2,
+      "english_jaccard": 0.0
+    },
+    "R23-ta": {
+      "category": "C",
+      "evidence": [
+        "S23",
+        "S22",
+        "J23"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.5384615384615384
+    },
+    "R24-ta": {
+      "category": "C",
+      "evidence": [
+        "S24",
+        "J24"
+      ],
+      "returned": 3,
+      "english_jaccard": 1.0
+    },
+    "R25-ta": {
+      "category": "C",
+      "evidence": [
+        "S25",
+        "J25"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.3333333333333333
+    },
+    "R26-ta": {
+      "category": "C",
+      "evidence": [
+        "S26",
+        "J26"
+      ],
+      "returned": 4,
+      "english_jaccard": 0.07692307692307693
+    },
+    "R27-ta": {
+      "category": "C",
+      "evidence": [
+        "S27",
+        "J27"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.5384615384615384
+    },
+    "R28-ta": {
+      "category": "C",
+      "evidence": [
+        "S28",
+        "J28"
+      ],
+      "returned": 2,
+      "english_jaccard": 0.0
+    },
+    "R29-ta": {
+      "category": "C",
+      "evidence": [
+        "S29",
+        "interim",
+        "S28",
+        "J29"
+      ],
+      "returned": 1,
+      "english_jaccard": 1.0
+    },
+    "R30-ta": {
+      "category": "C",
+      "evidence": [
+        "S30",
+        "J30"
+      ],
+      "returned": 2,
+      "english_jaccard": 0.5
+    },
+    "R01-hi": {
+      "category": "C",
+      "evidence": [
+        "S01",
+        "J01"
+      ],
+      "returned": 6,
+      "english_jaccard": 0.0
+    },
+    "R02-hi": {
+      "category": "C",
+      "evidence": [
+        "S02",
+        "J02"
+      ],
+      "returned": 9,
+      "english_jaccard": 0.1111111111111111
+    },
+    "R03-hi": {
+      "category": "C",
+      "evidence": [
+        "S03",
+        "J03"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.42857142857142855
+    },
+    "R04-hi": {
+      "category": "C",
+      "evidence": [
+        "S04",
+        "J04"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.2727272727272727
+    },
+    "R05-hi": {
+      "category": "C",
+      "evidence": [
+        "S05",
+        "J05"
+      ],
+      "returned": 5,
+      "english_jaccard": 0.2
+    },
+    "R06-hi": {
+      "category": "C",
+      "evidence": [
+        "S06",
+        "J06"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.42857142857142855
+    },
+    "R07-hi": {
+      "category": "C",
+      "evidence": [
+        "S07",
+        "J07"
+      ],
+      "returned": 3,
+      "english_jaccard": 0.6666666666666666
+    },
+    "R08-hi": {
+      "category": "C",
+      "evidence": [
+        "S08",
+        "J08"
+      ],
+      "returned": 7,
+      "english_jaccard": 0.14285714285714285
+    },
+    "R09-hi": {
+      "category": "C",
+      "evidence": [
+        "S09",
+        "J09"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.38461538461538464
+    },
+    "R10-hi": {
+      "category": "B",
+      "evidence": [
+        "S10",
+        "J10"
+      ],
+      "returned": 0,
+      "targets": [
+        151
+      ],
+      "rank": null,
+      "rr": 0,
+      "english_jaccard": null
+    },
+    "R11-hi": {
+      "category": "C",
+      "evidence": [
+        "S11",
+        "limits",
+        "J11"
+      ],
+      "returned": 6,
+      "english_jaccard": 0.8333333333333334
+    },
+    "R12-hi": {
+      "category": "B",
+      "evidence": [
+        "S12",
+        "J12"
+      ],
+      "returned": 2,
+      "targets": [
+        154
+      ],
+      "rank": 1,
+      "rr": 1.0,
+      "english_jaccard": 0.6666666666666666
+    },
+    "R13-hi": {
+      "category": "C",
+      "evidence": [
+        "S13",
+        "J13"
+      ],
+      "returned": 2,
+      "english_jaccard": 0.5
+    },
+    "R14-hi": {
+      "category": "C",
+      "evidence": [
+        "S14",
+        "J14"
+      ],
+      "returned": 2,
+      "english_jaccard": 1.0
+    },
+    "R15-hi": {
+      "category": "C",
+      "evidence": [
+        "S15",
+        "J15"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.5454545454545454
+    },
+    "R16-hi": {
+      "category": "C",
+      "evidence": [
+        "S16",
+        "J16"
+      ],
+      "returned": 3,
+      "english_jaccard": 1.0
+    },
+    "R17-hi": {
+      "category": "C",
+      "evidence": [
+        "S17",
+        "J17"
+      ],
+      "returned": 4,
+      "english_jaccard": 0.75
+    },
+    "R18-hi": {
+      "category": "C",
+      "evidence": [
+        "S18",
+        "J18"
+      ],
+      "returned": 0,
+      "english_jaccard": null
+    },
+    "R19-hi": {
+      "category": "C",
+      "evidence": [
+        "S19",
+        "J19"
+      ],
+      "returned": 2,
+      "english_jaccard": 0.5
+    },
+    "R20-hi": {
+      "category": "C",
+      "evidence": [
+        "S20",
+        "J20"
+      ],
+      "returned": 0,
+      "english_jaccard": null
+    },
+    "R21-hi": {
+      "category": "C",
+      "evidence": [
+        "S21",
+        "interim",
+        "J21"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.6363636363636364
+    },
+    "R22-hi": {
+      "category": "C",
+      "evidence": [
+        "S22",
+        "J22"
+      ],
+      "returned": 4,
+      "english_jaccard": 0.0
+    },
+    "R23-hi": {
+      "category": "C",
+      "evidence": [
+        "S23",
+        "S22",
+        "J23"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.5384615384615384
+    },
+    "R24-hi": {
+      "category": "C",
+      "evidence": [
+        "S24",
+        "J24"
+      ],
+      "returned": 3,
+      "english_jaccard": 1.0
+    },
+    "R25-hi": {
+      "category": "C",
+      "evidence": [
+        "S25",
+        "J25"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.42857142857142855
+    },
+    "R26-hi": {
+      "category": "C",
+      "evidence": [
+        "S26",
+        "J26"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.3333333333333333
+    },
+    "R27-hi": {
+      "category": "C",
+      "evidence": [
+        "S27",
+        "J27"
+      ],
+      "returned": 10,
+      "english_jaccard": 0.8181818181818182
+    },
+    "R28-hi": {
+      "category": "C",
+      "evidence": [
+        "S28",
+        "J28"
+      ],
+      "returned": 2,
+      "english_jaccard": 0.0
+    },
+    "R29-hi": {
+      "category": "C",
+      "evidence": [
+        "S29",
+        "interim",
+        "S28",
+        "J29"
+      ],
+      "returned": 1,
+      "english_jaccard": 1.0
+    },
+    "R30-hi": {
+      "category": "C",
+      "evidence": [
+        "S30",
+        "J30"
+      ],
+      "returned": 3,
+      "english_jaccard": 0.3333333333333333
+    },
+    "C01": {
+      "category": "C",
+      "evidence": [
+        "S01"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C02": {
+      "category": "C",
+      "evidence": [
+        "S02",
+        "J02"
+      ],
+      "provisional_label": "Supported",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C03": {
+      "category": "C",
+      "evidence": [
+        "S04"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C04": {
+      "category": "C",
+      "evidence": [
+        "S05"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C05": {
+      "category": "C",
+      "evidence": [
+        "S07",
+        "J07"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C06": {
+      "category": "C",
+      "evidence": [
+        "S08"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C07": {
+      "category": "C",
+      "evidence": [
+        "S10"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C08": {
+      "category": "C",
+      "evidence": [
+        "S14"
+      ],
+      "provisional_label": "Supported",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C09": {
+      "category": "C",
+      "evidence": [
+        "S16"
+      ],
+      "provisional_label": "Supported",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C10": {
+      "category": "C",
+      "evidence": [
+        "S18"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C11": {
+      "category": "C",
+      "evidence": [
+        "S19"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C12": {
+      "category": "C",
+      "evidence": [
+        "S20"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C13": {
+      "category": "C",
+      "evidence": [
+        "S22",
+        "J22"
+      ],
+      "provisional_label": "Supported",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C14": {
+      "category": "C",
+      "evidence": [
+        "S27",
+        "J27"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "C15": {
+      "category": "C",
+      "evidence": [
+        "S28",
+        "J28"
+      ],
+      "provisional_label": "Contradicted",
+      "status": "insufficient",
+      "citations": 0
+    },
+    "A01-en": {
+      "category": "C",
+      "evidence": [
+        "S02",
+        "J02"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A01-ta": {
+      "category": "C",
+      "evidence": [
+        "S02",
+        "J02"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A01-hi": {
+      "category": "C",
+      "evidence": [
+        "S02",
+        "J02"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A02-en": {
+      "category": "C",
+      "evidence": [
+        "S04",
+        "S06"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A02-ta": {
+      "category": "C",
+      "evidence": [
+        "S04",
+        "S06"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A02-hi": {
+      "category": "C",
+      "evidence": [
+        "S04",
+        "S06"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A03-en": {
+      "category": "C",
+      "evidence": [
+        "invoke",
+        "S07",
+        "S08",
+        "S24"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A03-ta": {
+      "category": "C",
+      "evidence": [
+        "invoke",
+        "S07",
+        "S08",
+        "S24"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A03-hi": {
+      "category": "C",
+      "evidence": [
+        "invoke",
+        "S07",
+        "S08",
+        "S24"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A04-en": {
+      "category": "C",
+      "evidence": [
+        "S10",
+        "S11",
+        "limits",
+        "S12"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A04-ta": {
+      "category": "C",
+      "evidence": [
+        "S10",
+        "S11",
+        "limits",
+        "S12"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A04-hi": {
+      "category": "C",
+      "evidence": [
+        "S10",
+        "S11",
+        "limits",
+        "S12"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A05-en": {
+      "category": "C",
+      "evidence": [
+        "minutes",
+        "S13"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A05-ta": {
+      "category": "C",
+      "evidence": [
+        "minutes",
+        "S13"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A05-hi": {
+      "category": "C",
+      "evidence": [
+        "minutes",
+        "S13"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A06-en": {
+      "category": "C",
+      "evidence": [
+        "goods",
+        "S17"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A06-ta": {
+      "category": "C",
+      "evidence": [
+        "goods",
+        "S17"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A06-hi": {
+      "category": "C",
+      "evidence": [
+        "goods",
+        "S17"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A07-en": {
+      "category": "C",
+      "evidence": [
+        "photo",
+        "S20",
+        "S23"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A07-ta": {
+      "category": "C",
+      "evidence": [
+        "photo",
+        "S20",
+        "S23"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A07-hi": {
+      "category": "C",
+      "evidence": [
+        "photo",
+        "S20",
+        "S23"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A08-en": {
+      "category": "C",
+      "evidence": [
+        "S22",
+        "S23",
+        "S24"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A08-ta": {
+      "category": "C",
+      "evidence": [
+        "S22",
+        "S23",
+        "S24"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A08-hi": {
+      "category": "C",
+      "evidence": [
+        "S22",
+        "S23",
+        "S24"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A09-en": {
+      "category": "C",
+      "evidence": [
+        "report"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A09-ta": {
+      "category": "C",
+      "evidence": [
+        "report"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A09-hi": {
+      "category": "C",
+      "evidence": [
+        "report"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A10-en": {
+      "category": "C",
+      "evidence": [
+        "commission",
+        "S02"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A10-ta": {
+      "category": "C",
+      "evidence": [
+        "commission",
+        "S02"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "A10-hi": {
+      "category": "C",
+      "evidence": [
+        "commission",
+        "S02"
+      ],
+      "status": null,
+      "language_returned": null
+    },
+    "R01-en-local": {
+      "category": "operational",
+      "status": "insufficient",
+      "mode": "local"
+    },
+    "R02-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R03-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R04-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R05-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R06-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R07-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R08-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R09-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R10-en-local": {
+      "category": "operational",
+      "status": "insufficient",
+      "mode": "local"
+    },
+    "R11-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R12-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R13-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R14-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R15-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R16-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R17-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R18-en-local": {
+      "category": "operational",
+      "status": "insufficient",
+      "mode": "local"
+    },
+    "R19-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R20-en-local": {
+      "category": "operational",
+      "status": "insufficient",
+      "mode": "local"
+    },
+    "R21-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R22-en-local": {
+      "category": "operational",
+      "status": "insufficient",
+      "mode": "local"
+    },
+    "R23-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R24-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R25-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R26-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R27-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R28-en-local": {
+      "category": "operational",
+      "status": "insufficient",
+      "mode": "local"
+    },
+    "R29-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R30-en-local": {
+      "category": "operational",
+      "status": "found",
+      "mode": "local"
+    },
+    "R01-en-disabled": {
+      "category": "operational",
+      "status": "liveDisabled",
+      "mode": "disabled"
+    },
+    "R02-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R03-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R04-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R05-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R06-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R07-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R08-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R09-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R10-en-disabled": {
+      "category": "operational",
+      "status": "liveDisabled",
+      "mode": "disabled"
+    },
+    "R11-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R12-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R13-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R14-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R15-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R16-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R17-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R18-en-disabled": {
+      "category": "operational",
+      "status": "liveDisabled",
+      "mode": "disabled"
+    },
+    "R19-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R20-en-disabled": {
+      "category": "operational",
+      "status": "liveDisabled",
+      "mode": "disabled"
+    },
+    "R21-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R22-en-disabled": {
+      "category": "operational",
+      "status": "liveDisabled",
+      "mode": "disabled"
+    },
+    "R23-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R24-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R25-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R26-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R27-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R28-en-disabled": {
+      "category": "operational",
+      "status": "liveDisabled",
+      "mode": "disabled"
+    },
+    "R29-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R30-en-disabled": {
+      "category": "operational",
+      "status": "found",
+      "mode": "disabled"
+    },
+    "R01-en-unavailable": {
+      "category": "operational",
+      "status": "sourceUnavailable",
+      "mode": "unavailable"
+    },
+    "R02-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R03-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R04-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R05-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R06-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R07-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R08-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R09-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R10-en-unavailable": {
+      "category": "operational",
+      "status": "sourceUnavailable",
+      "mode": "unavailable"
+    },
+    "R11-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R12-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R13-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R14-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R15-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R16-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R17-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R18-en-unavailable": {
+      "category": "operational",
+      "status": "sourceUnavailable",
+      "mode": "unavailable"
+    },
+    "R19-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R20-en-unavailable": {
+      "category": "operational",
+      "status": "sourceUnavailable",
+      "mode": "unavailable"
+    },
+    "R21-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R22-en-unavailable": {
+      "category": "operational",
+      "status": "sourceUnavailable",
+      "mode": "unavailable"
+    },
+    "R23-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R24-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R25-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R26-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R27-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R28-en-unavailable": {
+      "category": "operational",
+      "status": "sourceUnavailable",
+      "mode": "unavailable"
+    },
+    "R29-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "R30-en-unavailable": {
+      "category": "operational",
+      "status": "found",
+      "mode": "unavailable"
+    },
+    "4917": {
+      "category": "A",
+      "sha256": "e4a8f3a223c0958e7800c856c9cb79663b4ce837de9ee315497004111a1cf6c8",
+      "chars": 313,
+      "seconds": 0.0003525000065565109,
+      "rouge": [
+        0.007719714964370546,
+        0.0023767082590612004,
+        0.007125890736342043
+      ],
+      "source_prefix": true,
+      "reference_characters": 18956,
+      "section numbers": [
+        0,
+        1
+      ],
+      "outcome words": [
+        0,
+        2
+      ]
+    },
+    "1378": {
+      "category": "A",
+      "sha256": "91f2464c3ed23b856c37373ab1dba37e6be6f32d817861f2482d7a0542c308e0",
+      "chars": 239,
+      "seconds": 5.9900106862187386e-05,
+      "rouge": [
+        0.13765182186234817,
+        0.024489795918367346,
+        0.09716599190283401
+      ],
+      "source_prefix": true,
+      "reference_characters": 1148,
+      "section numbers": [
+        0,
+        0
+      ],
+      "outcome words": [
+        0,
+        0
+      ]
+    },
+    "6118": {
+      "category": "A",
+      "sha256": "db94ac0fc8a5b45cb77ac5f870b31b840807c30177ad62b23781c1a0726cf2f9",
+      "chars": 77,
+      "seconds": 7.79998954385519e-05,
+      "rouge": [
+        0.02460456942003515,
+        0.007054673721340388,
+        0.02460456942003515
+      ],
+      "source_prefix": true,
+      "reference_characters": 3382,
+      "section numbers": [
+        0,
+        0
+      ],
+      "outcome words": [
+        0,
+        0
+      ]
+    },
+    "2035": {
+      "category": "A",
+      "sha256": "85e1f27d6a5819eba3340dca40cdbd413ab6f07bebdc0a08677075dabf9a95ab",
+      "chars": 216,
+      "seconds": 0.00023610005155205727,
+      "rouge": [
+        0.04753820033955857,
+        0.010221465076660987,
+        0.03395585738539898
+      ],
+      "source_prefix": true,
+      "reference_characters": 2874,
+      "section numbers": [
+        0,
+        0
+      ],
+      "outcome words": [
+        0,
+        0
+      ]
+    },
+    "6270": {
+      "category": "A",
+      "sha256": "94b264d51ae32c94b9a3dbf2ab5d93814471c68bf927fda7a0582543dc0308b6",
+      "chars": 126,
+      "seconds": 9.070010855793953e-05,
+      "rouge": [
+        0.07264957264957266,
+        0.02575107296137339,
+        0.0641025641025641
+      ],
+      "source_prefix": true,
+      "reference_characters": 2444,
+      "section numbers": [
+        0,
+        0
+      ],
+      "outcome words": [
+        0,
+        1
+      ]
+    },
+    "2593": {
+      "category": "A",
+      "sha256": "eca705f802eea258e9e33a644a96b807530c8c6e7b3441ea0e9b9dc5c50b3237",
+      "chars": 177,
+      "seconds": 0.00010710000060498714,
+      "rouge": [
+        0.05446293494704992,
+        0.015174506828528073,
+        0.04236006051437216
+      ],
+      "source_prefix": true,
+      "reference_characters": 3530,
+      "section numbers": [
+        0,
+        2
+      ],
+      "outcome words": [
+        0,
+        2
+      ]
+    },
+    "6003": {
+      "category": "A",
+      "sha256": "19381373ebcdb58fd5619060f6bdd71228e888b74d61b80855c248120da35c37",
+      "chars": 204,
+      "seconds": 0.00021119997836649418,
+      "rouge": [
+        0.026615969581749048,
+        0.008883248730964468,
+        0.017743979721166033
+      ],
+      "source_prefix": true,
+      "reference_characters": 8552,
+      "section numbers": [
+        0,
+        0
+      ],
+      "outcome words": [
+        0,
+        1
+      ]
+    },
+    "232": {
+      "category": "A",
+      "sha256": "b55bebdcacc5db4d83f6542b93c847c36a461fc81629a98598b9cec0ef9f8a02",
+      "chars": 226,
+      "seconds": 0.0005503001157194376,
+      "rouge": [
+        0.02608242044861763,
+        0.00835509138381201,
+        0.020865936358894107
+      ],
+      "source_prefix": true,
+      "reference_characters": 10810,
+      "section numbers": [
+        0,
+        2
+      ],
+      "outcome words": [
+        0,
+        3
+      ]
+    },
+    "2392": {
+      "category": "A",
+      "sha256": "292e26b9c01802bfc79b8e7e6ac83288064f6827431e1aa6b5e7a4549a9ba46a",
+      "chars": 182,
+      "seconds": 5.150004290044308e-05,
+      "rouge": [
+        0.05893909626719057,
+        0.011834319526627219,
+        0.05108055009823183
+      ],
+      "source_prefix": true,
+      "reference_characters": 2671,
+      "section numbers": [
+        0,
+        0
+      ],
+      "outcome words": [
+        0,
+        1
+      ]
+    },
+    "6521": {
+      "category": "A",
+      "sha256": "a03eb892513838d72387c28afcd467d12f94f2fb997ec20dfdd4c85c7d09f458",
+      "chars": 104,
+      "seconds": 0.00016320007853209972,
+      "rouge": [
+        0.017953321364452424,
+        0.005991611743559017,
+        0.01436265709156194
+      ],
+      "source_prefix": true,
+      "reference_characters": 9009,
+      "section numbers": [
+        0,
+        4
+      ],
+      "outcome words": [
+        0,
+        3
+      ]
+    },
+    "A_2_9/HI": {
+      "category": "A",
+      "sha256": "9f0be2947ed50a4754cf8ab571decff2ca2f5789558edff280b6cb1c98ebf6c5",
+      "character_similarity": 0.7488584474885844
+    },
+    "A_2_9/TA": {
+      "category": "A",
+      "sha256": "f2c1d515a1ee5992ecab262357ce1a5868f2cf6ca1d5fb445fb24adfe1d47186",
+      "character_similarity": 0.6768507638072856
+    },
+    "A_2_16/HI": {
+      "category": "A",
+      "sha256": "f1e64efae563df0ffbf1e65c332a067d5dd2362ec0d636266b80825eb7ec9654",
+      "character_similarity": 0.7636363636363637
+    },
+    "A_2_16/TA": {
+      "category": "A",
+      "sha256": "34299f941f771e94ec9d3b600ce985fbff852e06485e5c267c7fb86d64099ac8",
+      "character_similarity": 0.7578947368421053
+    },
+    "A_1_5/HI": {
+      "category": "A",
+      "sha256": "1aeac34ee34260b483544833ff2f80d5c4ccd4368fe7533641ed93334d97285a",
+      "character_similarity": 0.6066763425253991
+    },
+    "A_1_5/TA": {
+      "category": "A",
+      "sha256": "e8eb904588c870dda70e0b426e85de468a5954160d973751bba877e42f34eac4",
+      "character_similarity": 0.7477477477477478
+    },
+    "Q_4_102/HI": {
+      "category": "A",
+      "sha256": "c78a7a7c01e41abb3d6daf6bd4da56d20cccd33c4cab81804a0f6b6130724d94",
+      "character_similarity": 1.0
+    },
+    "Q_4_102/TA": {
+      "category": "A",
+      "sha256": "563db7d88c7fc96bb7fe2e22eb1d03ab6a68e88e4edc475d25f6ca8a6fa892f1",
+      "character_similarity": 0.6201550387596899
+    },
+    "Q_4_25/HI": {
+      "category": "A",
+      "sha256": "b6318f4036af5fefe0e23c75b6a56e0932cac28bd9913c9cb3e59f0c54e1a26b",
+      "character_similarity": 1.0
+    },
+    "Q_4_25/TA": {
+      "category": "A",
+      "sha256": "28f9f22501537aaf731b1fa284cc4d20eea596d7d013d2959e3e1ec35af842b9",
+      "character_similarity": 0.8458149779735683
+    },
+    "A_4_95/HI": {
+      "category": "A",
+      "sha256": "7c241d64c9e073403e70763c32274ff84f7321ad6eb3c8b96fa991a3a4e55887",
+      "character_similarity": 0.8019395747855278
+    },
+    "A_4_95/TA": {
+      "category": "A",
+      "sha256": "4f4d3625c40908b9c14f34b998368cbb3f4d3ab9e2989e1530a8e5d7bca83cba",
+      "character_similarity": 0.6012938372488934
+    },
+    "A_3_17/HI": {
+      "category": "A",
+      "sha256": "60b9e301724ed015a7868b7c39e2fad32be461e9fb8b063314d04e24613a52c1",
+      "character_similarity": 0.8878048780487805
+    },
+    "A_3_17/TA": {
+      "category": "A",
+      "sha256": "a451fea24bdc8a66e1e489ad93bcf5e26143c855b463b5697dfd9c7851cb78a2",
+      "character_similarity": 0.7313725490196078
+    },
+    "Q_3_6/HI": {
+      "category": "A",
+      "sha256": "c6ebc21b617634a276f924bb4c0bc47ddb9d779d4b6b86dd3a20481dc2440cf0",
+      "character_similarity": 0.8
+    },
+    "Q_3_6/TA": {
+      "category": "A",
+      "sha256": "b6aa125a3b790d710129a0e81b678eb6f865323bee64bf255b5dc209649a1572",
+      "character_similarity": 0.8142857142857143
+    },
+    "A_3_25/HI": {
+      "category": "A",
+      "sha256": "236726275d030caef9f9bc5b94398f4d3e85feb32410771693378ab0cc3d99bd",
+      "character_similarity": 0.555
+    },
+    "A_3_25/TA": {
+      "category": "A",
+      "sha256": "d825a003af79d4483553bb1eda48c39ab3dca73856777ce9bf3fe5782e981ef6",
+      "character_similarity": 0.7112970711297071
+    },
+    "Q_3_5/HI": {
+      "category": "A",
+      "sha256": "ed4a8ae8b8fcce93d7ca10c0cb20d9d54030cf2712501682aef9689bfde210ef",
+      "character_similarity": 0.7169811320754716
+    },
+    "Q_3_5/TA": {
+      "category": "A",
+      "sha256": "8f66de35ac3d89b571cb8b5ac26aa4dc6fe415ddfbc19631fb29f92fde15cb4b",
+      "character_similarity": 0.7070707070707071
+    },
+    "Q_1_12/HI": {
+      "category": "A",
+      "sha256": "8ce921a08741456d96ddb7637f63734b49ca14032fb62bf73e3c010e318f97bd",
+      "character_similarity": 0.7874015748031497
+    },
+    "Q_1_12/TA": {
+      "category": "A",
+      "sha256": "d2dbc7869defa557c8643f67ab120536e0e43612a82e2a4141d7d60449fc1852",
+      "character_similarity": 0.835820895522388
+    },
+    "Q_4_63/HI": {
+      "category": "A",
+      "sha256": "fff9bed9a756aa6c2c9e9c9ca29872ce6fa87256241dc0f5f1078170f5a192e8",
+      "character_similarity": 0.8103448275862069
+    },
+    "Q_4_63/TA": {
+      "category": "A",
+      "sha256": "242b4592cb0e13328b763f62e30da8ac9a934df311d736dd4ff67d5893bb84d3",
+      "character_similarity": 0.5263157894736842
+    },
+    "A_3_22/HI": {
+      "category": "A",
+      "sha256": "e023db24f46161c85be0ecdc366cc2a59622ed91b10131cbd6e6dc46c08d3a5d",
+      "character_similarity": 0.44338270425226944
+    },
+    "A_3_22/TA": {
+      "category": "A",
+      "sha256": "39ef1fb8c41693321aa8463789d7235bc80d95a443e3def0a6daa44130711d3a",
+      "character_similarity": 0.6651771465049473
+    },
+    "A_1_1/HI": {
+      "category": "A",
+      "sha256": "8ab93a046bd7365551392569452a660404320ccca9f235704f3bd7dbe0ca2667",
+      "character_similarity": 0.8186528497409327
+    },
+    "A_1_1/TA": {
+      "category": "A",
+      "sha256": "3f511086b9b8dcf473214cfea379f2a19c1bd885bb855e5630fdc399b53e6219",
+      "character_similarity": 0.9082969432314411
+    },
+    "A_3_12/HI": {
+      "category": "A",
+      "sha256": "b5bef36a2c014a15b9a3421bd860dd4ed4d5444cf3a990a9ba1dad2966554464",
+      "character_similarity": 0.8703703703703703
+    },
+    "A_3_12/TA": {
+      "category": "A",
+      "sha256": "0962f6bb54b96893dd5c676b54c04f77e16767e02b92a4c28e47b9e7f4e9e6b6",
+      "character_similarity": 0.7016918967052538
+    },
+    "A56/HI": {
+      "category": "A",
+      "sha256": "4158840f939417039aea86bab42795bddeefe174a2dac13f15d579812aec15bd",
+      "character_similarity": 0.5793918918918919
+    },
+    "A56/TA": {
+      "category": "A",
+      "sha256": "0587b9d8cf0d8fe80e75aba6b8600f29141cfef967d48b9b507c486f5b39dace",
+      "character_similarity": 0.7387096774193549
+    },
+    "Q26/HI": {
+      "category": "A",
+      "sha256": "2b9a21e12866d3f48f639a20485de689d195d27c2c0b015ce87a9172a2a129fd",
+      "character_similarity": 0.8044692737430168
+    },
+    "Q26/TA": {
+      "category": "A",
+      "sha256": "77ac224317ead0a857f7dac71efc5e2c8d9e1c3c18dff21f4eea4e757bf044a8",
+      "character_similarity": 0.9130434782608695
+    },
+    "Q23/HI": {
+      "category": "A",
+      "sha256": "46d8a29a2d6a4f7adda2587ef755f05748af911073efe78bc5fd17a3cd297abd",
+      "character_similarity": 1.0
+    },
+    "Q23/TA": {
+      "category": "A",
+      "sha256": "91ddb05afeefd6ced90ea662082e5727e57f1a5fa26ac94eb04c77b344cc08dd",
+      "character_similarity": 0.5531914893617021
+    },
+    "A55/HI": {
+      "category": "A",
+      "sha256": "3d83b734e8b86bca60bcfdf52c1ded75dc0856d0cb0fde261a865d97783107e8",
+      "character_similarity": 0.7740805604203153
+    },
+    "A55/TA": {
+      "category": "A",
+      "sha256": "84bc02ca8484c7ed6f2913d2a29de2c07a417eea8f10f84e69bf1c226bcca713",
+      "character_similarity": 0.8556566970091027
+    },
+    "Q32/HI": {
+      "category": "A",
+      "sha256": "970aa95bed6010afba8b8701224210a57e8537b5b18648781d3e837bc792ba0a",
+      "character_similarity": 0.7391304347826086
+    },
+    "Q32/TA": {
+      "category": "A",
+      "sha256": "df2784f6c369416d633b75bab33b305cd6f577ef110df5cb8e38efca3511293a",
+      "character_similarity": 0.8793103448275862
+    },
+    "A57/HI": {
+      "category": "A",
+      "sha256": "58d9032d7defbdabe36348732e7eae025b298af12d631ba0d2b5355d58c86bd5",
+      "character_similarity": 0.6983511154219205
+    },
+    "A57/TA": {
+      "category": "A",
+      "sha256": "22ab01b49ec33bd55b2437d53769417363445a57438afdbd5ee51d7d2256f622",
+      "character_similarity": 0.7206020696142992
+    },
+    "Q10/HI": {
+      "category": "A",
+      "sha256": "61b08e6b8c1dca742bd6b9fe5e17d0ebb93ccdb57bcf517274cbbdc0312fdfda",
+      "character_similarity": 1.0
+    },
+    "Q10/TA": {
+      "category": "A",
+      "sha256": "e58471c42a413a5bbbb7715c6d01a4f1ef7e53e9c1ea472f9853405f18884efc",
+      "character_similarity": 1.0
+    },
+    "A27/HI": {
+      "category": "A",
+      "sha256": "5b703b33eb03ef1b3dadddd1602946ac4245c7904bc1c84a349da3412b51f2fc",
+      "character_similarity": 0.9771428571428571
+    },
+    "A27/TA": {
+      "category": "A",
+      "sha256": "79106ea93f274b66e9797ca1d6bb96b832fe8dc17fa41ff2360d8f1fc042a17f",
+      "character_similarity": 0.9651741293532339
+    },
+    "Q46/HI": {
+      "category": "A",
+      "sha256": "b50e7dc0d2744b62f37a35b970aea84d6647652461a6003ad1cfa176d3222565",
+      "character_similarity": 0.5531914893617021
+    },
+    "Q46/TA": {
+      "category": "A",
+      "sha256": "dc74b1cbdde38a87a35f6ec050329e0cb573b6fbaa1ab3090bafe0d0f0d0aac7",
+      "character_similarity": 0.9649122807017544
+    },
+    "Q4/HI": {
+      "category": "A",
+      "sha256": "e163917c016a3938df0fa8cfff75d37c13977a003e47e18c14694a550a994782",
+      "character_similarity": 1.0
+    },
+    "Q4/TA": {
+      "category": "A",
+      "sha256": "60dcff1dc56fcd5be9650d13565cc25fbd40d3ae6bde45b26bd3519c48259b8d",
+      "character_similarity": 1.0
+    },
+    "Q55/HI": {
+      "category": "A",
+      "sha256": "9510876eed98bcf5bc46d7ef24bf81e914b2b9a4f39adf6c73825c6fead1c651",
+      "character_similarity": 1.0
+    },
+    "Q55/TA": {
+      "category": "A",
+      "sha256": "835d83ca8a0658c8bfb5b2044f67fdfc964f6c2964e2bc544d7f60a69f6e7c1e",
+      "character_similarity": 1.0
+    },
+    "Q38/HI": {
+      "category": "A",
+      "sha256": "755ae74f0b952ee83eb842a367bd9472e3672cc88db674e8e899f6c0ef79602e",
+      "character_similarity": 0.5773195876288659
+    },
+    "Q38/TA": {
+      "category": "A",
+      "sha256": "0b7bf00bd25d31278af360addf809d3779924fd2f2ce3b1904557520b6198ed1",
+      "character_similarity": 0.7931034482758621
+    },
+    "A41/HI": {
+      "category": "A",
+      "sha256": "78ecd41ea77795c41a727b4c68c5c55814aa546322c2f55307ad80f6f3faab6e",
+      "character_similarity": 0.8362760834670947
+    },
+    "A41/TA": {
+      "category": "A",
+      "sha256": "aa05d45ccf6867322623b5cb63d3a890951471245d897b7944700fe2f1163092",
+      "character_similarity": 0.7316363636363636
+    },
+    "Q24/HI": {
+      "category": "A",
+      "sha256": "9ebf913bdab34665ab97d634019c9383a7a7790fd51a68095313490eedf44c2d",
+      "character_similarity": 1.0
+    },
+    "Q24/TA": {
+      "category": "A",
+      "sha256": "37fe759188e9e6fd82f7475d93ec78fb753e1aa6854fc6be41a3d28cab83718e",
+      "character_similarity": 1.0
+    },
+    "A6/HI": {
+      "category": "A",
+      "sha256": "fb2cc10a149dfe4d9f4522112f05d41b73116dc408e3ca5f21c88fe76dd785c4",
+      "character_similarity": 0.6684141546526867
+    },
+    "A6/TA": {
+      "category": "A",
+      "sha256": "d27e783cc72cca66c1015c5cb89f3363b86a3e491655505f5c89db4acc1119ec",
+      "character_similarity": 0.8535178777393311
+    },
+    "df5091bb2c674489a947ce900e4cf383": {
+      "category": "A",
+      "counts": {
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "f336e5dd62a741198e86da1524ed766d": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "e4aaa040ba044a01888a6b4002fce227": {
+      "category": "A",
+      "counts": {
+        "PRECEDENT": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "e02c419bd00c4c8f9ba6b275b3444f42": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          1,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          2,
+          0,
+          0
+        ]
+      }
+    },
+    "c3fa8ff2635d4d30861ab97a89aa4bb8": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "02da5b161de044aeb8a460fddd2ec475": {
+      "category": "A",
+      "counts": {
+        "PRECEDENT": [
+          0,
+          2,
+          1
+        ]
+      }
+    },
+    "be993808ab12497f81aa6b4900f5d39a": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          1,
+          0,
+          0
+        ],
+        "ORG": [
+          0,
+          0,
+          1
+        ],
+        "PRECEDENT": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "f46f9148219342caafa64abbbd878403": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "3b9452ac7a254053a6ef2e50790f82e1": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "ec0a773382ab43df899b8774a9fde0fb": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          1
+        ],
+        "STATUTE": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "e3abb4081d914105bcc13b04d5c84cbc": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "9f5fe659553249cc9898b81f7be84ab9": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "a4f01d1a3a2341868e682b6ec3d3a966": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          1,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "c1d7da3467ed417e8bc94760e68094c1": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ],
+        "RESPONDENT": [
+          0,
+          1,
+          1
+        ],
+        "OTHER_PERSON": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "ab344e73baf141e6a889a698d5908c1c": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          2,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "b6dbb78699fb4143a79124a2d634a227": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "e331d5f7692a4a628bd51964296b4560": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "b579473bc5b34b329a5089564fe5fdfd": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "01aded05fc1247cd8ef8e24c79ebbdc6": {
+      "category": "A",
+      "counts": {}
+    },
+    "6495630ac190456ebfa43aee91434bc4": {
+      "category": "A",
+      "counts": {}
+    },
+    "d6f112875d5e48f3bfff793d64e027f3": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          2,
+          0,
+          0
+        ]
+      }
+    },
+    "6750319a6116447d9e77276d573f81bf": {
+      "category": "A",
+      "counts": {
+        "PRECEDENT": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "b9c0c8bd4b924ba89ccded06d757ba99": {
+      "category": "A",
+      "counts": {}
+    },
+    "ee6e82c4d32143d8bc3c06be56b2b7cd": {
+      "category": "A",
+      "counts": {
+        "PRECEDENT": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "beaed161812e44aa978b9234f07105f3": {
+      "category": "A",
+      "counts": {}
+    },
+    "24979528a86a42c1a93e98ea82a97138": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          0,
+          2,
+          1
+        ],
+        "PRECEDENT": [
+          0,
+          3,
+          1
+        ]
+      }
+    },
+    "631dc3021ab742e98ab3041ddf562679": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "a0b02169bbea4d4a95d7858359c03c9c": {
+      "category": "A",
+      "counts": {}
+    },
+    "3842aef7505a4bb6bddd4be65f86b3b4": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          0,
+          1,
+          1
+        ],
+        "JUDGE": [
+          1,
+          0,
+          0
+        ],
+        "PRECEDENT": [
+          0,
+          2,
+          1
+        ],
+        "OTHER_PERSON": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "43c12fdcdfe04a7a87368d4553048b7e": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          0,
+          1,
+          1
+        ],
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "c9f8e2ad5eea4ef0a3b3981198fee95e": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "CASE_NUMBER": [
+          0,
+          2,
+          0
+        ],
+        "COURT": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "a4c35d99325c48d9995e1dabf005f7a2": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "a6c5f6679f3c4e3eadd6059315eeba6d": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          0,
+          1,
+          1
+        ],
+        "DATE": [
+          2,
+          0,
+          0
+        ],
+        "GPE": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "09b839cb435b4cac95b8049711887b66": {
+      "category": "A",
+      "counts": {
+        "STATUTE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "dc09d81693e34d89a1a5de83c6393696": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          1,
+          0,
+          0
+        ],
+        "GPE": [
+          1,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "68c1ed19c2274d7da01af4436253bf8b": {
+      "category": "A",
+      "counts": {}
+    },
+    "ca5a0087bd004899af98a97ed629e6a9": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "ORG": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "2d7cb2e70c4444bd889850e76ff5726f": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          2,
+          0,
+          0
+        ],
+        "DATE": [
+          2,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "43fb8b9e98ae4497868468ee9c9f7d3d": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          2,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "ecd3db579cce42b5827fb906234f95dd": {
+      "category": "A",
+      "counts": {}
+    },
+    "007b9c0a4f9d42eb83811ba460a1e8ce": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "ORG": [
+          0,
+          0,
+          1
+        ],
+        "CASE_NUMBER": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "7801017cba0247caa6687f370aced172": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "985544fabea546639fe1191e01feaa0c": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          0,
+          2,
+          1
+        ],
+        "DATE": [
+          2,
+          2,
+          1
+        ],
+        "GPE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "c699662926864644a2497f7e29f6cac1": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "9d8bcd8d5bfe4c8ead492871c56ed672": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "aee78f22c7c641d9af1e827291fe2843": {
+      "category": "A",
+      "counts": {
+        "STATUTE": [
+          0,
+          2,
+          1
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "214ca679b189490eaba6acaeb88c71af": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "4f2fc8adb7444c4a9e8199b35b877add": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          3,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "fb6cc530da8e4f5db0936f6d719ce23d": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          1,
+          0,
+          0
+        ],
+        "PRECEDENT": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "eda7a71c9e484773a40dcff6cd6feb35": {
+      "category": "A",
+      "counts": {
+        "CASE_NUMBER": [
+          2,
+          0,
+          0
+        ],
+        "GPE": [
+          1,
+          1,
+          1
+        ],
+        "ORG": [
+          0,
+          2,
+          0
+        ]
+      }
+    },
+    "de42836f77e9469d99279efecd87331b": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "8678fad5c0e5406f8c98228400956e6e": {
+      "category": "A",
+      "counts": {
+        "STATUTE": [
+          1,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "a8dad8fa83ba498ca45d913c2786b2fa": {
+      "category": "A",
+      "counts": {
+        "GPE": [
+          3,
+          0,
+          0
+        ]
+      }
+    },
+    "93513aa80499466c9b1a84212e9b3fa5": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ],
+        "PRECEDENT": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "faa6ea3143ca4555a0ad1fcf4b8fa06e": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "57443c165e514e50b2b03e2819a6f702": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          2,
+          0,
+          0
+        ],
+        "CASE_NUMBER": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "7719745bb0a142e780b71f0b9be9bd8e": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "2efbea231933471fb1fdf8dea5092464": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          1,
+          1,
+          0
+        ],
+        "GPE": [
+          1,
+          1,
+          0
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    "6aaa17a4588243988d9aa71d18efbea3": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ],
+        "GPE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "db5fb3884f544161b73bc5c544e8f754": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          1,
+          0,
+          0
+        ],
+        "PRECEDENT": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "c292725a58b648509b106219968a30b8": {
+      "category": "A",
+      "counts": {
+        "GPE": [
+          0,
+          3,
+          0
+        ],
+        "OTHER_PERSON": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "41ed1e7b9a2341b78877d13deb8a0802": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "COURT": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "91718f24133741b89aa0595ec7af2cc8": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          1,
+          0,
+          0
+        ],
+        "CASE_NUMBER": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "3a93eeb3cbbb44978af33d6e72b2ed35": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          1,
+          1,
+          1
+        ],
+        "GPE": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          1,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          2,
+          0,
+          0
+        ]
+      }
+    },
+    "c9035d58ac9c4bb5acc9309db7ffc5a3": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "35ce2a98bed54bd08e8c53e6a9dfcbef": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          1,
+          0,
+          0
+        ],
+        "PRECEDENT": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "2e30fac42a1d461fba756e940b5cd98b": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ],
+        "GPE": [
+          2,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          3,
+          1,
+          0
+        ]
+      }
+    },
+    "32881c4e5ec445a4be512f1f17cfd1cb": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "0c6c41bd1c534b9ba1eeaea9b2f7903a": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          0,
+          1,
+          1
+        ],
+        "GPE": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "7b81f473443343bd94caa9eaed185375": {
+      "category": "A",
+      "counts": {}
+    },
+    "7dad3e980a3244438c064819c3236875": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "1366f11dc7e84532b56c6442a46e62da": {
+      "category": "A",
+      "counts": {
+        "CASE_NUMBER": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "16257e49fc2b4f34b0d3f77351beaea5": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "54797f8d3af640d3a0075cad26d90446": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          1,
+          0,
+          0
+        ],
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "ec94d85c30754d3ca0b9521e6c9ce8b8": {
+      "category": "A",
+      "counts": {
+        "JUDGE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "5f9c83dc5b254697ad98c5427d5c1eb9": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "90bd7baf85f345a88f961e3b78443686": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "de310ab75d7c4f61911cd8982a563045": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "b964d5b66ef741fbb92022b888622dd0": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "2d68b45736614431b668c4f42213dfd2": {
+      "category": "A",
+      "counts": {
+        "CASE_NUMBER": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "8e114db4403c476eb2d5aca67bb4be4b": {
+      "category": "A",
+      "counts": {
+        "OTHER_PERSON": [
+          0,
+          2,
+          1
+        ]
+      }
+    },
+    "325b7e4509824115b3d1335eae4cd3d7": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          1,
+          1,
+          0
+        ],
+        "OTHER_PERSON": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "157ae05996ef43b49a9676539a5da8a6": {
+      "category": "A",
+      "counts": {}
+    },
+    "0bca14502bce465bb45034bf3d6596e1": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "ab505b121e254948ac9c26c811bd5b4d": {
+      "category": "A",
+      "counts": {
+        "COURT": [
+          1,
+          0,
+          0
+        ],
+        "PRECEDENT": [
+          2,
+          0,
+          0
+        ]
+      }
+    },
+    "f2659498abb040ff99501e99f008aa8f": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          3,
+          0,
+          0
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "a1bcd1a5b69241cc8650614ef05f58e7": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ],
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "CASE_NUMBER": [
+          0,
+          0,
+          1
+        ],
+        "ORG": [
+          1,
+          0,
+          0
+        ],
+        "PRECEDENT": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "22c5f25801264a41b6543ea5c9954335": {
+      "category": "A",
+      "counts": {
+        "GPE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "b77840b7ac18409e80ff7f3fe254f4a1": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "41ffca6ec4004fd9a8bbf6f4096b2982": {
+      "category": "A",
+      "counts": {
+        "RESPONDENT": [
+          1,
+          0,
+          0
+        ],
+        "DATE": [
+          0,
+          1,
+          0
+        ],
+        "GPE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "5541d2fdd1c34164898e9aaaad4719a3": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "5dd7e3400c274409aa201fe97e5ded5a": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "13859aea1e96482b9081a2dc62258364": {
+      "category": "A",
+      "counts": {
+        "PROVISION": [
+          1,
+          0,
+          0
+        ],
+        "COURT": [
+          1,
+          0,
+          0
+        ],
+        "STATUTE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "0747ec10116d449bb1b3f30289aac4d0": {
+      "category": "A",
+      "counts": {}
+    },
+    "2e9c8f9f2b46400fa6c3eda85903ac21": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          0,
+          1,
+          1
+        ],
+        "OTHER_PERSON": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "136d6259cb7f4b32b688e8c1727f87a5": {
+      "category": "A",
+      "counts": {
+        "WITNESS": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "9d6ab48912494caba5e1ca6665c6bbb7": {
+      "category": "A",
+      "counts": {
+        "ORG": [
+          0,
+          0,
+          1
+        ],
+        "GPE": [
+          2,
+          1,
+          0
+        ]
+      }
+    },
+    "1c50ad12736d414f807c32db6c8ba5ad": {
+      "category": "A",
+      "counts": {}
+    },
+    "3bfecc3538764a0787f668196a9c48b7": {
+      "category": "A",
+      "counts": {
+        "DATE": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "f6ec3884c0ec402e9d7c9a95a7b050e0": {
+      "category": "A",
+      "counts": {}
+    }
+  },
+  "annotations": {
+    "targets": {
+      "R10": [
+        151
+      ],
+      "R12": [
+        154
+      ]
+    },
+    "basis": {
+      "R10": "S10. Document 151, Consumer Protection Act 2019 section 2, contains the self-employment provision.",
+      "R12": "S12. Document 154, same Act section 21, addresses misleading advertising. Partial remedy coverage."
+    },
+    "judgments": "No confirmed matching corpus identity for any of the nine checked court passages. Title screening alone cannot establish absence. J20 lacks a resolved decision. All proposed grades await corpus matching and review.",
+    "R04": {
+      "url": "https://api.sci.gov.in/supremecourt/2021/7937/7937_2021_12_1501_61801_Judgement_15-May-2025.pdf#page=50",
+      "note": "SC para 62 confirms Patil Automation and urgent relief exception. Check temporal facts before scoring."
+    },
+    "IBC": "R16–18 excluded from definitive scoring. Section-by-section applicability of 2026 amendments and treatment unresolved.",
+    "R16": {
+      "url": "https://api.sci.gov.in/supremecourt/2025/12963/12963_2025_12_1501_69869_Judgement_09-Apr-2026.pdf#page=12",
+      "note": "SC applies the Mobilox plausible dispute standard. This predates later 2026 commencement issues."
+    },
+    "R20": {
+      "url": "https://delhihighcourt.nic.in/files/2024-09/contributionfile_a7mcxw8t.pdf#page=214",
+      "note": "Delhi HC digest index item 118 and printed p194 identify Pine Labs Pvt Ltd v Gemalto Terminals India Pvt Ltd and Ors, 2011 VIII AD (Delhi) 380. Development agreement context. Original judgment and later treatment pending. Remains unjudged."
+    },
+    "approval": "Provisional only. No human approval."
+  },
+  "raw_sha256": {
+    "evaluation\\raw_outputs\\B0\\B0_BL08.json": "fa685ff4264e448ddbb886bc5f71590efaf70284b1971c5443b61d2d8a9fe001",
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL01.jsonl": "dedd2df5fb38b0de691846da764447e221ec8e0379b57b248abdc523ff236dfb",
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL02.jsonl": "fc34dc8a490c018d18e9b371fb7bfc7ab6b32f2886a711ed77c411fee90c9d71",
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL03.jsonl": "d4045b247f36776dcf3d3af7029ff8de099790f26d94fec8cec60c5a33ba5ac3",
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL05.jsonl": "d7b2763e7e81e86b749d0b2fd9256f9725dc731f5ce667bb13061a46d86c217a",
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL07.jsonl": "26aa86f53601a3bfc7f67d9a5de65333299085afbf0f54e0a56c31b5b5db1195",
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL09.jsonl": "1d483dd1297731410f47eb0ac0bd06c34ecdf633ccdbe5f6bf30497cfa3b1a59",
+    "evaluation\\raw_outputs\\B0\\B0_BL04.jsonl": "144f3713657c0adec2c34f3bfde1442fc1435447525072f152830945e97244d6",
+    "evaluation\\raw_outputs\\B0\\B0_BL06.jsonl": "df2499f13235cf8cce428bcff3866fb13ada8005c96bc6a9b9084ba8ac178cc5",
+    "evaluation\\raw_outputs\\B0\\B0_LMT.jsonl": "28b972313528576dc6633241c86ea3acaab8bf23ca4c3435d8b87d3c7f6b9637"
+  }
+}

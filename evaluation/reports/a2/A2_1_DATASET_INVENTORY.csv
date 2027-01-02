@@ -1,0 +1,42 @@
+location,format,purpose,files,records_or_units,logical_bytes,source,licence,application_use,accounting
+backend_fastapi/nyayaai.db,SQLite,operational store,1,190 documents,71258112,"IK, Dattam, mock",unknown,yes,mixed DB
+backend_fastapi/uploads/judgment,PDF,cached provider files,112,"112 files, mixed types",6196353,Indian Kanoon,unknown,local originals,linked to DB
+backend_fastapi/nyayaai.db#legal_documents.judgment_text,SQLite TEXT,body,0,143,7178480,derived locally,unknown,stored by app,"inside DB, nonempty fields"
+backend_fastapi/nyayaai.db#legal_documents.extracted_text,SQLite TEXT,extraction,0,111,7136756,derived locally,unknown,stored by app,"inside DB, nonempty fields"
+backend_fastapi/nyayaai.db#legal_documents.paragraphs,SQLite TEXT,derived structure,0,153,8381536,derived locally,unknown,stored by app,"inside DB, nonempty fields"
+backend_fastapi/nyayaai.db#legal_documents.embedding,SQLite TEXT,legacy vector,0,190,1601358,derived locally,unknown,legacy,"inside DB, nonempty fields"
+backend_fastapi/nyayaai.db#legal_documents.multilingual_embedding,SQLite TEXT,document vector,0,190,4319638,derived locally,unknown,stored by app,"inside DB, nonempty fields"
+backend_fastapi/nyayaai.db#multilingual_index.embedding_vector,SQLite TEXT,chunk vectors,0,1390,31601285,derived locally,unknown,stored by app,"inside DB, nonempty fields"
+backend_fastapi/nyayaai.db#multilingual_index.chunk_text,SQLite TEXT,search passages,0,1390,7808965,derived locally,unknown,stored by app,"inside DB, nonempty fields"
+backend_fastapi/nyayaai.db#translation_cache.translated_text,SQLite TEXT,translation cache,0,572,186278,derived locally,unknown,stored by app,"inside DB, nonempty fields"
+backend_fastapi,FAISS,none detected,0,n/a,0,n/a,n/a,no,scoped
+backend_fastapi/app/dataset/acts,JSON,seed acts,3,3,986,Ministry of Law and Justice / Parliament per metadata,unknown,loader helper only,possible overlaps
+backend_fastapi/app/dataset/judgments,JSON,seed judgments,1,1,447,unknown,unknown,loader helper only,possible overlaps
+backend_fastapi/app/dataset/landmark_cases,JSON,seed landmark_cases,2,2,944,unknown,unknown,loader helper only,possible overlaps
+backend_fastapi/app/services/legal_topics.json,JSON,query vocabulary,1,25 keys,7093,project,unknown,query support,configuration
+backend_fastapi/evaluation/development.json,JSON,legacy evaluation,1,10 top-level entries,499,project,unknown,no,separate
+backend_fastapi/evaluation/heldout.json,JSON,legacy evaluation,1,23 top-level entries,2347,project,unknown,no,separate
+backend_fastapi/evaluation/results.json,JSON,legacy evaluation,1,23 top-level entries,25234,project,unknown,no,separate
+backend_fastapi/module2_local/jurix-0.jsonl,JSONL,training or diagnostic,1,9217,2169893,project conversion / fixture,unknown,offline,derived
+backend_fastapi/module2_local/jurix-16.jsonl,JSONL,training or diagnostic,1,800,192093,project conversion / fixture,unknown,offline,derived
+backend_fastapi/module2_local/ner.jsonl,JSONL,training or diagnostic,1,16557,7593395,project conversion / fixture,unknown,offline,derived
+backend_fastapi/module2_local/roles.jsonl,JSONL,training or diagnostic,1,34097,10048466,project conversion / fixture,unknown,offline,derived
+backend_fastapi/module2_local/spans.jsonl,JSONL,training or diagnostic,1,40,8750,project conversion / fixture,unknown,offline,derived
+backend_fastapi/tests/module2_smoke.jsonl,JSONL,training or diagnostic,1,10,1158,project conversion / fixture,unknown,offline,derived
+backend_fastapi/module2_local/InLegalNER,mixed,NER / roles development,7,"3 ZIPs, records unknown",4173271,OpenNyAI,unknown,offline,"includes metadata, may overlap D03"
+backend_fastapi/module2_local/InRhetoricalRoles,mixed,NER / roles development,7,327 top-level items,24319138,OpenNyAI,unknown,offline,"includes metadata, may overlap D03"
+backend_fastapi/module2_local/jurix,mixed,NER / roles development,97,"51 TXT, records unknown",2255686,JURIX checkout,unknown,offline,"includes metadata, may overlap D03"
+evaluation/datasets/IL-PCSR,parquet,D01 IL-PCSR,4,"627 dev + 627 test, 3183 precedents + 936 statutes",86618031,https://huggingface.co/datasets/Exploration-Lab/IL-PCSR,Gated CC BY-NC-SA 4.0. No commercial use. Verify user acceptance. Keep local. No redistribution or upload.,evaluation only,A1 manifest scope
+evaluation/datasets/IL-TUR,parquet,D02 IL-TUR,24,"LNER 105, RR 100, LSI 65950 + 100 statutes, PCR 1182 queries, plus D04/D05",505706596,https://huggingface.co/datasets/Exploration-Lab/IL-TUR,Gated CC BY-NC-SA 4.0. No commercial use. Verify user acceptance. Keep local.,evaluation only,A1 manifest scope
+evaluation/datasets/Indian Legal NER,json;zip,D03 InLegalNER,15,14444 judgments + 2126 preambles,40259765,https://huggingface.co/datasets/opennyaiorg/InLegalNER,"MIT card, gated. Preserve notices and verify access and underlying rights before deployment.",evaluation only,A1 manifest scope
+evaluation/datasets/IL-TUR/summ,parquet,D04 In-Abs via SUMM,2,7030 train + 100 test,108168319,https://huggingface.co/datasets/Exploration-Lab/IL-TUR/tree/main/summ,Gated CC BY-NC-SA 4.0. No commercial use. Verify user acceptance. Keep local. Zenodo 7152317 separately CC BY 4.0.,evaluation only,inside D02
+evaluation/datasets/IL-TUR/lmt,parquet,D05 MILPaC via L-MT,3,6516 directional pairs,1872767,https://huggingface.co/datasets/Exploration-Lab/IL-TUR/tree/main/lmt,Gated CC BY-NC-SA 4.0. No commercial use. Verify user acceptance. Keep local.,evaluation only,inside D02
+evaluation/datasets/law AI document similarity repository,csv;txt;zip,D06 Indian Legal Document Similarity,445,"296 ordinary TXT, score count unknown",12812453,https://github.com/Law-AI/document-similarity,No explicit licence found. No use or distribution until clarified.,evaluation only,A1 manifest scope
+evaluation/benchmarks,csv,D07 NyayaAI Commercial Legal Benchmark,3,90 retrieval + 30 assistant + 15 citation,33459,internal,Internal evaluation. No external grant asserted.,evaluation only,A1 manifest scope
+evaluation/benchmarks/D03_ner100.csv,CSV,selector,1,100,6618,A1,unknown,evaluation only,references benchmark
+evaluation/benchmarks/D04_summ10.csv,CSV,selector,1,10,215,A1,unknown,evaluation only,references benchmark
+evaluation/benchmarks/D05_lmt30.csv,CSV,selector,1,30,1149,A1,unknown,evaluation only,references benchmark
+evaluation/benchmarks/review,CSV JSON,labels and reference material,9,30 linked cases per A1,262037,A1,unknown,evaluation only,separate
+backend_fastapi/nyayaai_backup.db,SQLite,backup or snapshot,1,no legal_documents,12288,project,unknown,no,excluded
+evaluation/snapshots/phase1_baseline.db,SQLite,backup or snapshot,1,190 documents,71258112,project,unknown,no,excluded
+artifacts/nyaya-module2.zip,ZIP,module archive,1,unknown,168026796,project,unknown,no,excluded

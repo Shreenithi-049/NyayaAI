@@ -1,0 +1,529 @@
+{
+  "version": "2.6.1",
+  "language": "en",
+  "parents": [
+    "public",
+    "criminal",
+    "procedure",
+    "private",
+    "disputes",
+    "commercial",
+    "remedies",
+    "work",
+    "technology",
+    "cross_border",
+    "open"
+  ],
+  "nodes": [
+    {
+      "id": "constitutional",
+      "parent": "public",
+      "phrases": [
+        "constitutional validity",
+        "basic structure",
+        "fundamental rights",
+        "article 14",
+        "article 19",
+        "article 21",
+        "constitution bench",
+        "constitutional interpretation"
+      ]
+    },
+    {
+      "id": "administrative",
+      "parent": "public",
+      "phrases": [
+        "judicial review",
+        "natural justice",
+        "administrative action",
+        "arbitrary action",
+        "administrative tribunal",
+        "writ of mandamus",
+        "delegated legislation",
+        "administrative discretion"
+      ]
+    },
+    {
+      "id": "criminal_substantive",
+      "parent": "criminal",
+      "phrases": [
+        "indian penal code",
+        "penal code",
+        "culpable homicide",
+        "offence of murder",
+        "offence of rape",
+        "conviction",
+        "sentence of imprisonment",
+        "prevention of corruption act",
+        "bharatiya nyaya sanhita",
+        "ndps act",
+        "sexual offences",
+        "offence punishable"
+      ]
+    },
+    {
+      "id": "criminal_procedure",
+      "parent": "criminal",
+      "phrases": [
+        "criminal procedure",
+        "anticipatory bail",
+        "regular bail",
+        "grant of bail",
+        "criminal proceedings",
+        "criminal prosecution",
+        "criminal trial",
+        "criminal revision",
+        "quashing of fir",
+        "charge sheet",
+        "criminal investigation",
+        "crpc",
+        "bnss"
+      ]
+    },
+    {
+      "id": "evidence",
+      "parent": "procedure",
+      "phrases": [
+        "evidence act",
+        "burden of proof",
+        "dying declaration",
+        "circumstantial evidence",
+        "admissibility of evidence",
+        "electronic evidence",
+        "secondary evidence",
+        "sakshya adhiniyam"
+      ]
+    },
+    {
+      "id": "civil",
+      "parent": "private",
+      "phrases": [
+        "civil rights",
+        "declaratory relief",
+        "declaration of title",
+        "civil suit",
+        "decree for declaration",
+        "civil liability",
+        "limitation act",
+        "adverse possession"
+      ]
+    },
+    {
+      "id": "civil_procedure",
+      "parent": "procedure",
+      "phrases": [
+        "civil procedure",
+        "res judicata",
+        "execution proceedings",
+        "rejection of plaint",
+        "decree holder",
+        "judgment debtor",
+        "order vii",
+        "order xxi",
+        "order vi",
+        "second appeal",
+        "ex parte decree",
+        "condonation of delay",
+        "cpc"
+      ]
+    },
+    {
+      "id": "property_land",
+      "parent": "private",
+      "phrases": [
+        "land acquisition",
+        "acquisition of land",
+        "acquired land",
+        "immovable property",
+        "sale deed",
+        "tenancy",
+        "tenant",
+        "eviction",
+        "landlord",
+        "title to the property",
+        "lease deed",
+        "land revenue",
+        "partition suit",
+        "possession of land"
+      ]
+    },
+    {
+      "id": "succession",
+      "parent": "private",
+      "phrases": [
+        "hindu succession",
+        "succession act",
+        "probate",
+        "testamentary",
+        "ancestral property",
+        "coparcenary",
+        "inheritance",
+        "legal heirs",
+        "registered will"
+      ]
+    },
+    {
+      "id": "family",
+      "parent": "private",
+      "phrases": [
+        "hindu marriage",
+        "matrimonial",
+        "divorce",
+        "custody of the child",
+        "domestic violence",
+        "child custody",
+        "maintenance to the wife",
+        "maintenance allowance",
+        "family court",
+        "muslim personal law",
+        "marriage ceremony",
+        "dissolution of marriage"
+      ]
+    },
+    {
+      "id": "contract",
+      "parent": "private",
+      "phrases": [
+        "contract act",
+        "contractual obligations",
+        "contractual dispute",
+        "breach of contract",
+        "agreement to sell",
+        "specific performance",
+        "contractual terms",
+        "works contract",
+        "termination of contract",
+        "specific relief act",
+        "contractual liability",
+        "partnership deed"
+      ]
+    },
+    {
+      "id": "arbitration",
+      "parent": "disputes",
+      "phrases": [
+        "arbitration",
+        "arbitrator",
+        "arbitral",
+        "conciliation act",
+        "foreign award",
+        "arbitrability"
+      ]
+    },
+    {
+      "id": "commercial_recovery",
+      "parent": "commercial",
+      "phrases": [
+        "recovery of debt",
+        "negotiable instruments",
+        "dishonour of cheque",
+        "legally enforceable debt",
+        "dishonoured cheque",
+        "cheque dishonour",
+        "suit for recovery",
+        "unpaid invoices",
+        "secured creditor",
+        "debt recovery"
+      ]
+    },
+    {
+      "id": "commercial_procedure",
+      "parent": "commercial",
+      "phrases": [
+        "commercial courts act",
+        "commercial division",
+        "commercial court",
+        "commercial suit",
+        "commercial dispute",
+        "summary suit",
+        "commercial appellate",
+        "pre institution mediation"
+      ]
+    },
+    {
+      "id": "damages",
+      "parent": "remedies",
+      "phrases": [
+        "award of compensation",
+        "just compensation",
+        "claim for compensation",
+        "compensation payable",
+        "compensation awarded",
+        "enhancement of compensation",
+        "liquidated damages",
+        "loss of profit",
+        "compensatory damages",
+        "claim for damages",
+        "quantum of compensation",
+        "punitive damages"
+      ]
+    },
+    {
+      "id": "commercial_injunction",
+      "parent": "commercial",
+      "phrases": [
+        "interim injunction",
+        "injunction",
+        "temporary injunction",
+        "anti suit injunction",
+        "injunctive relief",
+        "order xxxix"
+      ],
+      "requires": [
+        "commercial",
+        "business",
+        "trademark",
+        "trade mark",
+        "contract",
+        "arbitration",
+        "copyright",
+        "company",
+        "bank guarantee"
+      ]
+    },
+    {
+      "id": "corporate",
+      "parent": "commercial",
+      "phrases": [
+        "companies act",
+        "company law",
+        "shareholders",
+        "share capital",
+        "board of directors",
+        "winding up",
+        "amalgamation",
+        "oppression and mismanagement",
+        "company petition"
+      ]
+    },
+    {
+      "id": "insolvency",
+      "parent": "commercial",
+      "phrases": [
+        "insolvency",
+        "bankruptcy code",
+        "corporate debtor",
+        "resolution professional",
+        "resolution plan",
+        "financial creditor",
+        "operational creditor",
+        "committee of creditors",
+        "cirp",
+        "ibc"
+      ]
+    },
+    {
+      "id": "banking",
+      "parent": "commercial",
+      "phrases": [
+        "banking regulation",
+        "loan account",
+        "secured creditor",
+        "sarfaesi",
+        "bank guarantee",
+        "loan agreement",
+        "financial institution",
+        "non performing asset",
+        "banking company",
+        "security interest",
+        "bank loan",
+        "reserve bank of india"
+      ]
+    },
+    {
+      "id": "securities",
+      "parent": "commercial",
+      "phrases": [
+        "securities and exchange board",
+        "sebi",
+        "stock exchange",
+        "securities market",
+        "insider trading",
+        "mutual fund",
+        "market manipulation"
+      ]
+    },
+    {
+      "id": "taxation",
+      "parent": "public",
+      "phrases": [
+        "income tax",
+        "central excise",
+        "taxable income",
+        "assessee",
+        "goods and services tax",
+        "customs act",
+        "input tax credit",
+        "cenvat",
+        "service tax",
+        "stamp duty",
+        "gst",
+        "tax liability"
+      ]
+    },
+    {
+      "id": "labour",
+      "parent": "work",
+      "phrases": [
+        "industrial disputes act",
+        "workmen",
+        "workman",
+        "industrial tribunal",
+        "labour court",
+        "trade union",
+        "industrial dispute",
+        "retrenchment",
+        "employment contract",
+        "provident fund",
+        "minimum wages"
+      ]
+    },
+    {
+      "id": "service",
+      "parent": "work",
+      "phrases": [
+        "service rules",
+        "service law",
+        "disciplinary proceedings",
+        "public service commission",
+        "recruitment rules",
+        "seniority",
+        "government servant",
+        "pension",
+        "promotion to the post",
+        "selection process",
+        "dismissal from service",
+        "compassionate appointment"
+      ]
+    },
+    {
+      "id": "consumer",
+      "parent": "private",
+      "phrases": [
+        "consumer protection",
+        "consumer dispute",
+        "consumer forum",
+        "deficiency in service",
+        "ncdrc",
+        "consumer commission",
+        "unfair trade practice",
+        "consumer complaint"
+      ]
+    },
+    {
+      "id": "intellectual_property",
+      "parent": "commercial",
+      "phrases": [
+        "trade mark",
+        "trademark",
+        "copyright",
+        "patent infringement",
+        "patents act",
+        "passing off",
+        "intellectual property",
+        "registered design",
+        "patentee"
+      ]
+    },
+    {
+      "id": "environment",
+      "parent": "public",
+      "phrases": [
+        "environmental clearance",
+        "environment protection",
+        "pollution control",
+        "national green tribunal",
+        "forest conservation",
+        "environmental protection",
+        "environmental impact",
+        "environmental compensation",
+        "forest land"
+      ]
+    },
+    {
+      "id": "cyber",
+      "parent": "technology",
+      "phrases": [
+        "information technology act",
+        "cyber crime",
+        "cybercrime",
+        "data protection",
+        "online platform",
+        "intermediary liability",
+        "electronic records",
+        "digital privacy"
+      ]
+    },
+    {
+      "id": "motor_insurance",
+      "parent": "private",
+      "phrases": [
+        "motor vehicles",
+        "motor accident",
+        "motor vehicle",
+        "insurance policy",
+        "insurance company",
+        "insurance contract",
+        "insurer",
+        "third party insurance",
+        "accident claims tribunal",
+        "motor accidents"
+      ]
+    },
+    {
+      "id": "election",
+      "parent": "public",
+      "phrases": [
+        "representation of the people",
+        "election petition",
+        "electoral rolls",
+        "returning officer",
+        "election commission",
+        "elected candidate",
+        "electoral bonds",
+        "disqualification of a member"
+      ]
+    },
+    {
+      "id": "human_rights",
+      "parent": "public",
+      "phrases": [
+        "human rights",
+        "right to life",
+        "personal liberty",
+        "right to privacy",
+        "right to dignity",
+        "disability rights",
+        "social welfare",
+        "persons with disabilities",
+        "scheduled castes",
+        "right to equality",
+        "rights of children"
+      ]
+    },
+    {
+      "id": "international",
+      "parent": "cross_border",
+      "phrases": [
+        "international law",
+        "international convention",
+        "bilateral treaty",
+        "sovereign immunity",
+        "extradition",
+        "law of nations",
+        "international treaty",
+        "new york convention"
+      ]
+    },
+    {
+      "id": "other",
+      "parent": "open",
+      "phrases": []
+    },
+    {
+      "id": "unknown",
+      "parent": "open",
+      "phrases": []
+    }
+  ]
+}

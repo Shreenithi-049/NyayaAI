@@ -1,0 +1,21 @@
+id,severity,affected_module,issue,downstream_risk,dependency,current_status,proposed_future_stage
+D01,high,M2 M5,13 development source dates one day early,Wrong event ordering,Authoritative decision records and provider semantics,Unresolved,A2(II) subject to reviewer availability
+D02,high,M2 M3,6 development bench conflicts,Wrong author or panel,Printed bench and signed opinion review,Unresolved,A2(II) subject to reviewer availability
+D03,high,M1 M2,11 missing R012 candidates including uncertain readings,Entity and event omissions,Independent full-page inventory,Pending,A2(II) subject to reviewer availability
+D04,high,M1 M3,R025 and S034 primary regressions plus R028 disagreement and 10 set mismatches,Incorrect domain routing,Independent issue and disposition review,Pending,A2(II) subject to reviewer availability
+D05,high,M3,1018 unresolved and 21 ambiguous statute mentions,Wrong statutory identity,Historical enactment evidence,Unresolved,A2(II) review and A2.9 alignment
+D06,high,M3,3891 unlinked provisions plus 16 lost and 164 gained links,Unsupported applicability inference,Compare surrounding provisions and named statutes,Pending,A2(II) subject to reviewer availability
+D07,high,M3 M5,1782 unresolved formal citation mentions including R048,Incomplete authority tracing,Equivalent registry and authoritative matching,Unresolved,A2(II) subject to reviewer availability
+D08,medium,M1 M3,R052 former judge role and R059 quoted name boundary,Incorrect attribution,Independent span review,Pending,A2(II) subject to reviewer availability
+D09,high,M4,Review currency detection losses and normalization,Financial misstatement,Exhaustive monetary sample,Pending,A2(II) subject to reviewer availability
+D10,high,M5,R073 same docket and distinct operative decisions,Incorrect merger or stale authority,Verify intervening procedural history,Separate records preserved,A2(II) subject to reviewer availability
+D11,medium,M1 M5,Three original technical flags and one OCR review page,Transcription or display loss,Authorized visual review with split custody,Pending,A2(II) subject to reviewer availability
+D12,high,M1-M5,60 assisted tasks and 23 occurrence proposals,Confirmation bias,Independent reviewers blinded to AI drafts,No independent approval,A2(II) subject to reviewer availability
+D13,critical,M1-M5,62 held-out tasks including three blind inventories,Invalid performance claims,Qualified independent reviewers and restricted custody,PENDING,A2(II) subject to reviewer availability
+D14,critical,M5,Reference freeze and paired authorization,Leakage or untrusted reference,Complete signed references and trusted hashes,Blocked by D13,A2(II) subject to reviewer availability
+D15,critical,M1-M5,Paired exports separate adjudications and scoring,Non-equivalent comparison,Locked implementation and D14,Unauthorized,A2(II) subject to reviewer availability
+D16,critical,M1-M5,Professional legal validation,Unverified substantive law,Qualified legal reviewers and authority checks,PENDING,A2(II) subject to reviewer availability
+D17,critical,M5,140 individual acceptance and rights decisions,Unauthorized publication or reliance,Source restrictions completeness and D16,Zero accepted and zero production eligible,A2(II) before any promotion
+D18,high,M1-M5,Tamil and Hindi evaluation absent,Unsupported multilingual claims,Language-specific corpus and independent references,Pending,A2(II) subject to reviewer availability
+D19,high,M1-M5,Commercially selected Supreme Court pilot,Skewed generalization,Separate source and domain sampling plan,Deferred,A2.8 isolated preparation then A2(II) evaluation
+D20,high,M3 M5,Expansion isolation and duplicate controls,Evaluation leakage,Independent corpus IDs and separate citation registry,Required before expansion,A2.8 entry gate

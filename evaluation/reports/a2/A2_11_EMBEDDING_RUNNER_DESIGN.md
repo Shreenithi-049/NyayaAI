@@ -1,0 +1,5 @@
+# Offline runner
+
+Require a pinned handoff and stage-specific approval. BGE is the normalized chunk and query encoder. Copy chunk zero into the document vector. MiniLM supplies document vectors for the Phase I acquisition contract and ASCII semantic branch. It is not used for every query or every chunk. The runner releases BGE before MiniLM. Local CPU paths only, offline Hub and Transformers, telemetry off, no remote code. No reduced precision.
+
+Default batch one, allowed 1–4. Bound cumulative chunk capacity including prior commits. Commit each finite, dimension-checked JSON vector under its stable model/config/content key. SQLite rows serve as checkpoints. Verify body, source mapping, configuration, ordinals, hashes, chunk zero and completion on resume. A document is complete only after all BGE chunks and the MiniLM vector exist. Re-run identical authorization to resume after a stop. Never reset on fingerprint drift. Review logs/events.jsonl for timing, token lengths, throughput and resources. Smoke-test readiness is provisional until an authorized live trial.

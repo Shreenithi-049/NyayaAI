@@ -1,0 +1,588 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "sources"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "year",
+              "url",
+              "sha256",
+              "rows",
+              "status",
+              "observed_at"
+            ],
+            "properties": {
+              "year": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "const": "LOCAL"
+              },
+              "observed_at": {
+                "type": "string",
+                "minLength": 1,
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "created_at",
+        "source",
+        "policy_sha256",
+        "manifest_sha256",
+        "candidates",
+        "duplicates",
+        "skipped"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1,
+          "format": "date-time"
+        },
+        "source": {
+          "const": "S01"
+        },
+        "policy_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "manifest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "document_id",
+              "source_url",
+              "source_sha256",
+              "source_id",
+              "year",
+              "metadata",
+              "original",
+              "status",
+              "evidence",
+              "classification",
+              "score",
+              "primary",
+              "reason",
+              "rank",
+              "secondary"
+            ],
+            "properties": {
+              "document_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^sc-[a-f0-9]{64}$"
+              },
+              "source_url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "year": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "metadata": {
+                "type": "object"
+              },
+              "original": {
+                "type": "object"
+              },
+              "status": {
+                "const": "CANDIDATE"
+              },
+              "evidence": {
+                "type": "object"
+              },
+              "classification": {
+                "const": "provisional"
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "primary": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "secondary": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "duplicates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "document_id",
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "document_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^sc-[a-f0-9]{64}$"
+              },
+              "status": {
+                "const": "DUPLICATE"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "year",
+              "row",
+              "reason"
+            ],
+            "properties": {
+              "year": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "charged",
+        "records"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "charged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "records": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^sc-[a-f0-9]{64}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "document_id",
+              "source_url",
+              "source_sha256",
+              "year",
+              "stem",
+              "identities",
+              "attempts",
+              "status",
+              "sha256",
+              "bytes",
+              "acquired_at",
+              "reason",
+              "updated_at"
+            ],
+            "properties": {
+              "document_id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^sc-[a-f0-9]{64}$"
+              },
+              "source_url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "year": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stem": {
+                "type": "string",
+                "minLength": 1
+              },
+              "identities": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "enum": [
+                  "CANDIDATE",
+                  "FETCHING",
+                  "STAGED",
+                  "ACQUIRED",
+                  "RETRY",
+                  "DEFERRED",
+                  "FAILED",
+                  "BLOCKED",
+                  "QUARANTINED",
+                  "DUPLICATE"
+                ]
+              },
+              "sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "acquired_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "updated_at": {
+                "type": "string",
+                "minLength": 1,
+                "format": "date-time"
+              },
+              "reservation": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "duplicate_of": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^sc-[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "kind",
+        "document_id",
+        "source_url",
+        "source_sha256",
+        "updated_at",
+        "artifact_sha256",
+        "reason",
+        "status",
+        "details"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "processed"
+        },
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^sc-[a-f0-9]{64}$"
+        },
+        "source_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "updated_at": {
+          "type": "string",
+          "minLength": 1,
+          "format": "date-time"
+        },
+        "artifact_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "EXTRACTED",
+            "FAILED",
+            "DUPLICATE"
+          ]
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "kind",
+        "document_id",
+        "source_url",
+        "source_sha256",
+        "updated_at",
+        "artifact_sha256",
+        "reason",
+        "status",
+        "details"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "validation"
+        },
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^sc-[a-f0-9]{64}$"
+        },
+        "source_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "updated_at": {
+          "type": "string",
+          "minLength": 1,
+          "format": "date-time"
+        },
+        "artifact_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "VALIDATED",
+            "ACCEPTED",
+            "REJECTED",
+            "QUARANTINED"
+          ]
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "kind",
+        "document_id",
+        "source_url",
+        "source_sha256",
+        "updated_at",
+        "artifact_sha256",
+        "reason",
+        "status",
+        "details"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "quarantine"
+        },
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^sc-[a-f0-9]{64}$"
+        },
+        "source_url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "updated_at": {
+          "type": "string",
+          "minLength": 1,
+          "format": "date-time"
+        },
+        "artifact_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "QUARANTINED"
+          ]
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

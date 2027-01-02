@@ -1,0 +1,9 @@
+# SQLite feasibility
+
+Read-only immutable inspection with zero WAL length. Phase I config requests WAL and a 30 s busy timeout. The immutable connection's reported journal mode cannot describe live contention. No dbstat virtual table available. Page size 4096, freelist 0. The 67.96 MiB file includes all tables and indexes. No per-index allocation claimed.
+
+legal_documents has 190 rows with ID, external ID, case name, file hash, type and unique source_file/category access paths. multilingual_index has 1390 rows with text, hash, JSON vector, model, dimension and language. Document, language and unique document/chunk/model indexes support lookup and resume. No dedicated court, year, citation, owner or provision index observed. Metadata and lexical gates can require scanning. The compatible-vector predicate alone plans SCAN multilingual_index. Citation and statutory evidence use text or metadata, not the A2.9 graph.
+
+Four read-only passes over existing BGE rows, selecting and JSON-decoding only, took [2.253, 2.103, 1.717, 2.324] seconds. No vector inference, ranking or concurrency measured. This probe excludes joins and query encoding. Historical Phase I retrieval means were 6.675 s English, 7.616 s Tamil and 7.414 s Hindi. Neither measurement gives embedding throughput. BGE per-query decoding grows with compatible chunk count. Use bounded readers, one writer and WAL monitoring. Keep expensive writes out of the frozen evaluation window.
+
+SQLite and NumPy suffice for an isolated trial. FTS5 compile flag 1 could support lexical candidates in B2 after recall tests. A separate dense index adds at least another vector copy plus IDs and implementation overhead. Consider ANN only after latency and ranking comparisons. Consider a server database if measured writer contention or isolation needs exceed SQLite. No alternative was implemented.

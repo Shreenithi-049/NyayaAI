@@ -1,0 +1,82 @@
+AI-assisted development diagnostic,2.6.1,2.7.11
+R004 absent,1,0
+R004 boundary,0,0
+R004 exact,0,1
+R004 spurious,1,0
+R006 absent,3,0
+R006 boundary,0,0
+R006 exact,0,3
+R006 spurious,0,0
+R012 absent,12,11
+R012 boundary,4,0
+R012 exact,3,8
+R012 spurious,1,0
+advocate,71,75
+anchor R044,person:detected|advocate:detected,advocate:detected
+anchor R045,case_identifier:detected,case_identifier:detected
+anchor R048,citation:unresolved,citation:unresolved
+anchor R051,party:respondent|government_body:detected,party:respondent
+anchor R052,judge:detected,judge:detected
+anchor R054,money:detected,money:detected
+anchor R059,precedent:quoted_name,precedent:quoted_name
+anchor R060,provision:False,provision:linked
+anchor R062,statute:False,statute:defined
+anchor R063,statute:True,statute:defined
+anchor R071,statute:True,statute:identified
+case_identifier,338,338
+citation,1927,1927
+conflict decision_date,13,13
+conflict judges,6,6
+court,1312,1312
+date,2204,2204
+documents,70,70
+domain R019,administrative|service,service|administrative
+domain R020,arbitration,arbitration
+domain R021,banking,banking
+domain R024,commercial_injunction|property_land,civil_procedure|property_land
+domain R025,commercial_procedure|civil|civil_procedure,civil_procedure|commercial_procedure|civil
+domain R026,commercial_recovery,commercial_recovery
+domain R028,contract|property_land|civil_procedure,contract|property_land|civil_procedure
+domain R029,corporate|securities,securities|corporate
+domain R031,criminal_substantive,criminal_substantive
+domain R032,damages|environment,environment|administrative|damages
+domain R033,evidence|civil,evidence|civil
+domain R034,family,family
+domain R036,insolvency|corporate,insolvency|corporate
+domain R037,intellectual_property|civil_procedure|commercial_procedure,intellectual_property|civil_procedure|commercial_procedure
+domain R039,motor_insurance,motor_insurance
+domain S034,civil_procedure|contract,contract|civil_procedure
+domain S035,contract|succession|property_land,property_land|contract|succession
+domain S036,motor_insurance|consumer,contract|motor_insurance|consumer
+domain S039,contract|property_land,property_land|contract
+domain S042,commercial_recovery|criminal_procedure,criminal_procedure|criminal_substantive
+domain S047,commercial_recovery|civil_procedure|succession,civil_procedure|succession
+domain S048,criminal_substantive|commercial_recovery,criminal_substantive|criminal_procedure
+edges,11553,12321
+f1,0.0,1.0
+fn,4,0
+fp,1,0
+government_body,266,262
+judge,181,231
+local citation,18,5
+location,297,297
+mentions,19371,19613
+money,1167,609
+organisation,503,503
+party,140,140
+person,786,777
+precedent,1262,1262
+precision,0.0,1.0
+primary /22,12,19
+provision,5317,5317
+provision unresolved,4039,3891
+recall,0.0,1.0
+set /22,6,12
+statute,2807,3566
+statute unresolved,431,1039
+tp,0,4
+tribunal,793,793
+provision linked False to False,,3875
+provision linked False to True,,164
+provision linked True to False,,16
+provision linked True to True,,1262

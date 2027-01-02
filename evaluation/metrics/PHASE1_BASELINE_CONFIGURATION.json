@@ -1,0 +1,169 @@
+{
+  "system": "B0",
+  "revision": "e48ed7dee65457c71f305ff5688ed5d3f4c9b41c",
+  "checked_utc": "2026-12-31T05:24:26.495825+00:00",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+  "threads": 8,
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+  "packages": {
+    "torch": "2.14.1",
+    "transformers": "4.57.6",
+    "sentence-transformers": "2.7.0",
+    "pyarrow": "25.0.1",
+    "SQLAlchemy": "2.0.30",
+    "numpy": "1.26.4"
+  },
+  "free_bytes": 10109702144,
+  "seed": 42,
+  "model": "BAAI/bge-m3",
+  "index": "SQLite stored vectors included in database digest. No FAISS index identified.",
+  "isolation": "immutable snapshot, no API credentials, socket guard, CPU. Service calls bypass HTTP and persistence. IndicTrans2 co-located for services.",
+  "app_py_tree_sha256": "d5a81faf8395daff10f60fa4c059410852efff9ebc5d568000ed6cfb916e13ab",
+  "matched_backup_files": 118,
+  "logical_rows_sha256": "364354ccc55636f143e13b5663a18d4b16d7cf4e01f1d4e5e7e757dc330af936",
+  "source_datasets": {
+    "evaluation/datasets/IL-TUR/lmt/acts-00000-of-00001.parquet": "3e404a2029a6a9c5e18770c4585f52e117404b8edf3cfa4c0ff04ab608945b96",
+    "evaluation/datasets/IL-TUR/lmt/cci_faq-00000-of-00001.parquet": "3632b0bf1878ec419c263a7b07fe5c67f8bdc49c26547ff02f4f44c5d3c567e0",
+    "evaluation/datasets/IL-TUR/lmt/ip-00000-of-00001.parquet": "026d56a29bccba7030acd0aa14c954303cc169c954feefa8306f0ef24cb1a3cf",
+    "evaluation/datasets/IL-TUR/summ/test-00000-of-00001.parquet": "6708ac83949dc7f0a616ff8cc0c8b516da9b81ec5c5e95e7fee15ef37f2610d9",
+    "evaluation/datasets/Indian Legal NER/extracted/NER_TEST/NER_TEST_JUDGEMENT.json": "2152262c3fd23300752a66bce1afb07ec6017a34e78de07f56d44b62f997ea52"
+  },
+  "inputs": {
+    "evaluation/benchmarks/D07_retrieval90.csv": "a318fc4f3b851ebfd6e50312a91f81a06b4063659bced47264e8a89d5c5c1c65",
+    "evaluation/benchmarks/D07_citation15.csv": "f3093161913fe3d431ecb2d05c58fa461eda82f3629b629becc5b5c5e00af94a",
+    "evaluation/benchmarks/D07_assistant30.csv": "047849172a184862083466bf096ccebc3988d4db8097c4978856cba1a4456d2e",
+    "evaluation/benchmarks/D04_summ10.csv": "abb8fb2b48d9aaa5f4e9187b8e6241a7e41c6b5c855b524785bad4493ad4287c",
+    "evaluation/benchmarks/BENCHMARK_MANIFEST.json": "3240639b34f505cdc12abb8d5cd17a45409745cc12716a972c3c25f61ac537fd",
+    "evaluation/benchmarks/review/SUMMARISATION_FACT_REVIEW.csv": "dee5efa0a35fb841e8234bcc2146159e1ed280ae9923d93c8b75546fb81137c3",
+    "evaluation/benchmarks/review/VERIFIED_EXPECTED_ANSWERS.json": "087770a169e1f061b060b4b3cbf1ed56e6822d89f3f81a17b73f3e2c5c6394f6",
+    "evaluation/reports/A1_5/AUTHORITATIVE_SOURCE_MANIFEST.json": "bbdb3dbd1291db1102d53b4a6415f80f585d3b8c15ac0241fa899a3e7877f72f",
+    "evaluation\\benchmarks\\review\\A1_5_GROUND_TRUTH_PACKAGE.json": "7d40ee051f0c3831bb48dcc586ecd3b8470bbb942e8cae4782fcefa560a394ae",
+    "backend_fastapi\\nyayaai.db": "ee75a33c8763834b33350b659ee4029e073dc1eb0d9629ce9f6f8b1fe5cdb74b",
+    "evaluation\\snapshots\\phase1_baseline.db": "b6efd81d2d55182e61ca48b8b497554810a83b4cdd5d843f705965165e87f1c0",
+    "..\\NyayaAI_Backups\\Baseline_2026_12_27\\Project_source\\backend_fastapi\\nyayaai.db": "ee75a33c8763834b33350b659ee4029e073dc1eb0d9629ce9f6f8b1fe5cdb74b",
+    "backend_fastapi\\module2_local\\opennyai-760ae7d1\\ner\\model.safetensors": "3abf497d41b7849e079f8b4b9a40feb264eefcc41ee9cc5498e418c4927a6a36",
+    "backend_fastapi\\module2_local\\opennyai-760ae7d1\\roles\\model.safetensors": "d3795894776dcf1013407ae66760b89866637f5930686e5f20f6673f89537189",
+    "backend_fastapi\\module2_local\\pilot\\ner\\model.safetensors": "387e04c3051e923740f7d975ba2783e49e9bb6d4938d28dcaf82590ca605ed10",
+    "backend_fastapi\\module2_local\\pilot\\roles\\model.safetensors": "cfa1e66901b8e25967a1acc4a16bb2302a53acd6bd772e3013f0150c4b5f6efa",
+    "backend_fastapi\\module2_local\\smoke\\ner\\model.safetensors": "cb01a85a66b9d9dfca3ada93899b8766d2f73cbfc4ed4a93786baf57c2a14959",
+    "backend_fastapi\\module2_local\\smoke\\roles\\model.safetensors": "89437f55bb21fa32d2e330dda85a937ecff86f19f8a519fd3945003430e0f8fd",
+    "backend_fastapi\\module2_local\\weighted\\ner\\model.safetensors": "647f11e8ad7993cad5bd7c4247b83e15f538366788bc07dde4f4a8588ecabc1f",
+    "backend_fastapi\\module2_local\\weighted\\roles\\model.safetensors": "cfa1e66901b8e25967a1acc4a16bb2302a53acd6bd772e3013f0150c4b5f6efa",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\5617a9f61b028005a4858fdac845db406aefb181\\config.json": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\5617a9f61b028005a4858fdac845db406aefb181\\config_sentence_transformers.json": "1eef72430e7194a1e59680e635aed81ffa083f05668dbc5bb1c56c04c0999c38",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\5617a9f61b028005a4858fdac845db406aefb181\\modules.json": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\5617a9f61b028005a4858fdac845db406aefb181\\pytorch_model.bin": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\5617a9f61b028005a4858fdac845db406aefb181\\sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\5617a9f61b028005a4858fdac845db406aefb181\\sentence_bert_config.json": "eb9b44b13c0f52a3b3685c3b1cbdea1ba8b04bea123b98f61610048940776eb1",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\5617a9f61b028005a4858fdac845db406aefb181\\special_tokens_map.json": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\5617a9f61b028005a4858fdac845db406aefb181\\tokenizer.json": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\5617a9f61b028005a4858fdac845db406aefb181\\tokenizer_config.json": "a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--BAAI--bge-m3\\snapshots\\9a0624b896d81da7492a910ffa53731274b6cf3d\\model.safetensors": "993b2248881724788dcab8c644a91dfd63584b6e5604ff2037cb5541e1e38e7e",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-en-indic-dist-200M\\snapshots\\2cfd0a20057756d756bf3e53528f492afc52f91a\\config.json": "1429519f3b36f8bab631ed632b328a3422c19c4225c825dcde27c545746f475e",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-en-indic-dist-200M\\snapshots\\2cfd0a20057756d756bf3e53528f492afc52f91a\\dict.SRC.json": "c6f65113581422c8777991d3770123c63447fe63dc5f3e8f4187eeff7553a689",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-en-indic-dist-200M\\snapshots\\2cfd0a20057756d756bf3e53528f492afc52f91a\\dict.TGT.json": "f7817850c9e4b99c59fad57d0611c7720f1921f215e6f247cf25d52eff7f1146",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-en-indic-dist-200M\\snapshots\\2cfd0a20057756d756bf3e53528f492afc52f91a\\generation_config.json": "6c8b29ae72e680d5a2d9e849567f6f556d3f4e9bbd42434964a646f49b556972",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-en-indic-dist-200M\\snapshots\\2cfd0a20057756d756bf3e53528f492afc52f91a\\model.safetensors": "0039e4304e9889acc5c8350a193311d07aa5399b6d9fb0445e8fde19e3533bb5",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-en-indic-dist-200M\\snapshots\\2cfd0a20057756d756bf3e53528f492afc52f91a\\special_tokens_map.json": "9046da57c270c8e74d0f38832b4adce269c9d914ef21d2a0925e7772152dd793",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-en-indic-dist-200M\\snapshots\\2cfd0a20057756d756bf3e53528f492afc52f91a\\tokenizer_config.json": "283f76ffdd7e553ec7f108ad8eeb0124052db4bdadd924b3c291c591c8dd6625",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-indic-en-dist-200M\\snapshots\\d66a2122ad6d28184f3dc3797b652bd80ae3f65f\\config.json": "7268e8cc0fb12d2791d5380595eb44039d03a2066c995f99a1bcc9da8d1100a6",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-indic-en-dist-200M\\snapshots\\d66a2122ad6d28184f3dc3797b652bd80ae3f65f\\dict.SRC.json": "3d3b180702520742dec423a5a7f7b4e3dad399d69e40ca7df294a1567884bed5",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-indic-en-dist-200M\\snapshots\\d66a2122ad6d28184f3dc3797b652bd80ae3f65f\\dict.TGT.json": "13c3a162fe655dbe99c790a413675c5d0634cd771fadcefe8d407676a7d1a311",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-indic-en-dist-200M\\snapshots\\d66a2122ad6d28184f3dc3797b652bd80ae3f65f\\generation_config.json": "6c8b29ae72e680d5a2d9e849567f6f556d3f4e9bbd42434964a646f49b556972",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-indic-en-dist-200M\\snapshots\\d66a2122ad6d28184f3dc3797b652bd80ae3f65f\\model.safetensors": "a9bff20ae94712db41c8dc99d2e381eb456ddccbcd48cb2c7cf077ccc5bc58d8",
+    "C:\\Users\\hp\\.cache\\huggingface\\hub\\models--ai4bharat--indictrans2-indic-en-dist-200M\\snapshots\\d66a2122ad6d28184f3dc3797b652bd80ae3f65f\\tokenizer_config.json": "b0c7ac8aeb57d54d079494ce726563cc37398e698086104bd06b5aa5b69a775d",
+    "evaluation\\benchmarks\\D03_ner100.csv": "69ba91fefbdb12a52475bb9ab9359be1f92ff0d5b823d4da41ea869b739a1075",
+    "evaluation\\benchmarks\\D04_summ10.csv": "abb8fb2b48d9aaa5f4e9187b8e6241a7e41c6b5c855b524785bad4493ad4287c",
+    "evaluation\\benchmarks\\D05_lmt30.csv": "1c8c0b1884f82af4a872d9e497571fa36c1f327ef276578c62a6bc6bb078cdb7",
+    "evaluation\\benchmarks\\D07_assistant30.csv": "047849172a184862083466bf096ccebc3988d4db8097c4978856cba1a4456d2e",
+    "evaluation\\benchmarks\\D07_citation15.csv": "f3093161913fe3d431ecb2d05c58fa461eda82f3629b629becc5b5c5e00af94a",
+    "evaluation\\benchmarks\\D07_retrieval90.csv": "a318fc4f3b851ebfd6e50312a91f81a06b4063659bced47264e8a89d5c5c1c65",
+    "evaluation\\benchmarks\\dependency_checks.csv": "f74f8d3d6a767f45dbb201705af58e7ebe80e49bf314829b8d541fd0160d2e64",
+    "evaluation\\scripts\\b0.py": "3277ce621202acd69203c41fec3ec289811641f46a949816a141e4bb1f19f0cf",
+    "evaluation\\scripts\\b0_metrics.py": "abd64331384e2c76a4f12d16761cf4bb3714d56770080cfad81d8af320cb0654",
+    "evaluation\\scripts\\b0_samples.py": "8aa18e19f347d54ead528c3d27d120c2b1b50e0218bc39acdee381a1df9d78ba",
+    "evaluation\\scripts\\b0_verify.py": "3b751b433851eddb1d2a3af80859aef0fe175dd524ed39305423b85e7ed5974c",
+    "evaluation/scripts/b0_annotations.json": "215bd7bb97cf4e26859045acf139cc1e96a30a57f77ab376fce4c6c6f4766f34",
+    "evaluation\\datasets\\DATASET_CHECKSUMS.csv": "db0c89ab2f6bbef4f41e9093d46732ae40586a166d5742477101f98fb08e4160"
+  },
+  "protocol": {
+    "K": [
+      5,
+      10
+    ],
+    "ner": "module2_local/opennyai-760ae7d1/ner",
+    "summary": "pdf_processor.generate_summary",
+    "translation": "IndicTrans2 via translation_service. First 11 LMT outputs one thread. Remainder four threads, 100s deadline. Service process starts with one thread and requests four from first non-English query.",
+    "controls": [
+      "local",
+      "disabled",
+      "simulated sourceUnavailable"
+    ],
+    "external_paid": false,
+    "access": "OpenNyAI and IL-TUR confirmed by user",
+    "bench": "A1.4-review.1",
+    "torch_seed": 42
+  },
+  "backup_sha256": {
+    "..\\NyayaAI_Backups\\Baseline_2026_12_27\\Project_source\\backend_fastapi\\module2_local\\opennyai-760ae7d1\\ner\\model.safetensors": "3abf497d41b7849e079f8b4b9a40feb264eefcc41ee9cc5498e418c4927a6a36",
+    "..\\NyayaAI_Backups\\Baseline_2026_12_27\\Project_source\\backend_fastapi\\module2_local\\opennyai-760ae7d1\\roles\\model.safetensors": "d3795894776dcf1013407ae66760b89866637f5930686e5f20f6673f89537189",
+    "..\\NyayaAI_Backups\\Baseline_2026_12_27\\Project_source\\backend_fastapi\\module2_local\\pilot\\ner\\model.safetensors": "387e04c3051e923740f7d975ba2783e49e9bb6d4938d28dcaf82590ca605ed10",
+    "..\\NyayaAI_Backups\\Baseline_2026_12_27\\Project_source\\backend_fastapi\\module2_local\\pilot\\roles\\model.safetensors": "cfa1e66901b8e25967a1acc4a16bb2302a53acd6bd772e3013f0150c4b5f6efa",
+    "..\\NyayaAI_Backups\\Baseline_2026_12_27\\Project_source\\backend_fastapi\\module2_local\\smoke\\ner\\model.safetensors": "cb01a85a66b9d9dfca3ada93899b8766d2f73cbfc4ed4a93786baf57c2a14959",
+    "..\\NyayaAI_Backups\\Baseline_2026_12_27\\Project_source\\backend_fastapi\\module2_local\\smoke\\roles\\model.safetensors": "89437f55bb21fa32d2e330dda85a937ecff86f19f8a519fd3945003430e0f8fd",
+    "..\\NyayaAI_Backups\\Baseline_2026_12_27\\Project_source\\backend_fastapi\\module2_local\\weighted\\ner\\model.safetensors": "647f11e8ad7993cad5bd7c4247b83e15f538366788bc07dde4f4a8588ecabc1f",
+    "..\\NyayaAI_Backups\\Baseline_2026_12_27\\Project_source\\backend_fastapi\\module2_local\\weighted\\roles\\model.safetensors": "cfa1e66901b8e25967a1acc4a16bb2302a53acd6bd772e3013f0150c4b5f6efa"
+  },
+  "pilot_files_excluded": {
+    "evaluation\\raw_outputs\\B0_BL01.jsonl": "69015f4a4ddf1859baa8e1280a11c36fe25428230336fc566252d827596f37c9",
+    "evaluation\\raw_outputs\\B0_BL02.jsonl": "48f080a4850e7e535542c63bc73f8b3bfbbb245a7c922d1c8519cf96aeb26d6d",
+    "evaluation\\raw_outputs\\B0_BL03.jsonl": "a3be759becb2bede70e0869b8dd90b7f9de2a14e107aba8770895079105fd8cf",
+    "evaluation\\raw_outputs\\B0\\B0_BL01.jsonl": "662a49cd22db9fa7f5e7e5dab86ae07fb46714a061dbb220fb1686803365db64",
+    "evaluation\\raw_outputs\\B0\\B0_BL02.jsonl": "35183e415a1d36847d4378341bca7b772115c7614f4f7ccf0a1c3f99e19d9f26"
+  },
+  "runtime_intervals": {
+    "evaluation\\raw_outputs\\B0\\B0_BL04.jsonl": {
+      "first_start": "2026-12-30T10:12:19.482801+00:00",
+      "last_start": "2026-12-30T10:12:19.482801+00:00"
+    },
+    "evaluation\\raw_outputs\\B0\\B0_BL06.jsonl": {
+      "first_start": "2026-12-30T10:12:18.821344+00:00",
+      "last_start": "2026-12-30T10:12:19.158909+00:00"
+    },
+    "evaluation\\raw_outputs\\B0\\B0_LMT.jsonl": {
+      "first_start": "2026-12-30T10:12:26.360596+00:00",
+      "last_start": "2026-12-31T05:23:53.312055+00:00"
+    },
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL01.jsonl": {
+      "first_start": "2026-12-30T10:17:37.297866+00:00",
+      "last_start": "2026-12-30T10:20:53.123249+00:00"
+    },
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL02.jsonl": {
+      "first_start": "2026-12-30T10:20:58.695499+00:00",
+      "last_start": "2026-12-30T10:28:14.969314+00:00"
+    },
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL03.jsonl": {
+      "first_start": "2026-12-30T10:21:08.176051+00:00",
+      "last_start": "2026-12-30T10:28:23.434401+00:00"
+    },
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL05.jsonl": {
+      "first_start": "2026-12-30T10:28:30.998974+00:00",
+      "last_start": "2026-12-30T10:29:56.621926+00:00"
+    },
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL07.jsonl": {
+      "first_start": "2026-12-30T10:30:06.020155+00:00",
+      "last_start": "2026-12-30T10:30:06.718551+00:00"
+    },
+    "evaluation\\raw_outputs\\B0\\services\\B0_BL09.jsonl": {
+      "first_start": "2026-12-30T10:30:06.718551+00:00",
+      "last_start": "2026-12-30T10:38:41.820425+00:00"
+    }
+  },
+  "previous_script_hashes": {
+    "evaluation\\scripts\\b0.py": "2c118d2460b4b18ef9280862e70ae5255cf5d3a9d07acbae4dccc26e8e97e8b5",
+    "evaluation\\scripts\\b0_samples.py": "9e966d5e819d807995edaee2a71d2c65197a5ed02f028cef0ff827bef3f55def",
+    "evaluation\\scripts\\b0_verify.py": "639d0ca76b8b97c93ccad3c52937a87e12af335248943078f1b3441a59c41fe5"
+  },
+  "prior_check_utc": "2026-12-30T10:14:57.690695+00:00"
+}

@@ -1,0 +1,3 @@
+# Separate research lookups only
+
+In a later approved side experiment join judgment ID and mention ID to the A2.9 links and the nine restricted edition references. Preserve L0 detection, L1 identity, L2 anchor, L3 independent version verification and L4 substantive applicability. No L3 or L4 inference. Display court credit, restrictions and evidence. Resolve A2.8 citation keys only when unambiguous and show unresolved targets. Preserve 159 exact candidates and 130,425 relationship candidates as evidence pointers. No judicial treatment inference. No text import, score boost or graph traversal in B1.

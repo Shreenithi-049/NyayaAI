@@ -1,0 +1,99 @@
+{
+  "source": "S01",
+  "language": "english",
+  "years": [
+    2024
+  ],
+  "accepted_target": 100,
+  "max_candidates": 200,
+  "total_bytes": 262144000,
+  "file_bytes": 20971520,
+  "reserve_bytes": 8589934592,
+  "workers": 2,
+  "timeout_seconds": 60,
+  "retries": 2,
+  "seed": 20261231,
+  "explore_percent": 10,
+  "domains": {
+    "contract": {
+      "target": 20,
+      "terms": [
+        "contract act",
+        "breach of contract",
+        "specific performance",
+        "contractual dispute",
+        "sale of goods act"
+      ]
+    },
+    "arbitration": {
+      "target": 20,
+      "terms": [
+        "arbitration",
+        "conciliation act",
+        "arbitral",
+        "arbitrator"
+      ]
+    },
+    "recovery": {
+      "target": 12,
+      "terms": [
+        "debt recovery",
+        "recovery of money",
+        "unpaid invoice",
+        "negotiable instruments act",
+        "commercial debt"
+      ]
+    },
+    "procedure": {
+      "target": 13,
+      "terms": [
+        "commercial courts act",
+        "commercial suit",
+        "summary suit",
+        "commercial division",
+        "commercial appeal"
+      ]
+    },
+    "damages": {
+      "target": 10,
+      "terms": [
+        "liquidated damages",
+        "compensation",
+        "damages",
+        "loss of profits"
+      ]
+    },
+    "injunction": {
+      "target": 10,
+      "terms": [
+        "interim injunction",
+        "commercial injunction",
+        "temporary injunction",
+        "permanent injunction"
+      ]
+    },
+    "corporate": {
+      "target": 10,
+      "terms": [
+        "insolvency",
+        "bankruptcy code",
+        "companies act",
+        "nclt",
+        "corporate debtor",
+        "winding up"
+      ]
+    },
+    "ip": {
+      "target": 5,
+      "terms": [
+        "trade mark",
+        "trademark",
+        "copyright",
+        "patents act",
+        "patent infringement",
+        "passing off",
+        "intellectual property"
+      ]
+    }
+  }
+}
